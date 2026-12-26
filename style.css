@@ -1915,3 +1915,55 @@ body:has(#screen-spread:not([hidden])) {
   #final-note { padding: 5px 12px 7px; font-size: 20px; line-height: 1.08; }
   #final-lesson { padding: 4px 8px 10px; font-size: clamp(36px, 12.4vw, 47px); }
 }
+
+
+/* ---------- Two small finale fixes ---------- */
+
+/* The last line on phones: a thinner outline, and a little more space
+   between the words and between the lines, so it is easier to read. */
+@media (max-width: 760px) {
+  #final-lesson {
+    line-height: 0.98;
+    word-spacing: 0.12em;
+    text-shadow:
+      0 3px 0 #f07a5c,
+      3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink),
+      3px 3px 0 var(--ink), -3px 3px 0 var(--ink),
+      0 6px 0 var(--ink), 3px 6px 0 var(--ink), -3px 6px 0 var(--ink);
+  }
+}
+@media (max-width: 760px) and (max-height: 860px) {
+  #final-lesson { padding: 2px 4px 6px; font-size: clamp(36px, 11.6vw, 45px); }
+}
+
+/* The look back screen on laptops. */
+@media (min-width: 761px) {
+  /* The shadow figure gets its own space under the post, so the post never covers its head.
+     If there is not enough room, only the bottom of the figure is cut off. */
+  #screen-lookback {
+    grid-template:
+      "title title   title" auto
+      "help  help    help"  auto
+      "post  cards   cards" auto
+      "guide cards   cards" 1fr
+      "msg   next    check" minmax(56px, auto)
+      "hint  hint    skip"  auto
+      / minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #screen-lookback::before {
+    grid-area: guide;
+    height: 100%;
+    max-height: 320px;
+    background-position: center top;
+    background-size: 320px 320px;
+  }
+
+  /* A picked line slides out less, so it does not touch the post. */
+  .lookback-card[aria-pressed="true"] { margin-left: -12px; padding-left: 28px; }
+  .lookback-why { margin-left: -28px; padding-left: 72px; }
+}
+
+/* Short laptop windows: a smaller shadow figure, so its whole head still fits. */
+@media (min-width: 761px) and (max-height: 700px) {
+  #screen-lookback::before { width: 240px; max-height: 240px; background-size: 240px 240px; }
+}
