@@ -1967,3 +1967,230 @@ body:has(#screen-spread:not([hidden])) {
 @media (min-width: 761px) and (max-height: 700px) {
   #screen-lookback::before { width: 240px; max-height: 240px; background-size: 240px 240px; }
 }
+
+
+/* ---------- Everything fits on smaller laptops ---------- */
+
+/* Both puzzles, on laptop screens that are not very tall.
+   The board is a little wider, and the cards and the spaces are a little smaller. */
+@media (min-width: 761px) and (max-height: 830px) {
+  #screen-connect {
+    grid-template-rows: auto auto auto minmax(62px, auto) minmax(52px, auto);
+    width: min(1180px, 100% - 64px);
+    margin: max(22px, 50vh - 322px) auto 33px;
+    padding: 9px 40px 6px;
+  }
+  #connect-question { font-size: clamp(30px, 3vw, 38px); }
+  #connect-help { margin: 0 0 8px; font-size: 24px; }
+
+  /* Wide enough to keep "Someone outside the chat" on one line. */
+  #connect-board { grid-template-columns: minmax(0, 352px) minmax(0, 352px); }
+  .connect-column { gap: clamp(6px, 100vh - 644px, 9px); }
+  .connect-person { min-height: 57px; padding-block: 2px; }
+  .connect-person .portrait { width: 48px; height: 48px; }
+  .connect-source { min-height: 42px; }
+  .connect-source .portrait,
+  .connect-source[value="eyes"]::before,
+  .connect-source[value="outside"]::before { width: 40px; height: 40px; }
+
+  #connect-message { place-self: center; margin-top: 0; padding: 3px 8px; font-size: 24px; line-height: 1.05; }
+  #screen-connect > button { min-height: 44px; padding: 8px 20px 10px; }
+  #connect-reread    { place-self: center start; margin-top: 0; }
+  #connect-check     { place-self: center end; margin-top: 0; }
+  #connect-show-hint { place-self: center start; margin-top: 0; }
+  #connect-skip      { place-self: center end; margin-top: 0; }
+  #connect-next      { place-self: center; margin-top: 0; }
+  #connect-hint { align-self: center; margin-top: 0; font-size: 24px; line-height: 1.05; }
+
+  /* The proof puzzle. Wider proof cards keep most details on one line. */
+  #screen-connect:has(#connect-reread[hidden]) {
+    grid-template-rows: auto minmax(74px, auto) auto minmax(62px, auto) minmax(52px, auto);
+  }
+  #connect-quote { max-width: 960px; margin: 3px 0 8px; padding: 4px 20px 6px; line-height: 1.05; }
+  #screen-connect:has(#connect-reread[hidden]) #connect-board {
+    grid-template-columns: minmax(0, 330px) minmax(0, 650px);
+    gap: clamp(40px, 9vw, 120px);
+  }
+  #screen-connect:has(#connect-reread[hidden]) .connect-source { row-gap: 2px; min-height: 64px; padding: 4px 14px 6px 20px; }
+}
+
+/* The other screens, on shorter laptop windows. */
+@media (min-width: 761px) and (max-height: 700px) {
+  /* Group chat: a taller phone, and tighter messages. */
+  #screen-chat { height: calc(100vh - 16px); margin: 8px auto; }
+  #chat-name { padding-block: 15px 17px; }
+  #chat-messages { gap: 15px; padding-top: 14px; }
+  .message-header { margin-bottom: 2px; }
+  .message-text { padding: 9px 16px 11px 27px; font-size: 25px; line-height: 1.06; }
+  .message-screenshot { margin-top: 9px; padding: 26px 14px 11px; font-size: 23px; line-height: 1.06; }
+
+  /* Interviews: a lower narrator bar, and less space between the questions. */
+  #screen-interviews {
+    grid-template-rows: auto auto auto minmax(90px, auto) auto minmax(78px, auto) 118px;
+    min-height: 100vh;
+    padding-top: 8px;
+  }
+  /* The picture keeps its size, but it no longer stretches the space between the questions. */
+  #interview-portrait { margin-top: -60px; }
+  #interview-name { font-size: 35px; }
+  #interview-role { margin-bottom: 14px; }
+  #interview-how,
+  #interview-why { padding: 8px 18px 10px; }
+  #interview-how-answer,
+  #interview-why-answer { margin: 8px 0 9px; padding: 9px 20px 11px; font-size: 26px; line-height: 1.1; }
+  #interview-doubt .portrait { height: 168px; }
+
+  /* Look back: tighter lines, with a clear space above "Continue". */
+  #screen-lookback { padding: 10px 0 8px; }
+  #lookback-title { font-size: clamp(27px, 3vw, 38px); }
+  #lookback-help { margin: 4px 0 11px; }
+  .lookback-card { padding-block: 7px 9px; }
+  .lookback-why { margin-top: 5px; margin-bottom: -9px; padding-block: 5px 7px; }
+
+  /* How it spread: tighter cards, and a map that is not taller than the window. */
+  #screen-spread { row-gap: 14px; padding: 12px 0; }
+  #spread-title { margin-top: 4px; font-size: 48px; }
+  #spread-drawing { height: calc(100vh - 44px); min-height: 0; }
+  #spread-quotes { gap: 12px; }
+  .spread-quote { padding: 7px 12px 14px 10px; }
+  .spread-quote[data-character="mika"] { margin-top: 14px; padding: 9px 18px 14px 16px; }
+  #spread-next { margin-top: 2px; }
+}
+
+/* Bea's quote fits on one line on laptops. On smaller screens it uses
+   lines of about the same length, so no word is left alone. */
+.spread-quote[data-character="bea"] .spread-text { text-wrap: balance; }
+@media (min-width: 1200px) {
+  .spread-quote[data-character="bea"] .spread-text { font-size: 23px; }
+}
+
+/* The smallest phones. */
+@media (max-width: 359px) {
+  /* Group chat: smaller pictures, and the screenshot uses the full width of the phone. */
+  #chat-name { padding-block: 16px 18px; }
+  #chat-messages { gap: 12px; padding: 9px 5px 15px; }
+  .message { grid-template-columns: 40px minmax(0, 1fr); column-gap: 2px; }
+  .message .portrait { grid-row: 1 / 3; width: 40px; height: 40px; }
+  .message-text { padding: 7px 9px 9px 20px; font-size: 20px; line-height: 1.05; }
+  .message-screenshot { grid-column: 1 / 3; margin: 7px 3px 3px; padding: 22px 9px 8px; font-size: 20px; line-height: 1.05; }
+  #chat-next { bottom: 9px; margin-bottom: 9px; padding: 6px 18px 8px; font-size: 24px; }
+
+  /* The proof puzzle: this width makes the long file name break after an underscore. */
+  .connect-source[value="receipt"] .connect-detail { max-width: 96px; }
+}
+
+
+/* A double click on "Check my lines" does not highlight any words in the puzzles. */
+#screen-connect { -webkit-user-select: none; user-select: none; }
+
+
+/* ---------- Everything fits on phones and narrow windows ---------- */
+
+/* Interviews on phones: "Next person" moves into the narrator's dark bar,
+   and the bar sits at the bottom of the screen. */
+@media (max-width: 760px) and (max-height: 760px) {
+  #screen-interviews {
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    grid-template-areas:
+      "face  name"
+      "face  role"
+      "how   how"
+      "how-a how-a"
+      "why   why"
+      "why-a why-a"
+      "doubt doubt";
+    padding: 8px 0 0;
+  }
+  #interview-doubt {
+    align-self: end;
+    align-items: start;
+    margin-top: 4px;
+    padding-bottom: 62px;
+  }
+  /* The narrator stays at the bottom of the bar, beside the button. */
+  #interview-doubt .portrait { margin-bottom: -62px; }
+  #interview-next {
+    grid-area: doubt;
+    place-self: end;
+    min-height: 44px;
+    margin: 0 0 12px;
+    padding: 8px 20px 10px;
+    font-size: 25px;
+  }
+}
+
+/* Short phones. */
+@media (max-width: 760px) and (max-height: 655px) {
+  /* Interviews: a smaller picture, and tighter questions and answers. */
+  #screen-interviews { grid-template-columns: 104px minmax(0, 1fr); width: calc(100% - 22px); padding-top: 4px; }
+  #interview-name { margin-top: 14px; padding: 5px 12px 7px; font-size: 25px; }
+  #interview-role { margin-bottom: 8px; padding: 2px 12px 5px; font-size: 20px; }
+  #interview-how,
+  #interview-why { min-height: 44px; margin-bottom: 0; padding: 7px 14px 9px; font-size: 23px; }
+  #interview-how-answer,
+  #interview-why-answer { margin: 6px 0 9px; padding: 7px 12px 9px; font-size: 20px; line-height: 1.08; }
+  #interview-doubt { min-height: 0; padding-bottom: 56px; }
+  #interview-doubt .portrait { margin-bottom: -56px; }
+  #interview-doubt-text { padding: 8px 0 4px; font-size: 21px; line-height: 1.08; }
+  #interview-next { margin-bottom: 8px; }
+
+  /* Slider: a lower board. */
+  #screen-rating { padding: 22px 26px 34px; }
+  #rating-question { padding-top: 18px; font-size: 30px; }
+  #rating-number { height: 112px; font-size: 118px; }
+  .rating-ends { font-size: 20px; line-height: 1.1; }
+  #screen-rating #rating-next { margin-block: 14px 18px; }
+
+  /* Map: a smaller title, so it takes two lines instead of three. */
+  #screen-map { gap: 9px; padding: 10px 0; }
+  #map-title { font-size: 30px; }
+}
+
+/* The proof puzzle in narrow, short windows. */
+@media (min-width: 761px) and (max-width: 1240px) and (max-height: 830px) {
+  #screen-connect:has(#connect-reread[hidden]) { width: calc(100% - 52px); padding-inline: 24px; }
+  #screen-connect:has(#connect-reread[hidden]) #connect-board {
+    grid-template-columns: minmax(0, 316px) minmax(0, 1fr);
+    gap: 44px;
+  }
+  #screen-connect:has(#connect-reread[hidden]) .connect-column { gap: 6px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-source { min-height: 54px; row-gap: 1px; padding: 3px 12px 5px 18px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-detail { font-size: 20px; line-height: 1.02; }
+  /* The message uses the empty space on the left, so it takes fewer lines. */
+  #screen-connect:has(#connect-reread[hidden]) #connect-message {
+    grid-column: 1 / 3;
+    justify-self: start;
+    max-width: 620px;
+    padding-left: 0;
+    text-align: left;
+  }
+}
+
+
+/* ---------- Last small fixes ---------- */
+
+/* Group chat on phones around 360px wide: the screenshot in a message uses the full
+   width of the phone, so the whole message fits on the screen. */
+@media (min-width: 360px) and (max-width: 374px) {
+  .message .portrait { grid-row: 1 / 3; }
+  .message-screenshot { grid-column: 1 / 3; }
+}
+
+/* The first puzzle in narrow, short windows: wider cards, so the longest choice stays on one line. */
+@media (min-width: 761px) and (max-width: 1000px) and (max-height: 830px) {
+  #screen-connect { width: calc(100% - 52px); padding-inline: 24px; }
+  #connect-board { gap: 44px; }
+  #screen-connect > #connect-reread { padding-inline: 12px; white-space: nowrap; }
+}
+
+/* The keyboard outline sits closer to the slider, so it does not cover the words below. */
+#rating-slider:focus-visible { outline-offset: -1px; }
+
+/* Interview answers do not leave one word alone on the last line. */
+#interview-how-answer,
+#interview-why-answer { text-wrap: pretty; }
+
+/* The proof puzzle on phones: "Continue" uses the full row, like "Check my lines". */
+@media (max-width: 760px) {
+  #screen-connect:has(#connect-reread[hidden]) #connect-next { grid-column: 1 / -1; }
+}
