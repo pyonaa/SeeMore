@@ -843,3 +843,413 @@ body::after {
   #screen-opening .portrait { left: calc(50% - 90px); width: 180px; height: 180px; }
   #narrator-line { font-size: 22px; }
 }
+
+
+/* ---------- Chat: each new message pops in ---------- */
+
+/* Only for players who have not asked their device for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  #chat-messages .message:last-child {
+    animation: message-pop 0.24s steps(5);
+    /* The pop starts from the side where the person's picture is. */
+    transform-origin: 44px 44px;
+  }
+}
+@keyframes message-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  70%  { opacity: 1; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+
+/* ---------- The people in Part 2 ---------- */
+
+/* Their line colors and dashes, like the ones for the classmates above. */
+[data-character="ramos"]      { --line: #4fe0e6; --dash: none; }
+[data-character="iris"]       { --line: #ff8fc7; --dash: 18 8; }
+[data-character="villanueva"] { --line: #b9e84a; --dash: 6 7; }
+[data-character="ocampo"]     { --line: #ffb066; --dash: 26 7 6 7; }
+[data-character="lim"]        { --line: #cdbfff; --dash: 12 12; }
+
+/* The small round pictures, for the name cards. */
+.portrait[data-character="ramos"]      { background-image: url("images/ramos-chat.png"); }
+.portrait[data-character="iris"]       { background-image: url("images/iris-chat.png"); }
+.portrait[data-character="villanueva"] { background-image: url("images/villanueva-chat.png"); }
+.portrait[data-character="ocampo"]     { background-image: url("images/ocampo-chat.png"); }
+.portrait[data-character="lim"]        { background-image: url("images/lim-chat.png"); }
+
+/* The big pictures, for the interviews. */
+#interview-portrait[data-character="ramos"]      { background-image: url("images/ramos.png"); }
+#interview-portrait[data-character="iris"]       { background-image: url("images/iris.png"); }
+#interview-portrait[data-character="villanueva"] { background-image: url("images/villanueva.png"); }
+#interview-portrait[data-character="ocampo"]     { background-image: url("images/ocampo.png"); }
+#interview-portrait[data-character="lim"]        { background-image: url("images/lim.png"); }
+
+
+/* ---------- Map: the lights go out ---------- */
+
+/* A dark sheet over the classroom, so the glowing lines stand out. */
+body:has(#screen-map:not([hidden])) {
+  background-color: #241447;
+  background-image: linear-gradient(#170b30e6, #170b30e6), url("images/classroom.png");
+  background-size: auto, calc(640 * var(--pixel)) auto;
+}
+
+/* The words are on the left, and the map fills the right side. */
+#screen-map {
+  display: grid;
+  grid-template:
+    "title    map" auto
+    "shared   map" auto
+    "separate map" auto
+    "next     map" 1fr
+    / minmax(0, 1fr) minmax(0, 1.05fr);
+  align-content: center;
+  gap: 24px 40px;
+  width: min(1180px, 100% - 64px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 26px 0;
+  color: #fff3dc;
+}
+#map-title {
+  grid-area: title;
+  margin-top: 60px;
+  color: #ffe27a;
+  font: 700 clamp(46px, 6vw, 82px)/0.92 var(--title-font);
+}
+#map-shared { grid-area: shared; font-size: 34px; line-height: 1.12; }
+#map-separate { grid-area: separate; color: #d9cbef; font-size: 28px; line-height: 1.15; }
+#map-next { grid-area: next; place-self: start; }
+
+#map-drawing {
+  grid-area: map;
+  width: 100%;
+  max-width: none;
+  height: min(680px, 100vh - 52px);
+  min-height: 460px;
+  overflow: visible;
+  /* Hard edges, like pixel art. */
+  shape-rendering: crispEdges;
+}
+.map-line { stroke-width: 13px; filter: drop-shadow(0 0 7px var(--line)); }
+.map-station { fill: #fff; stroke: #170b30; stroke-width: 4px; }
+.map-number { fill: var(--ink); font: 25px var(--text-font); }
+.map-name { fill: #fff3dc; font: 27px var(--text-font); }
+
+/* The station where the story started, and its name. */
+rect.map-unknown { fill: #ffe27a; stroke: #fff; }
+text.map-unknown { fill: #ffe27a; font-size: 34px; }
+
+/* The reveal: the lines draw themselves, then Unknown appears, then the words.
+   The number 640 is longer than any line, so each line starts out hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  .map-line { stroke-dasharray: 640; animation: map-draw 2.2s steps(48) 0.5s backwards; }
+  .map-unknown { animation: map-show 0.2s steps(3) 2.5s backwards; }
+  #map-shared { animation: map-show 0.3s steps(4) 2.9s backwards; }
+  #map-separate { animation: map-show 0.3s steps(4) 3.5s backwards; }
+}
+@keyframes map-draw { from { stroke-dashoffset: 640; } to { stroke-dashoffset: 0; } }
+@keyframes map-show { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* ---------- Interviews: face to face ---------- */
+
+/* The person stands on the left, and their words are on the right.
+   The dark bar at the bottom belongs to the narrator. */
+#screen-interviews {
+  display: grid;
+  grid-template:
+    "face  name"  auto
+    "face  role"  auto
+    "face  how"   auto
+    "face  how-a" minmax(112px, auto)
+    "face  why"   auto
+    "face  why-a" minmax(90px, auto)
+    "doubt doubt" 146px
+    / minmax(0, 0.8fr) minmax(0, 1fr);
+  align-content: end;
+  column-gap: 24px;
+  width: min(1140px, 100% - 48px);
+  min-height: max(100vh, 680px);
+  margin: 0 auto;
+  padding-top: 20px;
+}
+
+#interview-portrait {
+  grid-area: face;
+  align-self: end;
+  width: 100%;
+  max-width: calc(160 * var(--pixel));
+  aspect-ratio: 1;
+  background-position: center bottom;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+}
+#interview-name {
+  grid-area: name;
+  place-self: end start;
+  padding: 8px 22px 10px;
+  color: #fff3c4;
+  font-size: 38px;
+  line-height: 1;
+  background: var(--ink);
+}
+#interview-role {
+  grid-area: role;
+  place-self: start;
+  margin-bottom: 18px;
+  padding: 4px 22px 7px;
+  font-size: 24px;
+  line-height: 1;
+  background: #fff3c4;
+  box-shadow: 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink);
+}
+
+/* The two questions, and an answer under each one. */
+#interview-how { grid-area: how; }
+#interview-why { grid-area: why; }
+#interview-how,
+#interview-why { place-self: start; padding: 11px 20px 13px; font-size: 26px; text-align: left; }
+#interview-how:disabled,
+#interview-why:disabled {
+  color: #4b2a36;
+  background: #d9b9a4;
+  box-shadow: var(--outline);
+  cursor: default;
+  transform: none;
+}
+#interview-how-answer { grid-area: how-a; }
+#interview-why-answer { grid-area: why-a; }
+#interview-how-answer,
+#interview-why-answer {
+  align-self: start;
+  margin: 12px 0 18px;
+  padding: 16px 22px 18px;
+  font-size: 27px;
+  line-height: 1.14;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px #e9b48a, var(--outline);
+}
+/* No empty boxes before a question is asked. */
+#interview-how-answer:empty,
+#interview-why-answer:empty { visibility: hidden; }
+
+/* The narrator's dark bar goes from one side of the page to the other.
+   It is always there, so the person never seems to float. */
+#screen-interviews::after {
+  content: "";
+  grid-area: doubt;
+  margin-inline: calc(50% - 50vw);
+  background: #1d0c22;
+  box-shadow: 0 -3px 0 #f0705c;
+}
+#interview-doubt {
+  grid-area: doubt;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 210px;
+  align-items: center;
+  column-gap: 20px;
+  color: #fff3dc;
+}
+#interview-doubt .portrait {
+  align-self: end;
+  height: 196px;
+  margin-top: -50px;
+  background: url("images/narrator.png") center top / 320px 320px no-repeat;
+  /* A thin light edge, so the shadow figure shows on the dark bar. */
+  filter: drop-shadow(2px 0 0 #f3a98c) drop-shadow(-2px 0 0 #f3a98c) drop-shadow(0 -2px 0 #f3a98c);
+}
+#interview-doubt-text { font-size: 30px; line-height: 1.14; }
+#interview-next { grid-area: doubt; z-index: 1; place-self: center end; }
+
+
+/* ---------- Proof puzzle: the connecting screen in Part 2 ---------- */
+
+/* "Read the chat again" is hidden only in this puzzle.
+   So every rule that starts this way leaves the Part 1 puzzle alone. */
+#screen-connect:has(#connect-reread[hidden]) {
+  grid-template-rows: auto minmax(90px, auto) auto minmax(62px, auto) auto;
+}
+#screen-connect:has(#connect-reread[hidden]) #connect-help { align-self: center; }
+
+/* What the picked person said takes the place of the instructions,
+   so the board does not jump. It stays in sight while the page scrolls. */
+#connect-quote {
+  grid-area: help;
+  place-self: center;
+  position: sticky;
+  z-index: 3;
+  top: 12px;
+  max-width: 900px;
+  margin: 4px 0 12px;
+  padding: 7px 22px 9px;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  background: #ffe27a;
+  box-shadow: var(--outline);
+}
+/* Quotation marks, because these are the person's own words. */
+#connect-quote::before { content: "\201C"; }
+#connect-quote::after { content: "\201D"; }
+#screen-connect:has(#connect-quote:not([hidden])) #connect-help { visibility: hidden; }
+
+/* The proof cards are wide, with the details on their own row under the title. */
+#screen-connect:has(#connect-reread[hidden]) #connect-board {
+  grid-template-columns: minmax(0, 290px) minmax(0, 480px);
+  gap: clamp(40px, 12vw, 200px);
+}
+#screen-connect:has(#connect-reread[hidden]) .connect-source {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  row-gap: 3px;
+  min-height: 62px;
+  padding: 5px 16px 7px 22px;
+}
+#screen-connect:has(#connect-reread[hidden]) .connect-source .connect-name { line-height: 1; }
+.connect-detail {
+  color: #6a3f55;
+  font-size: 21px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.connect-source:disabled .connect-detail { color: inherit; }
+
+
+/* ---------- Part 2 on phones and small windows ---------- */
+
+@media (max-width: 760px) {
+  /* Map: everything in one column. */
+  #screen-map {
+    grid-template:
+      "title"    auto
+      "map"      auto
+      "shared"   auto
+      "separate" auto
+      "next"     auto
+      / minmax(0, 1fr);
+    gap: 16px;
+    width: calc(100% - 36px);
+  }
+  #map-title { margin: 0; }
+  #map-drawing { height: auto; min-height: 0; }
+  #map-shared { font-size: 28px; }
+  #map-separate { font-size: 24px; }
+
+  /* Interviews: a smaller picture beside the name, and the rest below. */
+  #screen-interviews {
+    grid-template:
+      "face  name"  auto
+      "face  role"  auto
+      "how   how"   auto
+      "how-a how-a" auto
+      "why   why"   auto
+      "why-a why-a" auto
+      "doubt doubt" auto
+      "next  next"  auto
+      / 150px minmax(0, 1fr);
+    align-content: start;
+    column-gap: 12px;
+    width: calc(100% - 30px);
+    min-height: 100vh;
+    padding: 14px 0 22px;
+  }
+  #interview-name { margin-top: 30px; padding: 7px 13px 9px; font-size: 27px; }
+  #interview-role { padding: 3px 13px 6px; font-size: 21px; }
+  #interview-how { margin-bottom: 6px; }
+  #interview-how-answer,
+  #interview-why-answer { margin: 9px 0 14px; padding: 11px 15px 13px; font-size: 22px; }
+  #interview-how-answer:empty,
+  #interview-why-answer:empty { display: none; }
+  #screen-interviews::after { display: none; }
+  #interview-doubt {
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 10px;
+    min-height: 110px;
+    margin: 16px calc(50% - 50vw) 0;
+    padding: 0 15px;
+    background: #1d0c22;
+    box-shadow: 0 -3px 0 #f0705c;
+  }
+  #interview-doubt .portrait { height: 98px; background-size: 160px 160px; }
+  #interview-doubt-text { padding: 10px 0; font-size: 22px; }
+  #interview-next { grid-area: next; justify-self: center; margin-top: 18px; }
+
+  /* Proof puzzle: narrow name cards, with the picture above the name. */
+  #screen-connect:has(#connect-reread[hidden]) {
+    grid-template-rows: auto minmax(142px, auto) auto minmax(72px, auto) auto auto;
+  }
+  #connect-quote { top: 6px; margin: 4px 0 12px; padding: 8px 12px 10px; font-size: 20px; line-height: 1.08; }
+  #screen-connect:has(#connect-reread[hidden]) #connect-board {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: clamp(28px, 9vw, 70px);
+  }
+  #screen-connect:has(#connect-reread[hidden]) .connect-person {
+    grid-template:
+      "face"   auto
+      "name"   auto
+      "choice" auto
+      / minmax(0, 1fr);
+    justify-items: center;
+    padding: 7px 7px 8px;
+    text-align: center;
+  }
+  #screen-connect:has(#connect-reread[hidden]) .connect-person .portrait { width: 44px; height: 44px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-person .connect-name { font-size: 20px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-choice { font-size: 17px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-source { padding: 7px 8px 9px 14px; font-size: 20px; }
+  .connect-detail { font-size: 18px; }
+  /* This puzzle has no "Read the chat again", so the check button uses the full row. */
+  #screen-connect:has(#connect-reread[hidden]) #connect-check { grid-column: 1 / 3; }
+}
+
+/* ---------- Fixes for Part 2 ---------- */
+
+/* "Continue" waits for the whole map to appear, so nobody skips the reveal by accident.
+   While it is hidden, it cannot be pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  #map-next { animation: map-next-show 0.3s steps(4) 3.9s backwards; }
+}
+@keyframes map-next-show {
+  from { opacity: 0; visibility: hidden; }
+  to   { opacity: 1; visibility: visible; }
+}
+
+/* A little less space, so an interview fits on a small laptop without scrolling. */
+#interview-how-answer,
+#interview-why-answer { margin: 9px 0 14px; }
+
+/* Proof puzzle: wider name cards, so the name of a proof fits on one line
+   and the cards stay the same size after a choice. */
+#screen-connect:has(#connect-reread[hidden]) #connect-board {
+  grid-template-columns: minmax(0, 340px) minmax(0, 460px);
+}
+
+@media (max-width: 760px) {
+  /* The whole map screen fits on one phone screen. */
+  #screen-map { gap: 12px; padding: 14px 0; }
+  #map-title { font-size: 34px; }
+  #map-drawing { height: clamp(250px, 100vh - 330px, 470px); }
+  #map-shared { font-size: 23px; }
+  #map-separate { font-size: 20px; }
+
+  /* Every name card already has room for a chosen proof, so nothing moves later. */
+  #screen-connect:has(#connect-reread[hidden]) #connect-board {
+    grid-template-columns: minmax(0, 110px) minmax(0, 1fr);
+    gap: clamp(24px, 7vw, 70px);
+  }
+  #screen-connect:has(#connect-reread[hidden]) .connect-person { padding: 7px 12px 8px 6px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-person .connect-name { font-size: 18px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-choice { min-height: 54px; padding-left: 18px; font-size: 16px; }
+  #screen-connect:has(#connect-reread[hidden]) .connect-choice:empty { margin-bottom: 0; }
+  .connect-detail { font-size: 17px; }
+}
+
+/* Small phones: slightly smaller details, so the file name stays on one line. */
+@media (max-width: 365px) {
+  .connect-detail { font-size: 16px; }
+}
