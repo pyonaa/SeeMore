@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everyone Says</title>
+  <!-- The basic layout of the connecting screen and the map.
+       style.css loads after this, so it can change anything here. -->
+  <style>
+    /* The line color for anyone who does not have their own color yet. */
+    :root { --line: #f6f4e4; }
+    .connect-board { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .connect-column { display: grid; gap: 12px; }
+    /* The drawing covers the whole board, but clicks pass through it. */
+    .connect-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .connect-line { stroke: var(--strong); stroke-width: 4px; }
+    .map-drawing { display: block; width: 100%; max-width: 480px; }
+    .map-line { fill: none; stroke: var(--line); stroke-width: 10px; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Only one screen shows at a time. The others are marked "hidden".
+       The words are filled in by game.js, which reads them from story.js. -->
+  <main id="game">
+
+    <!-- Screen 1: the narrator talks, one line at a time.
+         Used again later, whenever the narrator talks -->
+    <section id="screen-opening" class="screen" tabindex="-1">
+      <h1 id="game-title"></h1>
+      <div class="portrait" data-character="narrator" aria-hidden="true"></div>
+      <p id="narrator-line" aria-live="polite"></p>
+      <button id="opening-next" type="button"></button>
+    </section>
+
+    <!-- Screen 2: the slider. Used three times, with a different question each time -->
+    <section id="screen-rating" class="screen" tabindex="-1" hidden>
+      <label id="rating-question" for="rating-slider"></label>
+      <output id="rating-number" for="rating-slider"></output>
+      <input id="rating-slider" type="range" min="0" max="100" step="1" value="50">
+      <div class="rating-ends">
+        <span id="rating-low"></span>
+        <span id="rating-high"></span>
+      </div>
+      <button id="rating-next" type="button" disabled></button>
+    </section>
+
+    <!-- Screen 3: the group chat -->
+    <section id="screen-chat" class="screen" tabindex="-1" hidden>
+      <h2 id="chat-name"></h2>
+      <div id="chat-pinned"></div>
+      <div id="chat-messages" role="log"></div>
+      <button id="chat-next" type="button"></button>
+    </section>
+
+    <!-- Screen 4: the player connects each person to where they got their story.
+         Used again in Part 2, to connect each person to their proof.
+         game.js adds the buttons to the two columns and draws the lines -->
+    <section id="screen-connect" class="screen" tabindex="-1" hidden>
+      <h2 id="connect-question"></h2>
+      <p id="connect-help"></p>
+      <div id="connect-board" class="connect-board">
+        <div id="connect-people" class="connect-column"></div>
+        <div id="connect-sources" class="connect-column"></div>
+        <svg id="connect-lines" class="connect-lines" aria-hidden="true"></svg>
+      </div>
+      <p id="connect-quote" hidden></p>
+      <p id="connect-message" aria-live="polite"></p>
+      <p id="connect-hint" aria-live="polite" hidden></p>
+      <button id="connect-reread" type="button"></button>
+      <button id="connect-check" type="button" disabled></button>
+      <button id="connect-show-hint" type="button" hidden></button>
+      <button id="connect-skip" type="button" hidden></button>
+      <button id="connect-next" type="button" hidden></button>
+    </section>
+
+    <!-- Screen 5: the map of where the story came from. game.js draws it -->
+    <section id="screen-map" class="screen" tabindex="-1" hidden>
+      <h2 id="map-title"></h2>
+      <svg id="map-drawing" class="map-drawing" viewBox="0 0 480 520" aria-hidden="true"></svg>
+      <p id="map-shared"></p>
+      <p id="map-separate"></p>
+      <button id="map-next" type="button"></button>
+    </section>
+
+    <!-- Screen 6: the interviews, one person at a time -->
+    <section id="screen-interviews" class="screen" tabindex="-1" hidden>
+      <div id="interview-portrait" class="portrait" aria-hidden="true"></div>
+      <h2 id="interview-name"></h2>
+      <p id="interview-role"></p>
+      <button id="interview-how" type="button"></button>
+      <button id="interview-why" type="button"></button>
+      <p id="interview-how-answer" aria-live="polite"></p>
+      <p id="interview-why-answer" aria-live="polite"></p>
+      <div id="interview-doubt" hidden>
+        <div class="portrait" data-character="narrator" aria-hidden="true"></div>
+        <p id="interview-doubt-text" aria-live="polite"></p>
+      </div>
+      <button id="interview-next" type="button" hidden></button>
+    </section>
+
+    <!-- Screen 7: a temporary stopping point until the next part is built -->
+    <section id="screen-end" class="screen" tabindex="-1" hidden>
+      <p id="end-text"></p>
+    </section>
+
+  </main>
+
+  <!-- story.js must load first, because game.js uses the text inside it -->
+  <script src="story.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

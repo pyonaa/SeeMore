@@ -1,0 +1,845 @@
+/* This file controls how the game looks. The words live in story.js.
+   The pictures live in the images folder. */
+
+/* The two pixel fonts come from Google Fonts. Without internet, a plain font is used. */
+@import url("https://fonts.googleapis.com/css2?family=Jersey+20&family=Pixelify+Sans:wght@700&display=swap");
+
+
+/* ---------- Colors and sizes used everywhere ---------- */
+
+/* Change a color here and it changes in the whole game. */
+:root {
+  --ink: #3a1826;          /* dark outlines and text */
+  --paper: #fff9ec;        /* light boxes */
+  --button: #ffc23d;
+  --button-light: #ffe9a0;
+  --button-dark: #d9852b;
+  --chat-screen: #ece2fa;  /* the wallpaper inside the phone */
+
+  --title-font: "Pixelify Sans", "Trebuchet MS", sans-serif;
+  --text-font: "Jersey 20", "Trebuchet MS", sans-serif;
+
+  /* How big one drawn pixel is on the screen. Use whole numbers only,
+     or the pixel art will look uneven. */
+  --pixel: 3px;
+
+  /* A dark pixel outline that goes around boxes and buttons. */
+  --outline: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink);
+}
+
+/* Very big screens get bigger pixels. */
+@media (min-width: 1921px), (min-height: 1081px) {
+  :root { --pixel: 4px; }
+}
+
+/* Each person has a strong color for their name and a soft one for their bubble. */
+[data-character="nadine"] { --strong: #7d5200; --soft: #ffe99e; }
+[data-character="bea"]    { --strong: #ae2028; --soft: #ffc6bd; }
+[data-character="paolo"]  { --strong: #9a4300; --soft: #ffd5a6; }
+[data-character="jun"]    { --strong: #126634; --soft: #c2ecc8; }
+[data-character="trish"]  { --strong: #1c57ae; --soft: #c2dcff; }
+[data-character="kyla"]   { --strong: #6a30bb; --soft: #ddcaff; }
+
+
+/* ---------- Basics ---------- */
+
+/* Keeps hidden screens hidden, no matter what the rules below say. */
+[hidden] { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font: 26px/1.2 var(--text-font);
+  background: #6d3c6e url("images/classroom.png") center bottom / calc(640 * var(--pixel)) auto no-repeat fixed;
+}
+
+/* Stops the browser from blurring the pixel art when it is made bigger. */
+body, .screen, .screen * { image-rendering: pixelated; }
+
+h1, h2, p, blockquote { margin: 0; font-weight: 400; }
+
+/* Keeps the space around the phone inside the page, so the page itself never scrolls. */
+#game { display: flow-root; }
+
+/* Loads the chat pictures early, so none of them pops in late. Nothing shows here. */
+body::after {
+  content: url("images/phone.png") url("images/nadine-chat.png") url("images/bea-chat.png")
+    url("images/paolo-chat.png") url("images/jun-chat.png") url("images/trish-chat.png")
+    url("images/kyla-chat.png");
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The game moves the keyboard to each new screen. The screen itself needs no outline. */
+.screen { outline: none; }
+
+/* Shows keyboard players where they are. */
+button:focus-visible,
+#rating-slider:focus-visible {
+  outline: 4px solid #1f50ac;
+  outline-offset: 7px;
+}
+
+button {
+  padding: 12px 28px 14px;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font: 30px/1 var(--text-font);
+  background: var(--button);
+  box-shadow: inset -3px -3px 0 var(--button-dark), inset 3px 3px 0 var(--button-light), var(--outline);
+  cursor: pointer;
+}
+button:hover { background: #ffd566; }
+button:active { transform: translateY(3px); }
+
+
+/* ---------- Opening ---------- */
+
+#screen-opening {
+  position: relative;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+}
+
+#game-title {
+  position: absolute;
+  z-index: 1;
+  top: 44px;
+  left: max(28px, calc(50% - 570px));
+  width: min-content;
+  color: #fff3c4;
+  font: 700 clamp(64px, 9vw, 120px)/0.84 var(--title-font);
+  /* An orange edge under the letters, then a dark outline around everything. */
+  text-shadow:
+    0 6px 0 #f07a5c,
+    6px 0 0 var(--ink), -6px 0 0 var(--ink), 0 -6px 0 var(--ink),
+    6px 6px 0 var(--ink), -6px 6px 0 var(--ink),
+    0 12px 0 var(--ink), 6px 12px 0 var(--ink), -6px 12px 0 var(--ink);
+}
+
+/* The shadow figure stands behind the text box. */
+#screen-opening .portrait {
+  position: absolute;
+  bottom: 196px;
+  left: calc(50% - 60px);
+  width: calc(160 * var(--pixel));
+  height: calc(160 * var(--pixel));
+  background: url("images/narrator.png") center / 100% 100% no-repeat;
+}
+
+#narrator-line {
+  position: absolute;
+  right: max(24px, calc(50% - 570px));
+  bottom: 28px;
+  left: max(24px, calc(50% - 570px));
+  display: flex;
+  align-items: center;
+  height: 174px;
+  padding: 24px 190px 24px 36px;
+  font-size: 34px;
+  line-height: 1.15;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px #e9b48a, var(--outline);
+}
+
+#opening-next {
+  position: absolute;
+  right: calc(max(24px, 50% - 570px) + 28px);
+  bottom: 56px;
+}
+
+
+/* ---------- Slider: the class blackboard ---------- */
+
+#screen-rating {
+  display: grid;
+  grid-template-columns: minmax(0, 920px);
+  justify-content: center;
+  align-content: center;
+  min-height: 100vh;
+  padding: 36px 26px;
+}
+
+/* The board sits behind everything else on this screen. */
+#screen-rating::before {
+  content: "";
+  grid-area: 1 / 1 / 6 / 2;
+  background: url("images/board.png") center / calc(320 * var(--pixel)) auto;
+  /* From the inside out: a thin shadow, the wooden frame, then its outline. */
+  box-shadow:
+    inset 0 0 0 3px #1b3a35,
+    0 0 0 15px #c9824e,
+    0 -15px 0 3px #f3b877,
+    0 0 0 18px var(--ink),
+    0 24px 0 3px #8a4b3a,
+    0 24px 0 6px var(--ink);
+}
+
+#screen-rating > * {
+  grid-column: 1;
+  z-index: 1;
+  margin-inline: 56px;
+  color: #f6f4e4;
+}
+
+#rating-question {
+  grid-row: 1;
+  padding-top: 42px;
+  font-size: clamp(34px, 4.2vw, 52px);
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#rating-number {
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  height: 190px;
+  color: #ffe27a;
+  font-size: 220px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Before the slider is touched, this spot holds a sentence, so the text is smaller. */
+#screen-rating:has(#rating-next:disabled) #rating-number {
+  color: #cfe6d6;
+  font-size: 38px;
+}
+
+/* The slider: a chalk line with marks, and an eraser as the handle.
+   Chrome, Edge and Safari read the "webkit" rules. Firefox reads the "moz" rules. */
+#rating-slider {
+  grid-row: 3;
+  -webkit-appearance: none;
+  appearance: none;
+  width: auto;
+  height: 66px;
+  background: none;
+  cursor: pointer;
+}
+#rating-slider::-webkit-slider-runnable-track {
+  height: 24px;
+  background:
+    repeating-linear-gradient(90deg, #f6f4e4 0 3px, transparent 3px 10%),
+    linear-gradient(#f6f4e4, #f6f4e4) 0 9px / 100% 6px no-repeat;
+}
+#rating-slider::-moz-range-track {
+  height: 24px;
+  background:
+    repeating-linear-gradient(90deg, #f6f4e4 0 3px, transparent 3px 10%),
+    linear-gradient(#f6f4e4, #f6f4e4) 0 9px / 100% 6px no-repeat;
+}
+#rating-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 42px;
+  height: 60px;
+  margin-top: -18px;
+  background: linear-gradient(#f07a5c 0 33px, #c24f4b 33px 39px, #fff3d6 39px);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+#rating-slider::-moz-range-thumb {
+  width: 42px;
+  height: 60px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#f07a5c 0 33px, #c24f4b 33px 39px, #fff3d6 39px);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.rating-ends {
+  grid-row: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+#rating-high { text-align: right; }
+
+#screen-rating #rating-next {
+  grid-row: 5;
+  justify-self: center;
+  margin-block: 20px 38px;
+  color: var(--ink);
+}
+#screen-rating #rating-next:disabled {
+  color: #20382f;
+  background: #8fa99b;
+  box-shadow: 0 -3px 0 #20382f, 0 3px 0 #20382f, -3px 0 0 #20382f, 3px 0 0 #20382f;
+  transform: none;
+  cursor: not-allowed;
+}
+
+
+/* ---------- Group chat: a phone ---------- */
+
+/* This whole screen is the phone. Its frame is one picture, phone.png,
+   used as the border, so the messages scroll inside it. */
+#screen-chat {
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-width: calc(100% - 12px);
+  height: calc(100vh - 36px);
+  min-height: 460px;
+  max-height: 900px;
+  margin: 18px auto;
+  overflow: hidden auto;
+  border-style: solid;
+  border-width: 45px 21px 33px;
+  border-image: url("images/phone.png") 15 7 11 stretch;
+  background: var(--chat-screen);
+  background-clip: padding-box;
+  scrollbar-width: thin;
+  scrollbar-color: #a58cc4 transparent;
+}
+
+/* Dims the classroom while the phone is out. */
+body:has(#screen-chat:not([hidden])) {
+  background-color: #a56e93;
+  background-blend-mode: multiply;
+}
+
+/* The bar with the group's name stays on top while the messages scroll. */
+#chat-name {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  flex: none;
+  padding: 18px 30px 20px 132px;
+  font-size: 27px;
+  line-height: 1;
+  background:
+    url("images/chat-group.png") 9px 2px / 114px 60px no-repeat,
+    url("images/chat-dots.png") right 9px top 13px / 15px 39px no-repeat,
+    #fffaf0;
+  border-bottom: 3px solid var(--ink);
+}
+
+#chat-pinned {
+  flex: none;
+  background: #fff1c2;
+  border-bottom: 3px solid var(--ink);
+}
+
+#chat-messages {
+  display: grid;
+  gap: 21px;
+  padding: 21px 15px 12px 12px;
+}
+
+.message {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 6px;
+}
+
+/* The round chat pictures. */
+.message .portrait {
+  grid-row: 1 / 4;
+  width: 88px;
+  height: 88px;
+  background: center / 100% 100% no-repeat;
+}
+.portrait[data-character="nadine"] { background-image: url("images/nadine-chat.png"); }
+.portrait[data-character="bea"]    { background-image: url("images/bea-chat.png"); }
+.portrait[data-character="paolo"]  { background-image: url("images/paolo-chat.png"); }
+.portrait[data-character="jun"]    { background-image: url("images/jun-chat.png"); }
+.portrait[data-character="trish"]  { background-image: url("images/trish-chat.png"); }
+.portrait[data-character="kyla"]   { background-image: url("images/kyla-chat.png"); }
+
+/* The page has commas between the name, role and time.
+   Size 0 hides the commas, and the parts get their own size back below. */
+.message-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  margin: 0 0 4px 14px;
+  font-size: 0;
+}
+.message-name { color: var(--strong); font-size: 25px; }
+.message-role,
+.message-time { color: #6a4a63; font-size: 21px; }
+
+/* A bubble. The list of points cuts its shape: stepped corners,
+   and a small tail on the left that points at the speaker. */
+.message-text {
+  justify-self: start;
+  padding: 12px 18px 14px 27px;
+  font-size: 26px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  clip-path: polygon(
+    0 12px, 9px 12px, 9px 9px, 12px 9px, 12px 3px, 15px 3px, 18px 3px, 18px 0,
+    calc(100% - 9px) 0, calc(100% - 9px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 9px, 100% 9px,
+    100% calc(100% - 9px), calc(100% - 3px) calc(100% - 9px), calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 9px) calc(100% - 3px), calc(100% - 9px) 100%,
+    18px 100%, 18px calc(100% - 3px), 12px calc(100% - 3px), 12px calc(100% - 9px), 9px calc(100% - 9px),
+    9px 21px, 6px 21px, 6px 18px, 3px 18px, 3px 15px, 0 15px
+  );
+}
+
+/* Kyla's screenshot: a picture sent in the chat. */
+.message-screenshot {
+  margin: 12px 3px 3px 12px;
+  padding: 30px 15px 14px;
+  font-size: 24px;
+  line-height: 1.12;
+  background: linear-gradient(#b9aec6 0 18px, transparent 18px), #fff;
+  box-shadow: 0 -3px 0 #75647f, 0 3px 0 #75647f, -3px 0 0 #75647f, 3px 0 0 #75647f;
+}
+
+/* The pinned message is a plain strip, not a bubble. */
+#chat-pinned .message {
+  grid-template-columns: 66px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 9px 12px 12px;
+}
+#chat-pinned .portrait {
+  width: 66px;
+  height: 66px;
+  background-size: 88px 88px;
+  background-position: center;
+  clip-path: circle(33px);
+}
+#chat-pinned .message-label {
+  grid-column: 2;
+  padding-left: 24px;
+  color: #6a4a63;
+  font-size: 21px;
+  line-height: 1;
+  background: url("images/chat-pin.png") 0 0 / 20px 20px no-repeat;
+}
+#chat-pinned .message-header { grid-column: 2; margin: 3px 0 0; }
+#chat-pinned .message-text {
+  grid-column: 2;
+  padding: 0;
+  font-size: 24px;
+  background: none;
+  clip-path: none;
+}
+
+/* Sits at the bottom of the phone, like the place where you type. */
+#chat-next {
+  flex: none;
+  margin: auto 18px 15px;
+  scroll-margin-bottom: 15px;
+}
+
+
+/* ---------- Phones and small windows ---------- */
+
+@media (max-width: 760px) {
+  :root { --pixel: 2px; }
+
+  body { background-size: auto 100vh; }
+
+  #game-title { top: 26px; left: 22px; }
+  #screen-opening .portrait { bottom: 268px; left: calc(50% - 160px); }
+  #narrator-line {
+    right: 15px;
+    left: 15px;
+    align-items: flex-start;
+    height: 244px;
+    padding: 20px 22px 76px;
+    font-size: 26px;
+  }
+  #opening-next { right: 33px; bottom: 45px; }
+
+  #screen-rating > * { margin-inline: 20px; }
+  #rating-number { height: 150px; font-size: 150px; }
+  #screen-rating:has(#rating-next:disabled) #rating-number { font-size: 30px; }
+  .rating-ends { font-size: 21px; }
+
+  #screen-chat { height: calc(100vh - 12px); margin: 6px auto; }
+}
+
+/* A smaller phone screen has less room, so the pictures and text shrink a little. */
+@media (max-width: 440px) {
+  #chat-name { padding: 19px 24px 21px 132px; font-size: 22px; }
+  .message { grid-template-columns: 66px minmax(0, 1fr); }
+  .message .portrait { width: 66px; height: 66px; }
+  .message-text { font-size: 24px; }
+}
+
+
+/* ---------- Connecting screen: the class blackboard ---------- */
+
+/* Each person's line has its own color, and most have their own dashes,
+   so players who mix up colors can still follow them.
+   In "--dash", the numbers are: length of a dash, then length of a gap. */
+[data-character="bea"]    { --line: #ff5a5a; --dash: none; }
+[data-character="paolo"]  { --line: #ff8a1f; --dash: 18 8; }
+[data-character="jun"]    { --line: #3fd07a; --dash: 6 7; }
+[data-character="trish"]  { --line: #4da3ff; --dash: 26 7 6 7; }
+[data-character="nadine"] { --line: #fff06a; --dash: none; }
+[data-character="kyla"]   { --line: #b57bff; --dash: 12 12; }
+
+/* The words below are the places on the board. Each part is put in its place by name.
+   "Check my lines" and "Continue" have different places on purpose,
+   so a double tap on one cannot press another button. */
+#screen-connect {
+  display: grid;
+  grid-template:
+    "question question question" auto
+    "help     help     help"     auto
+    "board    board    board"    auto
+    "reread   message  check"    minmax(62px, auto)
+    "hint     next     skip"     auto
+    / minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  width: min(1080px, 100% - 64px);
+  margin: max(30px, 50vh - 345px) auto 48px;
+  padding: 16px 40px 14px;
+  color: #f6f4e4;
+  background: url("images/board.png") center / cover;
+  /* The same wooden frame as the slider screen. */
+  box-shadow:
+    inset 0 0 0 3px #1b3a35,
+    0 0 0 15px #c9824e,
+    0 -15px 0 3px #f3b877,
+    0 0 0 18px var(--ink),
+    0 24px 0 3px #8a4b3a,
+    0 24px 0 6px var(--ink);
+}
+
+#connect-question {
+  grid-area: question;
+  font-size: clamp(30px, 3.6vw, 44px);
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#connect-help {
+  grid-area: help;
+  margin: 3px 0 11px;
+  color: #d4ebdb;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The names stay at the sides, and the space between them is for the lines. */
+#connect-board {
+  grid-area: board;
+  grid-template-columns: minmax(0, 318px) minmax(0, 318px);
+  justify-content: space-between;
+  gap: clamp(44px, 14vw, 240px);
+}
+.connect-column { gap: 9px; align-content: space-between; }
+
+/* The name cards, on both sides. */
+.connect-person,
+.connect-source {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  column-gap: 12px;
+  width: 100%;
+  font-size: 25px;
+  text-align: left;
+  background: var(--paper);
+  box-shadow: var(--outline);
+}
+.connect-person {
+  grid-template:
+    "face name"   auto
+    "face choice" auto
+    / auto minmax(0, 1fr);
+  min-height: 63px;
+  padding: 3px 18px 3px 9px;
+}
+.connect-source {
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 46px;
+  padding: 1px 18px;
+}
+.connect-person:hover,
+.connect-source:hover { background: #fff; }
+
+/* The round pictures. The last two sources are not people, so they get plain icons. */
+.connect-person .portrait,
+.connect-source .portrait,
+.connect-source[value="eyes"]::before,
+.connect-source[value="outside"]::before {
+  content: "";
+  width: 44px;
+  height: 44px;
+  background-position: center;
+  background-size: 100% 100%;
+}
+.connect-person .portrait { grid-area: face; width: 52px; height: 52px; }
+.connect-source[value="eyes"]::before { background-image: url("images/eyes-chat.png"); }
+.connect-source[value="outside"]::before { background-image: url("images/outside-chat.png"); }
+
+.connect-person .connect-name { grid-area: name; font-size: 27px; line-height: 1; }
+
+/* The chosen source: smaller, under the name, with an arrow in front. */
+.connect-choice {
+  grid-area: choice;
+  min-height: 23px;
+  margin-top: 3px;
+  padding-left: 24px;
+  font-size: 21px;
+  line-height: 1.05;
+  background: url("images/arrow.png") 0 5px / 16px 14px no-repeat;
+}
+/* Nothing chosen yet: a dotted blank to fill in. */
+.connect-choice:empty {
+  width: 100%;
+  min-height: 14px;
+  margin-bottom: 6px;
+  padding: 0;
+  background: none;
+  border-bottom: 3px dotted currentcolor;
+  opacity: 0.45;
+}
+
+/* The person who is picked right now. */
+.connect-person[aria-pressed="true"] {
+  background: #ffe27a;
+  box-shadow: var(--outline), 0 0 0 7px #ffe27a;
+}
+
+/* Sources that cannot be picked right now. */
+.connect-source:disabled {
+  color: #22342c;
+  background: #a9beb0;
+  cursor: default;
+  transform: none;
+}
+
+/* Solved or skipped: "Continue" is showing, so every card goes back to full color. */
+.connect-person:disabled,
+#screen-connect:has(#connect-next:not([hidden])) .connect-source {
+  color: var(--ink);
+  background: var(--paper);
+  cursor: default;
+  transform: none;
+}
+
+/* The lines, with a thin dark edge. */
+.connect-lines {
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink));
+}
+.connect-line {
+  stroke: var(--line);
+  stroke-width: 7px;
+  stroke-dasharray: var(--dash);
+}
+
+/* The small squares where lines begin and end. */
+.connect-person::after,
+.connect-source::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}
+.connect-person::after { right: -8px; background: var(--line); }
+.connect-source::after { left: -8px; }
+
+/* The messages and buttons under the board. */
+#connect-message {
+  grid-area: message;
+  place-self: start center;
+  margin-top: 12px;
+  padding: 5px 8px;
+  color: #ffe27a;
+  text-align: center;
+  text-wrap: balance;
+}
+#screen-connect > button { padding: 10px 20px 12px; font-size: 26px; }
+#connect-reread    { grid-area: reread; place-self: start; margin-top: 14px; }
+#connect-check     { grid-area: check; place-self: start end; margin-top: 14px; }
+#connect-show-hint { grid-area: hint; place-self: start; margin-top: 15px; }
+#connect-skip      { grid-area: skip; place-self: start end; margin-top: 15px; }
+#connect-next      { grid-area: next; place-self: start center; margin-top: 15px; }
+
+/* The hint takes the place of its button and the empty space beside it. */
+#connect-hint { grid-area: hint / hint / next / next; margin-top: 15px; }
+
+#screen-connect > button:disabled {
+  color: #4d4150;
+  background: #cfc5cf;
+  box-shadow: inset -3px -3px 0 #aa9dac, var(--outline);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* A white outline is easier to see on the dark board. */
+#screen-connect button:focus-visible { outline-color: #fff; }
+
+/* Phones: the message moves above the buttons, and everything gets smaller. */
+@media (max-width: 760px) {
+  #screen-connect {
+    grid-template:
+      "question question" auto
+      "help     help"     auto
+      "board    board"    auto
+      "message  message"  minmax(72px, auto)
+      "reread   check"    auto
+      "hint     skip"     auto
+      / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+    width: calc(100% - 40px);
+    margin: 22px auto 34px;
+    padding: 14px 12px;
+    box-shadow: inset 0 0 0 3px #1b3a35, 0 0 0 9px #c9824e, 0 0 0 12px var(--ink);
+  }
+  #connect-help { font-size: 21px; }
+
+  #connect-board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(40px, 15vw, 110px);
+  }
+  .connect-person,
+  .connect-source { column-gap: 6px; font-size: 21px; }
+  .connect-person {
+    grid-template:
+      "face   name"   auto
+      "choice choice" auto
+      / auto minmax(0, 1fr);
+    min-height: 78px;
+    padding: 5px 9px 5px 6px;
+  }
+  .connect-source { min-height: 56px; padding: 5px 9px 5px 12px; }
+  .connect-person .portrait,
+  .connect-source .portrait,
+  .connect-source[value="eyes"]::before,
+  .connect-source[value="outside"]::before { width: 33px; height: 33px; }
+  .connect-person .connect-name { font-size: 21px; }
+  .connect-source[value="eyes"],
+  .connect-source[value="outside"],
+  .connect-choice { font-size: 18px; }
+  .connect-choice { min-height: 19px; padding-left: 20px; background-position: 0 3px; }
+  .connect-line { stroke-width: 5px; }
+
+  #connect-message { place-self: center; margin: 0; padding: 10px 0; font-size: 22px; line-height: 1.1; }
+  #connect-hint { grid-area: hint; margin-top: 12px; font-size: 20px; line-height: 1.1; }
+  #screen-connect > button { width: 100%; padding: 9px 6px 11px; font-size: 21px; }
+  #connect-reread, #connect-check { place-self: stretch; margin-top: 0; }
+  #connect-show-hint, #connect-skip, #connect-next { margin-top: 12px; }
+  #connect-next { grid-area: hint; }
+}
+
+/* The smallest phones. */
+@media (max-width: 360px) {
+  #connect-board { gap: 36px; }
+  .connect-person,
+  .connect-source { column-gap: 4px; padding-right: 4px; font-size: 20px; }
+  .connect-person .portrait,
+  .connect-source .portrait,
+  .connect-source[value="eyes"]::before,
+  .connect-source[value="outside"]::before { width: 28px; height: 28px; }
+  .connect-person .connect-name { font-size: 20px; }
+  .connect-source[value="eyes"],
+  .connect-source[value="outside"],
+  .connect-choice { font-size: 17px; }
+}
+
+
+/* ---------- Fixes from the design check ---------- */
+
+/* On the blackboard, the blue keyboard outline is almost invisible, so it turns white. */
+#screen-rating :focus-visible { outline-color: #fff; }
+
+/* Brighter words on the connecting board, easier to read on small screens. */
+#connect-help { color: #f6f4e4; }
+#connect-message { color: #fff3b0; }
+
+/* Locked buttons look the same on both blackboards. */
+#screen-connect > button:disabled {
+  color: #20382f;
+  background: #8fa99b;
+  box-shadow: 0 -3px 0 #20382f, 0 3px 0 #20382f, -3px 0 0 #20382f, 3px 0 0 #20382f;
+}
+
+/* A double click on "Show a hint" no longer selects a word in the hint. */
+#connect-hint { -webkit-user-select: none; user-select: none; }
+
+/* The chat button stays in sight at the bottom of the phone, even when a message is long.
+   The very big number is on purpose: it makes the chat scroll all the way down
+   to the newest message each time the button is pressed. */
+#chat-next {
+  position: sticky;
+  z-index: 2;
+  bottom: 15px;
+  scroll-margin-bottom: 99999px;
+  /* The last shadow is a plain strip around the button, so no words show behind it. */
+  box-shadow:
+    inset -3px -3px 0 var(--button-dark),
+    inset 3px 3px 0 var(--button-light),
+    var(--outline),
+    0 0 0 15px var(--chat-screen);
+}
+
+/* Room between the newest message and that strip. */
+#chat-messages { padding-bottom: 21px; }
+
+/* Loads the small icons early too, so they do not pop in late. Nothing shows here. */
+body::after {
+  content: url("images/phone.png") url("images/nadine-chat.png") url("images/bea-chat.png")
+    url("images/paolo-chat.png") url("images/jun-chat.png") url("images/trish-chat.png")
+    url("images/kyla-chat.png") url("images/chat-group.png") url("images/chat-dots.png")
+    url("images/chat-pin.png") url("images/arrow.png") url("images/eyes-chat.png")
+    url("images/outside-chat.png");
+}
+
+@media (max-width: 760px) {
+  /* Big enough to tap easily. */
+  #screen-connect > button { min-height: 44px; }
+}
+
+/* Short phones: a smaller shadow figure that does not touch the title,
+   and a tighter chat, so more of each message fits. */
+@media (max-width: 760px) and (max-height: 740px) {
+  #screen-opening { min-height: 560px; }
+  #game-title { top: 18px; font-size: 54px; }
+  #narrator-line { bottom: 15px; }
+  #opening-next { bottom: 32px; }
+  #screen-opening .portrait {
+    bottom: 255px;
+    left: calc(50% - 120px);
+    width: 240px;
+    height: 240px;
+  }
+
+  #chat-name { padding-block: 21px 23px; font-size: 19px; }
+  #chat-pinned .message { grid-template-columns: 45px minmax(0, 1fr); padding: 6px 9px 8px; }
+  #chat-pinned .portrait { width: 45px; height: 45px; background-size: 100% 100%; clip-path: none; }
+  #chat-pinned .message-text { font-size: 21px; line-height: 1.05; }
+  #chat-messages { gap: 15px; padding: 12px 9px 21px; }
+  .message { grid-template-columns: 54px minmax(0, 1fr); }
+  .message .portrait { width: 54px; height: 54px; }
+  .message-header { margin-bottom: 2px; }
+  .message-name { font-size: 22px; }
+  .message-role, .message-time { font-size: 18px; }
+  .message-text, .message-screenshot { font-size: 21px; line-height: 1.08; }
+  #chat-next { padding: 8px 20px 10px; font-size: 26px; }
+}
+
+/* The narrowest phones: slightly smaller words and shadow figure, so nothing touches. */
+@media (max-width: 340px) {
+  #screen-opening .portrait { left: calc(50% - 90px); width: 180px; height: 180px; }
+  #narrator-line { font-size: 22px; }
+}
