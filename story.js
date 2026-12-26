@@ -66,7 +66,7 @@ const STORY = {
       {
         who: "bea",
         time: "11:42 AM",
-        text: "Not to be that person, but Mika was in the faculty room while everyone was lined up for flag ceremony. Just saying what I was told."
+        text: "Not to be that person, but someone showed me a screenshot. Mika was in the faculty room while everyone was lined up for flag ceremony."
       },
       {
         who: "paolo",
@@ -91,7 +91,7 @@ const STORY = {
       {
         who: "kyla",
         time: "11:51 AM",
-        text: "ok so someone posted this in our group at 7:15, no name. deleted now but I screenshotted it:",
+        text: "ok so someone posted this in another group at 7:15, no name. deleted now but I screenshotted it and showed two people:",
         screenshot: "\"Mika was alone in the faculty room for eleven minutes while everyone was lined up for flag ceremony. Came out with a blue envelope.\""
       }
     ],
@@ -186,12 +186,12 @@ const STORY = {
         role: "parent",
         how: "I was checking my son's exam schedule and opened the wrong folder. There were the answers! I called the school right away.",
         why: "I did! Nobody picked up. They heard me only after the exam.",
-        doubt: "A parent complaining to the school. Never happens."
+        doubt: "Maybe she's remembering it wrong. People do that."
       },
       {
         who: "ocampo",
         role: "print shop owner",
-        how: "A grandmother wanted her grandson's class files printed. I opened the school folder myself. It never asked me to sign in.",
+        how: "A grandmother sent me the school folder link to print her grandson's files. It opened without asking me to sign in.",
         why: "I print hundreds of pages a day. I had no idea what that one was.",
         doubt: "Hundreds of pages, and he remembers this one?"
       },
@@ -230,7 +230,7 @@ const STORY = {
       },
       receipt: {
         title: "Receipt, Tue 9:10 PM",
-        details: "6 files, 22 pages. Includes STEM12_EXAM_KEY.pdf"
+        details: "6 files, 22 pages, from folder \"G12 Exams\". Includes STEM12_EXAM_KEY.pdf"
       },
       log: {
         title: "Access log, Tue 8:02 PM",
@@ -257,7 +257,7 @@ const STORY = {
 
     notClose: "Not close yet. Think about what each person said and try again.",
     hint: "Think about what each person did that night, and what it would leave behind.",
-    solved: "Five people, five separate records that the folder was open."
+    solved: "Five separate records. Different people found the same open folder on their own."
   },
 
   // The last part of the game.
@@ -267,11 +267,11 @@ const STORY = {
 
     logbook: {
       title: "Hallway logbook, Wednesday",
-      headings: ["In", "Out", "Name", "Reason"],
+      headings: ["Arrived", "Left", "Name", "Reason"],
 
       // "smudged" is for a name that is hard to read.
       rows: [
-        { timeIn: "6:58 AM", timeOut: "7:11 AM", name: "(smudged)", smudged: true, reason: "Waiting for a friend" },
+        { timeIn: "6:58 AM", timeOut: "7:11 AM", name: "(smudged)", smudged: true, reason: "Waiting outside for a friend" },
         { timeIn: "7:00 AM", timeOut: "7:11 AM", name: "Mika", reason: "Returning a key (blue envelope)" }
       ]
     },
@@ -284,18 +284,18 @@ const STORY = {
 
     // The narrator says "guiltyLine" or "innocentLine", depending on the player's choice.
     verdict: {
-      question: "Did Mika take the exam answers from the faculty room?",
-      guilty: "Mika took them",
-      innocent: "Mika did not",
+      question: "Is there enough evidence that Mika took the exam answers from the faculty room?",
+      guilty: "Yes, there's enough",
+      innocent: "No, there isn't",
       guiltyLine: "Good. Then everyone was right. We can stop looking.",
-      innocentLine: "You're sure? Five classmates, and you're sure?"
+      innocentLine: "Not enough? Five classmates said it."
     },
 
     // The player picks three lines from earlier in the game.
     // The other messages and the buttons use the words in "connect" above.
     lookback: {
       title: "One voice in this story was never checked: your guide.",
-      help: "Pick the three lines that show your guide knew what Unknown knew.",
+      help: "Pick the three lines that show your guide knew more than they should.",
       postLabel: "Unknown's post",
 
       // Only the correct lines have a "why". It shows when the player is done.
@@ -323,7 +323,7 @@ const STORY = {
         }
       ],
 
-      notClose: "Not close yet. Think about what Unknown knew.",
+      notClose: "Not close yet. How would your guide know that?",
       hint: "Two of them match Unknown's post. The third had to be heard in person."
     },
 
@@ -334,7 +334,7 @@ const STORY = {
       "Then Mika came out with a blue envelope, and I panicked. I posted it with no name.",
       "I never saw the message about flag ceremony. I got that wrong too.",
       "I deleted the post. By then, Kyla had a screenshot.",
-      "Mika is my best friend.",
+      "Mika is my best friend, since long before this school.",
       "If Mika did it, I was right. If not, I did this to my best friend.",
       "It's almost four. I'm going in there. This time, I'm putting my name on it."
     ],
@@ -349,7 +349,7 @@ const STORY = {
         { who: "trish", text: "I just heard it from Kyla." },
         { who: "jun", text: "I just heard it from Trish." },
         { who: "paolo", text: "I just heard it from Jun." },
-        { who: "bea", text: "I just heard it from someone. I should have asked who." },
+        { who: "bea", text: "I just saw a screenshot. I should have asked who wrote it." },
         { who: "mika", text: "Nobody asked me." }
       ]
     },
