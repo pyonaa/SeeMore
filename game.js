@@ -3,7 +3,9 @@
 // Part 1: opening, slider, group chat, connecting screen, map,
 // slider again, the narrator's closing line.
 // Part 2: the narrator, interviews, connecting screen again (with proofs),
-// slider about the folder, the narrator again, end.
+// slider about the folder, the narrator again.
+// Finale: logbook, the narrator, verdict, the narrator, look back,
+// the narrator, how it spread, final screen.
 
 // The player's slider answers. They stay empty (null) until answered.
 const ratings = {
@@ -209,7 +211,7 @@ const proofPuzzle = {
   whatComesNext: function () {
     startRating("folder", STORY.rating.questionFolder, function () {
       playNarrator(STORY.interviews.endingLines, function () {
-        showScreen("screen-end");
+        showScreen("screen-logbook");
       });
     });
   }
@@ -485,12 +487,14 @@ const mapStations = [
   { who: "nadine", number: 6, left: 400, right: 400, down: 230, nameSpot: "above" },
 
   // The two stations at the bottom, where the lines end.
-  { name: STORY.map.unknown, left: 176, right: 224, down: 460, nameSpot: "beside" },
+  { left: 176, right: 224, down: 460, nameSpot: "beside" },
   { who: "nadine", name: STORY.connect.eyes, left: 400, right: 400, down: 460, nameSpot: "below" }
 ];
 
-function drawMap() {
-  const drawing = find("map-drawing");
+// Draws the map inside the drawing with this id. The game has two maps.
+// "unknownName" is the name shown at the station that belongs to no one in the list.
+function drawMap(drawingId, unknownName) {
+  const drawing = find(drawingId);
 
   // Lines first, so the stations sit on top of them.
   mapLines.forEach(function (line) {
@@ -532,7 +536,7 @@ function drawMap() {
     };
     const name = makeShape("text", "map-name" + extraClass, station.who, nameSpots[station.nameSpot]);
     name.setAttribute("font-size", 22);
-    name.textContent = station.name || STORY.characters[station.who];
+    name.textContent = station.name || STORY.characters[station.who] || unknownName;
     drawing.append(name);
   });
 }
@@ -611,6 +615,231 @@ find("interview-next").addEventListener("click", function () {
 });
 
 
+// ---------- Finale: logbook ----------
+
+function makeLogbook() {
+  const headingRow = document.createElement("tr");
+  STORY.finale.logbook.headings.forEach(function (heading) {
+    const cell = makeText("th", "", heading);
+    cell.scope = "col";
+    headingRow.append(cell);
+  });
+
+  const head = document.createElement("thead");
+  head.append(headingRow);
+
+  const body = document.createElement("tbody");
+  STORY.finale.logbook.rows.forEach(function (row) {
+    const nameCell = document.createElement("td");
+    nameCell.append(row.smudged ? makeText("span", "logbook-smudge", row.name) : row.name);
+
+    const line = document.createElement("tr");
+    line.append(makeText("td", "", row.timeIn), makeText("td", "", row.timeOut), nameCell, makeText("td", "", row.reason));
+    body.append(line);
+  });
+
+  find("logbook-table").append(head, body);
+}
+
+find("logbook-next").addEventListener("click", function () {
+  playNarrator(STORY.finale.afterLogbook, function () {
+    showScreen("screen-verdict");
+  });
+});
+
+
+// ---------- Finale: verdict ----------
+
+// The player's choice: "guilty" or "innocent". It stays empty (null) until chosen.
+let verdict = null;
+
+// Saves the choice and plays the narrator's line for it.
+// After that, the game is the same for both choices.
+function chooseVerdict(choice, line) {
+  verdict = choice;
+  playNarrator([line], function () {
+    showScreen("screen-lookback");
+  });
+}
+
+find("verdict-guilty").addEventListener("click", function () {
+  chooseVerdict("guilty", STORY.finale.verdict.guiltyLine);
+});
+
+find("verdict-innocent").addEventListener("click", function () {
+  chooseVerdict("innocent", STORY.finale.verdict.innocentLine);
+});
+
+
+// ---------- Finale: look back ----------
+
+let failedLookbacks = 0;
+
+function makeLookback() {
+  // The post is already in story.js, inside the chat message with the screenshot.
+  const post = STORY.chat.messages.find(function (message) {
+    return message.screenshot;
+  }).screenshot;
+  find("lookback-post").append(
+    makeText("p", "lookback-post-label", STORY.finale.lookback.postLabel),
+    makeText("p", "lookback-post-text", post)
+  );
+
+  STORY.finale.lookback.cards.forEach(function (card) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lookback-card";
+    button.setAttribute("aria-pressed", "false");
+    button.append(makeText("span", "lookback-quote", card.quote));
+
+    // Each press switches the card on or off.
+    button.addEventListener("click", function () {
+      button.setAttribute("aria-pressed", String(!isCardOn(button)));
+      find("lookback-message").textContent = "";
+      updateLookback();
+    });
+    find("lookback-cards").append(button);
+  });
+}
+
+function isCardOn(button) {
+  return button.getAttribute("aria-pressed") === "true";
+}
+
+// Gives a list of all six card buttons, in the same order as in story.js.
+function getLookbackCards() {
+  return Array.from(document.querySelectorAll(".lookback-card"));
+}
+
+// With three cards on, the others lock and the check button unlocks.
+function updateLookback() {
+  const threeAreOn = getLookbackCards().filter(isCardOn).length === 3;
+
+  getLookbackCards().forEach(function (button) {
+    button.disabled = threeAreOn && !isCardOn(button);
+  });
+  find("lookback-check").disabled = !threeAreOn;
+}
+
+find("lookback-check").addEventListener("click", function () {
+  // Count the cards that are on and correct. Only correct cards have a "why".
+  const correctCount = getLookbackCards().filter(function (button, position) {
+    return isCardOn(button) && STORY.finale.lookback.cards[position].why;
+  }).length;
+
+  if (correctCount === 3) {
+    finishLookback(STORY.connect.solved);
+    return;
+  }
+
+  failedLookbacks = failedLookbacks + 1;
+  find("lookback-message").textContent = correctCount === 2 ? STORY.connect.close : STORY.finale.lookback.notClose;
+
+  // Stays locked until a card changes, so a double click cannot use up a try.
+  find("lookback-check").disabled = true;
+
+  if (failedLookbacks === 2) {
+    find("lookback-show-hint").hidden = false;
+    find("lookback-skip").hidden = false;
+  }
+  keepKeyboardOn("screen-lookback");
+});
+
+find("lookback-show-hint").addEventListener("click", function () {
+  find("lookback-hint").hidden = false;
+  find("lookback-hint").textContent = STORY.finale.lookback.hint;
+  find("lookback-show-hint").hidden = true;
+  keepKeyboardOn("screen-lookback");
+});
+
+find("lookback-skip").addEventListener("click", function () {
+  finishLookback(STORY.connect.skipped);
+});
+
+// Runs when the player solves or skips this screen.
+// It leaves only the correct cards on, and explains each one.
+function finishLookback(message) {
+  getLookbackCards().forEach(function (button, position) {
+    const why = STORY.finale.lookback.cards[position].why;
+    button.setAttribute("aria-pressed", String(Boolean(why)));
+    button.disabled = true;
+
+    if (why) {
+      // The space keeps the quote and the explanation apart when read aloud.
+      button.append(" ", makeText("span", "lookback-why", why));
+    }
+  });
+
+  find("lookback-message").textContent = message;
+  find("lookback-check").hidden = true;
+  find("lookback-show-hint").hidden = true;
+  find("lookback-skip").hidden = true;
+  find("lookback-hint").hidden = true;
+  find("lookback-next").hidden = false;
+  keepKeyboardOn("screen-lookback");
+}
+
+find("lookback-next").addEventListener("click", function () {
+  // style.css can use this class to show a different picture.
+  find("screen-opening").classList.add("is-revealed");
+  playNarrator(STORY.finale.reveal, function () {
+    showScreen("screen-spread");
+  });
+});
+
+
+// ---------- Finale: how it spread ----------
+
+function makeSpreadQuotes() {
+  STORY.finale.spread.quotes.forEach(function (quote) {
+    const box = document.createElement("div");
+    box.className = "spread-quote";
+    box.dataset.character = quote.who;
+
+    // An empty spot for the character's picture.
+    const portrait = document.createElement("div");
+    portrait.className = "portrait";
+    portrait.dataset.character = quote.who;
+    portrait.setAttribute("aria-hidden", "true");
+
+    box.append(
+      portrait,
+      makeText("p", "spread-name", STORY.characters[quote.who]),
+      makeText("p", "spread-text", quote.text)
+    );
+    find("spread-quotes").append(box);
+  });
+}
+
+find("spread-next").addEventListener("click", showFinal);
+
+
+// ---------- Finale: final screen ----------
+
+// Shows two of the player's slider answers, then the end of the game.
+function showFinal() {
+  const words = STORY.finale.final;
+  addFinalRating(words.chatClaim, words.chatSources, ratings.afterChat);
+  addFinalRating(words.folderClaim, words.folderSources, ratings.folder);
+  showScreen("screen-final");
+}
+
+function addFinalRating(claim, sources, rating) {
+  const box = document.createElement("div");
+  box.className = "final-rating";
+
+  // style.css can use this number to draw a bar.
+  box.style.setProperty("--rating", rating);
+
+  box.append(
+    makeText("p", "final-claim", claim),
+    makeText("p", "final-sources", sources),
+    makeText("p", "final-number", rating + " " + STORY.finale.final.outOf)
+  );
+  find("final-ratings").append(box);
+}
+
+
 // ---------- Start the game ----------
 
 // Fill in the words that never change while playing.
@@ -633,10 +862,29 @@ find("map-separate").textContent = STORY.map.separate;
 find("map-next").textContent = STORY.map.button;
 find("interview-how").textContent = STORY.interviews.howQuestion;
 find("interview-why").textContent = STORY.interviews.whyQuestion;
-find("end-text").textContent = STORY.end;
+find("logbook-title").textContent = STORY.finale.logbook.title;
+find("logbook-next").textContent = STORY.finale.button;
+find("verdict-question").textContent = STORY.finale.verdict.question;
+find("verdict-guilty").textContent = STORY.finale.verdict.guilty;
+find("verdict-innocent").textContent = STORY.finale.verdict.innocent;
+find("lookback-title").textContent = STORY.finale.lookback.title;
+find("lookback-help").textContent = STORY.finale.lookback.help;
+find("lookback-check").textContent = STORY.connect.checkButton;
+find("lookback-show-hint").textContent = STORY.connect.hintButton;
+find("lookback-skip").textContent = STORY.connect.skipButton;
+find("lookback-next").textContent = STORY.finale.button;
+find("spread-title").textContent = STORY.finale.spread.title;
+find("spread-next").textContent = STORY.finale.button;
+find("final-title").textContent = STORY.finale.final.title;
+find("final-note").textContent = STORY.finale.final.note;
+find("final-lesson").textContent = STORY.finale.final.lesson;
 
 setUpPuzzle(chatPuzzle);
-drawMap();
+drawMap("map-drawing", STORY.map.unknown);
+drawMap("spread-drawing", STORY.finale.spread.guide);
+makeLogbook();
+makeLookback();
+makeSpreadQuotes();
 
 playNarrator(STORY.opening.lines, function () {
   // The title shows only during the opening.

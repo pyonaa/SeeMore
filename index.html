@@ -100,9 +100,48 @@
       <button id="interview-next" type="button" hidden></button>
     </section>
 
-    <!-- Screen 7: a temporary stopping point until the next part is built -->
-    <section id="screen-end" class="screen" tabindex="-1" hidden>
-      <p id="end-text"></p>
+    <!-- Screen 7: the hallway logbook. game.js fills in the table -->
+    <section id="screen-logbook" class="screen" tabindex="-1" hidden>
+      <h2 id="logbook-title"></h2>
+      <table id="logbook-table"></table>
+      <button id="logbook-next" type="button"></button>
+    </section>
+
+    <!-- Screen 8: the player decides about Mika -->
+    <section id="screen-verdict" class="screen" tabindex="-1" hidden>
+      <h2 id="verdict-question"></h2>
+      <button id="verdict-guilty" type="button"></button>
+      <button id="verdict-innocent" type="button"></button>
+    </section>
+
+    <!-- Screen 9: the player looks back and picks three lines. game.js adds the cards -->
+    <section id="screen-lookback" class="screen" tabindex="-1" hidden>
+      <h2 id="lookback-title"></h2>
+      <p id="lookback-help"></p>
+      <div id="lookback-post"></div>
+      <div id="lookback-cards"></div>
+      <p id="lookback-message" aria-live="polite"></p>
+      <p id="lookback-hint" aria-live="polite" hidden></p>
+      <button id="lookback-check" type="button" disabled></button>
+      <button id="lookback-show-hint" type="button" hidden></button>
+      <button id="lookback-skip" type="button" hidden></button>
+      <button id="lookback-next" type="button" hidden></button>
+    </section>
+
+    <!-- Screen 10: the map again, with what each person says now -->
+    <section id="screen-spread" class="screen" tabindex="-1" hidden>
+      <h2 id="spread-title"></h2>
+      <svg id="spread-drawing" class="map-drawing" viewBox="0 0 480 520" aria-hidden="true"></svg>
+      <div id="spread-quotes"></div>
+      <button id="spread-next" type="button"></button>
+    </section>
+
+    <!-- Screen 11: the player's own numbers. This is the end of the game -->
+    <section id="screen-final" class="screen" tabindex="-1" hidden>
+      <h2 id="final-title"></h2>
+      <div id="final-ratings"></div>
+      <p id="final-note"></p>
+      <p id="final-lesson"></p>
     </section>
 
   </main>

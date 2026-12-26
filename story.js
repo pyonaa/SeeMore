@@ -18,7 +18,9 @@ const STORY = {
     iris: "Iris",
     villanueva: "Mrs. Villanueva",
     ocampo: "Mr. Ocampo",
-    lim: "Ms. Lim"
+    lim: "Ms. Lim",
+
+    mika: "Mika"
   },
 
   // The narrator says these one at a time, from top to bottom.
@@ -258,6 +260,111 @@ const STORY = {
     solved: "Five people, five separate records that the folder was open."
   },
 
-  // Temporary text. Remove it when the next part of the game is added.
-  end: "To be continued."
+  // The last part of the game.
+  finale: {
+    // Used on the logbook, look back and spread screens.
+    button: "Continue",
+
+    logbook: {
+      title: "Hallway logbook, Wednesday",
+      headings: ["In", "Out", "Name", "Reason"],
+
+      // "smudged" is for a name that is hard to read.
+      rows: [
+        { timeIn: "6:58 AM", timeOut: "7:11 AM", name: "(smudged)", smudged: true, reason: "Waiting for a friend" },
+        { timeIn: "7:00 AM", timeOut: "7:11 AM", name: "Mika", reason: "Returning a key (blue envelope)" }
+      ]
+    },
+
+    // The narrator says these after the logbook.
+    afterLogbook: [
+      "So Mika was returning a key. That doesn't prove anything.",
+      "It's almost four. They'll want an answer."
+    ],
+
+    // The narrator says "guiltyLine" or "innocentLine", depending on the player's choice.
+    verdict: {
+      question: "Did Mika take the exam answers from the faculty room?",
+      guilty: "Mika took them",
+      innocent: "Mika did not",
+      guiltyLine: "Good. Then everyone was right. We can stop looking.",
+      innocentLine: "You're sure? Five classmates, and you're sure?"
+    },
+
+    // The player picks three lines from earlier in the game.
+    // The other messages and the buttons use the words in "connect" above.
+    lookback: {
+      title: "One voice in this story was never checked: your guide.",
+      help: "Pick the three lines that show your guide knew what Unknown knew.",
+      postLabel: "Unknown's post",
+
+      // Only the correct lines have a "why". It shows when the player is done.
+      cards: [
+        {
+          quote: "Mika is new here, on a scholarship."
+        },
+        {
+          quote: "...while everyone was lined up for flag ceremony...",
+          why: "There was no flag ceremony. That mistake came from Unknown's post."
+        },
+        {
+          quote: "...Mika was alone in the faculty room for eleven minutes.",
+          why: "Your guide said this before anyone in the chat did."
+        },
+        {
+          quote: "Maybe it doesn't matter who started it."
+        },
+        {
+          quote: "Five again. You remember how that went last time."
+        },
+        {
+          quote: "But who hums the same song for eleven minutes?",
+          why: "You could only hear that from outside the door."
+        }
+      ],
+
+      notClose: "Not close yet. Think about what Unknown knew.",
+      hint: "Two of them match Unknown's post. The third had to be heard in person."
+    },
+
+    // The narrator says these after the look back screen.
+    reveal: [
+      "You were supposed to read the others. Not me.",
+      "I was outside that door, waiting for Mika. Eleven minutes. I could hear the humming.",
+      "Then Mika came out with a blue envelope, and I panicked. I posted it with no name.",
+      "I never saw the message about flag ceremony. I got that wrong too.",
+      "I deleted the post. By then, Kyla had a screenshot.",
+      "Mika is my best friend.",
+      "If Mika did it, I was right. If not, I did this to my best friend.",
+      "It's almost four. I'm going in there. This time, I'm putting my name on it."
+    ],
+
+    // The map again, with one quote from each person.
+    spread: {
+      title: "How it spread",
+      // The new name of the last station on the map.
+      guide: "Your guide",
+      quotes: [
+        { who: "kyla", text: "I just shared the screenshot." },
+        { who: "trish", text: "I just heard it from Kyla." },
+        { who: "jun", text: "I just heard it from Trish." },
+        { who: "paolo", text: "I just heard it from Jun." },
+        { who: "bea", text: "I just heard it from someone. I should have asked who." },
+        { who: "mika", text: "Nobody asked me." }
+      ]
+    },
+
+    // The end of the game. It shows two of the player's slider answers.
+    final: {
+      title: "How sure were you?",
+      chatClaim: "Mika took the answers.",
+      chatSources: "One source",
+      folderClaim: "The folder was open.",
+      folderSources: "Five sources",
+      // This comes right after the player's number.
+      outOf: "out of 100",
+      note: "There's no perfect number. But five people repeating one story is still one story.",
+      lesson: "Count where it started, not how many people repeat it."
+    }
+  }
 };
