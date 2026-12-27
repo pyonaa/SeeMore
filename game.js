@@ -30,9 +30,11 @@ const SPACE_BETWEEN = 9;
 // This way, a double click never skips a line.
 const PAUSE_AFTER_NEW_WORDS = 500;
 
-// What is on the evidence scale at each stage.
+// What is on the evidence scale at each stage. "outside" is the "?" token.
 const SCALE_STAGES = {
-  1: { left: ["paolo", "jun", "trish", "kyla", "bea"], right: [], tilt: "far-left" }
+  1: { left: ["paolo", "jun", "trish", "kyla", "bea"], right: [], tilt: "far-left" },
+  2: { left: ["outside"], right: [], tilt: "left" },
+  3: { left: ["outside"], right: [], tilt: "level", leftIsFaded: true }
 };
 
 // How high each note sounds. A bigger number is a higher sound.
@@ -428,9 +430,15 @@ function nextBeat() {
     nextBeat();
   } else if (beat.choice) {
     showChoice(beat.choice);
-  } else if (beat.scale) {
-    setScale(beat.scale);
+  } else if (beat.scale === 1) {
+    setScale(1);
     nextBeat();
+  } else if (beat.scale) {
+    openPanel();
+    showScale(beat.scale);
+  } else if (beat.slip) {
+    openPanel();
+    showSlip();
   } else if (beat.minigame) {
     openPanel();
     MINIGAMES[beat.minigame](find("panel"), closePanel, beat.part);
@@ -482,7 +490,7 @@ function stopTalking() {
 onPress(find("talk-next"), nextBeat);
 
 
-// ---------- The panel, for minigames and the notebook ----------
+// ---------- The panel, for minigames, the notebook, the slip and the scale ----------
 
 // The panel covers the room and the dialogue. It only opens in the middle of a talk,
 // so the player already cannot walk.
@@ -539,6 +547,19 @@ function showNotebook(words) {
   parts.play.setAttribute("aria-live", "polite");
 }
 
+// Shows the permission slip as a piece of paper.
+function showSlip() {
+  const parts = makePanelParts(find("panel"), "", "", closePanel);
+  const paper = makeText("div", "slip", "");
+  paper.append(makeText("h2", "slip-title", STORY.slip.title));
+  STORY.slip.lines.forEach(function (line) {
+    paper.append(makeText("p", "", line));
+  });
+  parts.play.classList.add("slip-play");
+  parts.play.append(paper);
+  parts.solve("");
+}
+
 
 // ---------- Notes ----------
 
@@ -589,6 +610,15 @@ function showNotes(numbers) {
 
 // ---------- Evidence scale ----------
 
+// Makes one round token for the scale.
+function makeToken(id) {
+  const token = makeText("span", "portrait scale-token", "");
+  token.dataset.character = id;
+  token.setAttribute("role", "img");
+  token.setAttribute("aria-label", STORY.characters[id]);
+  return token;
+}
+
 // Draws the whole scale again for one stage.
 function setScale(stage) {
   progress.scale = stage;
@@ -598,12 +628,56 @@ function setScale(stage) {
   ["left", "right"].forEach(function (side) {
     find("scale-" + side).replaceChildren();
     SCALE_STAGES[stage][side].forEach(function (person) {
-      const token = makeText("span", "portrait scale-token", "");
-      token.dataset.character = person;
-      token.setAttribute("role", "img");
-      token.setAttribute("aria-label", STORY.characters[person]);
-      find("scale-" + side).append(token);
+      find("scale-" + side).append(makeToken(person));
     });
+  });
+  if (SCALE_STAGES[stage].leftIsFaded) {
+    find("scale-left").firstChild.classList.add("is-faded");
+  }
+}
+
+// Shows stage 2 or 3 in the panel. The small scale changes at the same moment.
+function showScale(stage) {
+  const words = STORY.scale[stage];
+  const parts = makePanelParts(find("panel"), "", words.help, closePanel);
+  parts.play.classList.add("scale-play");
+
+  // Shows the "?" token by itself.
+  function showOneToken() {
+    const token = makeToken("outside");
+    token.classList.toggle("is-faded", stage === 3);
+    parts.play.replaceChildren(token);
+    setScale(stage);
+    parts.solve(words.result);
+  }
+
+  if (stage === 3) {
+    showOneToken();
+    return;
+  }
+
+  // Stage 2 starts with the five tokens from stage 1. The player taps them in any order.
+  let tapsLeft = SCALE_STAGES[1].left.length;
+  SCALE_STAGES[1].left.forEach(function (person) {
+    const button = makeText("button", "portrait scale-piece", "");
+    button.type = "button";
+    button.dataset.character = person;
+    button.setAttribute("aria-label", STORY.characters[person]);
+    button.setAttribute("aria-pressed", "false");
+    onPress(button, function () {
+      // Each token counts only once.
+      if (button.getAttribute("aria-pressed") === "true") {
+        return;
+      }
+      button.setAttribute("aria-pressed", "true");
+      tapsLeft = tapsLeft - 1;
+      if (tapsLeft === 0) {
+        // The tokens slide together for a moment, then turn into one.
+        parts.play.classList.add("is-together");
+        setTimeout(showOneToken, 300);
+      }
+    });
+    parts.play.append(button);
   });
 }
 
@@ -768,7 +842,9 @@ onPress(find("title-start"), function () {
 // index.html?test=rhythm1 skips straight to a minigame. To add one, add a line to this list.
 const TESTS = {
   rhythm1: { minigame: "rhythm", part: 1 },
-  rhythm2: { minigame: "rhythm", part: 2 }
+  rhythm2: { minigame: "rhythm", part: 2 },
+  footage: { minigame: "footage" },
+  phone: { minigame: "phone" }
 };
 
 const test = TESTS[new URLSearchParams(window.location.search).get("test")];

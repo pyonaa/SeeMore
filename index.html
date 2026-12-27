@@ -11,6 +11,8 @@
     [data-character="player"] { --soft: #d5dcf7; }
     [data-character="remi"] { --soft: #ffd0dc; }
     [data-character="mika"] { --soft: #c0ecdf; }
+    [data-character="reyes"] { --soft: #f3c4e4; }
+    [data-character="guard"] { --soft: #bcc8dc; }
 
     /* Title screen */
     .title-screen { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 24px; min-height: 100vh; min-height: 100dvh; padding: 0 20px 60px; }
@@ -96,6 +98,7 @@
        It floats on top of them, so it never changes their size. */
     .panel { position: absolute; z-index: 3; inset: 0; grid-area: room-start / 1 / below-end / -1; display: flex; flex-direction: column; gap: 6px; padding: 9px max(12px, 50% - 460px); overflow: auto; background: #fff9ec; border: solid #3a1826; border-width: 3px 0; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .panel-heading { font-size: 26px; line-height: 1; text-align: center; }
+    .panel-heading:empty { display: none; }
     /* Room for two lines, so nothing moves when the words change. */
     .panel-help { min-height: 2.1em; font-size: 21px; line-height: 1.05; text-align: center; }
     .panel-help:empty { display: none; }
@@ -123,6 +126,69 @@
       .is-on .rhythm-target { border: 3px solid #3a1826; transform: scale(1.12); }
     }
 
+    /* Camera footage: the path and the question, then the camera screen.
+       The path is as high as the help line, and takes its place after the first press. */
+    .footage { display: grid; grid-template: "path" auto "question" auto "camera" minmax(0, 1fr) / minmax(0, 1fr); font-size: 21px; line-height: 1.05; }
+    .footage-path { grid-area: path; display: none; min-height: 2.1em; margin-bottom: 6px; text-align: center; }
+    .panel-help.is-used { display: none; }
+    .is-used + .footage .footage-path { display: block; }
+    .footage-question { grid-area: question; min-height: 1.05em; margin-bottom: 4px; font-size: 23px; text-align: center; }
+    .footage-camera { grid-area: camera; display: flex; flex-direction: column; gap: 4px; padding: 5px 6px 8px; color: #fff; background: #2c2c2c; }
+    .footage-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1; }
+    .footage-button, .footage-button:hover { min-width: 96px; min-height: 44px; padding: 6px 12px 8px; color: #fff; background: #4a4a4a; border: 2px solid #a5a5a5; box-shadow: none; font-size: 23px; }
+
+    /* The picture is as big as fits. "--u" is one step: the picture is 320 steps wide and 190 high. */
+    .footage-view { flex: 1; display: grid; place-items: center; min-height: 0; container-type: size; }
+    .footage-picture { --u: min(100cqw / 320, 100cqh / 190); position: relative; width: calc(var(--u) * 320); height: calc(var(--u) * 190); overflow: hidden; background: linear-gradient(#7a7a7a 0 13.7%, #8e8e8e 13.7%); }
+    /* The board on the back wall. */
+    .footage-picture::before { content: ""; position: absolute; top: 1.6%; left: 31.25%; width: 37.5%; height: 10%; background: #3c3c3c; border: 1px solid #ddd; }
+    .footage-person, .footage-desk { position: absolute; left: calc(var(--u) * var(--x)); transform: translateX(-50%); }
+    .footage-desk { top: calc(var(--u) * (var(--y) + 34)); width: calc(var(--u) * 38); height: calc(var(--u) * 16); pointer-events: none; background: #5e5e5e; border: 1px solid #2c2c2c; }
+    .footage-person, .footage-person:hover, .footage-person:active { top: calc(var(--u) * (var(--y) - 10)); width: calc(var(--u) * 44); height: calc(var(--u) * 76); padding: 0; color: #111; background: none; box-shadow: none; transform: translateX(-50%); }
+    .footage-person.is-visitor { z-index: 1; width: calc(var(--u) * 37); }
+    .footage-person:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+    .footage-person > span { position: absolute; left: 50%; }
+    .footage-face { top: calc(var(--u) * -2); width: calc(var(--u) * 54); height: calc(var(--u) * 54); margin-left: calc(var(--u) * -27); pointer-events: none; background: center / 100% 100% no-repeat; filter: grayscale(1); }
+    .footage-name { bottom: 0; transform: translateX(-50%); font-size: max(14px, var(--u) * 11.5); line-height: 1; }
+    [data-character="paolo"] .footage-face { background-image: url("images/paolo.png"); }
+    [data-character="jun"] .footage-face { background-image: url("images/jun.png"); }
+    [data-character="trish"] .footage-face { background-image: url("images/trish.png"); }
+    [data-character="kyla"] .footage-face { background-image: url("images/kyla.png"); }
+    [data-character="bea"] .footage-face { background-image: url("images/bea.png"); }
+
+    /* A phone with a page on it, and the "!" for someone who gets it now. */
+    .footage-phone, .footage-mark, .footage-pencil { display: none; pointer-events: none; }
+    .has-screenshot .footage-phone { display: block; top: calc(var(--u) * 27); width: calc(var(--u) * 13); height: calc(var(--u) * 18); margin-left: calc(var(--u) * 5); background: repeating-linear-gradient(#111 0 1px, transparent 1px calc(var(--u) * 3)) center / 60% 60% no-repeat, #fff; border: max(1.5px, var(--u) * 1.5) solid #111; }
+    .gets-screenshot .footage-mark { display: block; bottom: calc(var(--u) * 74); min-width: max(9px, var(--u) * 9); transform: translateX(-50%); font-size: max(14px, var(--u) * 12); line-height: 0.95; background: #fff; border: 1px solid #111; }
+
+    /* Asleep: closed eyes, and a pencil on the head. */
+    .is-asleep .footage-face::before, .is-asleep .footage-face::after { content: ""; position: absolute; top: 50%; left: 37.5%; width: 10%; height: 10%; background: #e8e8e8; border-bottom: max(1.5px, var(--u) * 1.2) solid #222; border-radius: 0 0 40% 40%; }
+    .is-asleep .footage-face::after { top: 43%; left: 55%; }
+    .is-asleep .footage-pencil { display: block; top: calc(var(--u) * 2); width: calc(var(--u) * 26); height: calc(var(--u) * 3); margin-left: calc(var(--u) * -11); background: linear-gradient(90deg, #111 12%, #f4f4f4 12% 85%, #555 85%); border: 1px solid #111; rotate: -6deg; }
+    @media (prefers-reduced-motion: no-preference) {
+      .footage-picture.is-cut { animation: footage-cut 0.22s steps(2); }
+    }
+    @keyframes footage-cut { 0% { opacity: 0.25; } }
+
+    /* Kyla's phone. The frame is one picture, stretched around the screen. */
+    .phone-play { display: grid; justify-items: center; grid-template-rows: minmax(0, 1fr); }
+    .phone { display: flex; flex-direction: column; gap: 8px; width: min(460px, 100%); height: 100%; max-height: 420px; padding: 3px 6px 0; border: solid transparent; border-width: 26px 14px 18px; border-image: url("images/phone.png") 15 7 11 stretch; background: #fff9ec content-box; font-size: 21px; line-height: 1.05; }
+    .phone-list-button { flex: none; min-height: 44px; margin: 3px; padding: 6px 12px 8px; font-size: 21px; }
+    .phone-post { display: grid; align-content: start; gap: 4px; }
+    .phone-board, .phone-app { color: #6a30bb; }
+    .phone-see-more, .phone-see-more:hover { margin: -11px 0 -13px; padding: 11px 4px 13px; color: #1c57ae; background: none; box-shadow: none; font-size: 1em; text-decoration: underline; }
+    .phone-list { flex: 1; min-height: 0; overflow: auto; }
+    .phone-notification, .phone-notification:hover { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; min-height: 48px; padding: 6px 8px 8px; font-size: 1em; line-height: 1.05; text-align: left; background: #fff; border: 2px solid #3a1826; box-shadow: none; }
+    .phone-notification + .phone-notification { margin-top: 5px; }
+    .phone-notification:focus-visible { outline-offset: -5px; }
+    .phone-text { grid-column: 1 / -1; }
+    .phone-rest { font-weight: 700; }
+
+    /* The permission slip */
+    .slip-play, .scale-play { display: flex; align-items: center; justify-content: center; }
+    .slip { display: grid; gap: 10px; width: min(360px, 100%); padding: 20px; font-size: 23px; line-height: 1.1; background: #fff; border: 3px dashed #7d6671; }
+    .slip-title { font-size: 28px; }
+
     /* Notebook */
     .notebook-idea { display: flex; gap: 12px; margin-bottom: 6px; }
     .notebook-idea .talk-picture { flex: none; }
@@ -137,6 +203,25 @@
     .scale-pan { display: flex; justify-content: center; height: 34px; margin-bottom: 4px; border-bottom: 4px solid #ffc23d; }
     .scale-token { width: 28px; height: 28px; background: center / 100% 100% no-repeat; }
     .scale[data-tilt="far-left"] .scale-side:first-child { transform: translateY(18px); }
+    .scale[data-tilt="left"] .scale-side:first-child { transform: translateY(9px); }
+    .portrait[data-character="outside"] { background-image: url("images/outside-chat.png"); }
+    /* A faded token: only a dashed outline, with a very light picture inside. */
+    .scale-token.is-faded[data-character] { background-image: none; border: 2px dashed; border-radius: 50%; }
+    .is-faded::before { content: ""; display: block; height: 100%; background: url("images/outside-chat.png") center / 100% 100%; opacity: 0.25; }
+
+    /* The scale in the panel: five tokens to tap, then one. */
+    .scale-play { gap: 9px; }
+    .scale-piece, .scale-play .scale-token { width: 48px; height: 48px; }
+    .scale-piece, .scale-piece:hover { padding: 0; background-color: transparent; background-position: center; background-size: 100% 100%; box-shadow: none; }
+    /* A tapped token moves up and gets a line under it. */
+    .scale-piece[aria-pressed="true"] { transform: translateY(-9px); box-shadow: 0 9px 0 -3px #fff9ec, 0 12px 0 -3px #3a1826; }
+    .is-together .scale-piece { margin: 0 -28px; }
+    .scale-play .scale-token { width: 88px; height: 88px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .scale-piece { transition: margin 0.25s ease-in; }
+      .scale-play .is-faded::before { animation: token-fade 1s ease-out; }
+    }
+    @keyframes token-fade { 0% { opacity: 1; } }
 
     /* The smallest phones: smaller words, so everything still fits, even with the backup font. */
     @media (max-width: 350px) {
@@ -153,6 +238,8 @@
       .panel-help, .panel-message { font-size: 19px; }
       .panel-heading { font-size: 24px; }
       .notebook-choice, .panel-continue, .rhythm-button { font-size: 20px; }
+      .footage, .phone { font-size: 19px; }
+      .footage-question, .footage-button { font-size: 20px; }
     }
 
     /* Wide screens: the goal and the scale share the top row, and the room is as big as fits. */
@@ -179,6 +266,16 @@
       .panel-continue, .notebook-choice { font-size: 27px; }
       .rhythm { grid-template: "turn buttons score" auto "lanes lanes lanes" minmax(0, 300px) / 1fr auto 1fr; align-items: center; gap: 10px; font-size: 26px; }
       .rhythm-lanes { height: 100%; }
+      .footage { grid-template: "camera question" auto "camera path" 1fr / minmax(0, 1.9fr) minmax(0, 1fr); gap: 12px 22px; font-size: 26px; }
+      .footage-path { display: block; text-align: left; }
+      .panel-help.is-used { display: block; }
+      .footage-question { font-size: 32px; text-align: left; }
+      .phone { font-size: 24px; }
+      .slip { width: 440px; font-size: 28px; }
+      .slip-title { font-size: 34px; }
+      .scale-play { gap: 20px; }
+      .scale-piece { width: 88px; height: 88px; }
+      .is-together .scale-piece { margin: 0 -54px; }
       .notebook { align-items: center; gap: 16px; padding-top: 12px; }
       .notebook-choice { width: min(640px, 100%); }
       .notebook-note { width: min(640px, 100%); font-size: 32px; }

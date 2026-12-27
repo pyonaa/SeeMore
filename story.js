@@ -14,7 +14,11 @@ const STORY = {
     jun: "Jun",
     trish: "Trish",
     kyla: "Kyla",
-    bea: "Bea"
+    bea: "Bea",
+    reyes: "Ms. Reyes",
+    guard: "Guard",
+    // This is the "?" token on the evidence scale. Only screen readers say this name.
+    outside: "Unknown person"
   },
 
   // The name of each place. The doors use these too.
@@ -41,7 +45,127 @@ const STORY = {
     continue: "Continue"
   },
 
+  // The paper that Ms. Reyes gives the player.
+  slip: {
+    title: "Permission slip",
+    lines: ["Classroom camera", "Wednesday, 12:00 to 1:00 PM only", "Signed: Ms. Reyes"]
+  },
+
+  // The words for each stage of the evidence scale that opens in the panel.
+  scale: {
+    2: {
+      help: "Tap the five tokens to put them together.",
+      result: "Five people. One post. One source."
+    },
+    3: {
+      help: "",
+      result: "And the post never said Mika took anything."
+    }
+  },
+
   minigames: {
+    footage: {
+      heading: "Follow the screenshot",
+      help: "Find the moment it happened. Then tap the right person.",
+      camera: "Classroom camera",
+      earlier: "Earlier",
+      later: "Later",
+      // The game puts the number of the picture where {number} is.
+      count: "{number} of 8",
+      firstPicture: "That's the first picture.",
+      lastPicture: "That's the last picture.",
+
+      // Shows above someone who gets the screenshot in that picture.
+      mark: "!",
+      // Goes between the names in the path.
+      arrow: " ← ",
+
+      // Only screen readers say these, after the person's name.
+      labels: {
+        none: "no picture",
+        has: "has the picture",
+        gets: "just got the picture",
+        nextTo: "next to {name}",
+        asleep: "asleep"
+      },
+
+      // Where each desk is. The camera picture is 320 wide and 190 high.
+      // "x" is the middle of the desk, counted from the left. "y" is counted from the top.
+      desks: {
+        trish: { x: 48, y: 40 },
+        kyla: { x: 160, y: 34 },
+        bea: { x: 272, y: 40 },
+        jun: { x: 84, y: 116 },
+        paolo: { x: 238, y: 116 }
+      },
+
+      // The eight pictures, from the earliest to the latest.
+      // "gets" is who gets the screenshot in that picture.
+      // "visitor" is who left their desk, "nextTo" is who they stand next to, and x and y say where.
+      // "asleep" is someone who sleeps while the visitor puts a pencil on their head.
+      pictures: [
+        { time: "12:12 PM" },
+        { time: "12:16 PM", gets: "kyla" },
+        { time: "12:20 PM", gets: "trish", visitor: "kyla", nextTo: "trish", x: 86, y: 40 },
+        { time: "12:22 PM", gets: "bea", visitor: "kyla", nextTo: "bea", x: 232, y: 40 },
+        { time: "12:26 PM", visitor: "paolo", nextTo: "jun", x: 122, y: 116, asleep: "jun" },
+        { time: "12:31 PM", gets: "jun", visitor: "trish", nextTo: "jun", x: 122, y: 116 },
+        { time: "12:33 PM", visitor: "trish", nextTo: "bea", x: 232, y: 40 },
+        { time: "12:40 PM", gets: "paolo", visitor: "jun", nextTo: "paolo", x: 198, y: 116 }
+      ],
+
+      // "about" is who got the screenshot, and "answer" is who gave it to them.
+      // The answer only counts in the picture where "about" gets it.
+      questions: [
+        { ask: "Who gave Paolo the picture?", about: "paolo", answer: "jun" },
+        { ask: "Who gave Jun the picture?", about: "jun", answer: "trish" },
+        { ask: "Who gave Trish the picture?", about: "trish", answer: "kyla" },
+        { ask: "Who gave Bea the picture?", about: "bea", answer: "kyla" },
+        // Nobody gave it to the first person, so this one has its own replies.
+        {
+          ask: "Who had it first?",
+          answer: "kyla",
+          tooLate: "More than one person has it here. Go earlier.",
+          tooEarly: "Nobody has it yet. Go later.",
+          wrongPerson: "Look at the phones.",
+          right: "Every picture leads back to Kyla's phone, and one post."
+        }
+      ],
+
+      // The replies for the other questions. {name} got the screenshot, and {giver} gave it.
+      tooLate: "{name} already has it here. Go earlier.",
+      tooEarly: "{name} doesn't have it yet. Go later.",
+      wrongPerson: "Look at who is next to {name}.",
+      right: "Yes. {giver} gave it to {name}."
+    },
+
+    phone: {
+      heading: "What does the rest say?",
+      help: "The post was deleted. But Kyla's phone may still have it.",
+
+      // Kyla's screenshot. "See more" comes right after the start of the post.
+      board: "School board",
+      postedBy: "Anonymous, 12:14 PM",
+      postStart: "Mika was alone in the faculty room for eleven minutes this morning and came out with a blue envelope...",
+      seeMore: "See more",
+      onlyPicture: "It's only a picture. You can't open it.",
+
+      listButton: "Notifications",
+      notifications: [
+        { app: "Battery", time: "1:02 PM", text: "15% left. Please charge me." },
+        { app: "Mom", time: "12:50 PM", text: "Did you eat?" },
+        { app: "Trish", time: "12:19 PM", text: "WHAT. SEND ME THAT." },
+        { app: "School board", time: "12:14 PM", text: "Anonymous posted: \"Mika was alone in the faculty...\"", right: true },
+        { app: "Cat Tower", time: "11:58 AM", text: "Your cats miss you!" }
+      ],
+      wrong: "That's not the post.",
+
+      // The whole post. The second part is the one nobody read.
+      fullPost: "Mika was alone in the faculty room for eleven minutes this morning and came out with a blue envelope.",
+      fullPostRest: "It was only the lab key. I know how it looks, but please don't blame Mika.",
+      result: "The post was trying to help Mika."
+    },
+
     rhythm: {
       heading: "Mika's tune",
       mikaTurn: "Mika hums...",
@@ -132,7 +256,8 @@ const STORY = {
 //   say:    one line of dialogue
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi
-//   scale:  moves the evidence scale to a stage
+//   slip:   shows the permission slip
+//   scale:  moves the evidence scale to a stage. Stages 2 and 3 open in the panel.
 //   minigame: starts a minigame by its name. "part" says which part of it.
 //   notebook: someone's idea, then choices for the notebook. The choices show in this order.
 //             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
@@ -176,10 +301,81 @@ const STOPS = [
     ]
   },
   {
-    // Nothing happens here yet.
     id: "kyla",
     place: "classroom",
     goal: "Ask Kyla about the picture.",
-    people: { paolo: 24, trish: 36, kyla: 65, bea: 76 }
+    people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
+    startWith: "kyla",
+    beats: [
+      { who: "kyla", say: "You want to know where it came from? Good luck. It's a screenshot of a screenshot of a screenshot." },
+      { who: "bea", say: "The classroom camera was on at lunch. Ask Ms. Reyes." }
+    ]
+  },
+  {
+    id: "reyes",
+    place: "hallway",
+    goal: "Find Ms. Reyes in the hallway.",
+    people: { reyes: 32, guard: 64 },
+    startWith: "reyes",
+    beats: [
+      { who: "reyes", say: "The classroom camera? Why do you need to see it?" },
+      { choice: ["To find out how this spread.", "To help Mika."] },
+      { who: "reyes", say: "That's a good reason. Lunch break only, and only the classroom." },
+      { slip: true }
+    ]
+  },
+  {
+    id: "guard",
+    place: "hallway",
+    goal: "Show the slip to the guard in the hallway.",
+    people: { reyes: 32, guard: 64 },
+    startWith: "guard",
+    beats: [
+      { who: "guard", say: "Sorry, students can't watch the footage." },
+      { choice: ["Ms. Reyes signed a slip.", "We have permission. Here."] },
+      { who: "guard", say: "Signed and everything! All right." },
+      { who: "guard", say: "I only started at noon, so I can't tell you much." },
+      { who: "guard", say: "We only have cameras in the classrooms, and this old one just saves a picture every few minutes." },
+      { who: "remi", say: "Only the classrooms? Okay. Good." },
+      { minigame: "footage" }
+    ]
+  },
+  {
+    id: "phone",
+    place: "classroom",
+    goal: "Go back to Kyla in the classroom.",
+    people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
+    startWith: "kyla",
+    beats: [
+      { who: "kyla", say: "Okay, so it started with me. But the post is gone. This screenshot is all I have." },
+      { minigame: "phone" },
+      { who: "kyla", say: "I never tapped \"See more\". I just took a screenshot." },
+      { who: "trish", say: "I sent it to everyone. I didn't read the rest either." },
+      { who: "bea", say: "So nobody in here actually saw anything." },
+      {
+        notebook: {
+          who: "remi",
+          say: "But five people had it. That has to count for something.",
+          choices: [
+            { text: "Five people shared it, so that's five sources." },
+            { text: "Five people shared one post, so it's one source.", right: true }
+          ],
+          ifWrong: "Where did all five of them get it?",
+          note: "Five people repeating one post is still one source."
+        }
+      },
+      { scale: 2 },
+      { scale: 3 },
+      { choice: ["Who wrote it?", "How did they know it was the lab key?"] },
+      { who: "kyla", say: "It just said \"Anonymous\"." },
+      { who: "remi", say: "Does it matter who wrote it? Let's find out how the answers got out." },
+      { who: "bea", say: "They were in a school folder. Ask Mr. Ramos in the computer room." }
+    ]
+  },
+  {
+    // Nothing happens here yet.
+    id: "ramos",
+    place: "computer",
+    goal: "Talk to Mr. Ramos in the computer room."
   }
 ];
