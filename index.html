@@ -53,6 +53,7 @@
     /* In the rooms with one door, its name starts at the edge of the door, so it is never cut off. */
     .room:not([data-place="hallway"]) .door-name { left: -3px; transform: none; }
     .scenery { pointer-events: none; }
+    .scenery.is-usable { pointer-events: auto; }
     .scenery[data-thing="logbook"] { bottom: 27%; width: 7%; height: 17%; background: #8a4b3a; border: 3px solid #3a1826; }
 
     /* People: plain boxes with two eyes that show which way they face. */
@@ -90,6 +91,9 @@
     .talk-picture { grid-area: picture; position: relative; width: 60px; height: 60px; background: var(--soft); border: 3px solid #3a1826; }
     .talk-picture::after { top: 34%; left: 26%; width: 48%; height: 14%; }
     .is-card .talk-picture { display: none; }
+    /* Remi's picture near the end of the story. */
+    [data-remi-look="scared"] .talk-picture[data-character="remi"] { background-image: url("images/narrator-revealed.png"); background-size: 100% 100%; }
+    [data-remi-look="scared"] .talk-picture[data-character="remi"]::after { display: none; }
     .talk-words { grid-area: words; overflow: auto; font-size: 23px; line-height: 1.1; }
     .talk-name { font-size: 21px; }
     .talk-buttons { grid-area: buttons; display: grid; justify-items: end; padding: 3px; }
@@ -186,6 +190,29 @@
     .phone-notification:focus-visible { outline-offset: -5px; }
     .phone-text { grid-column: 1 / -1; }
     .phone-rest { font-weight: 700; }
+    .phone-signature { margin-top: 6px; color: #6a30bb; font-size: 1.25em; font-weight: 700; }
+
+    /* The logbook. style.css has the rest of its look. */
+    .logbook-play { display: grid; align-content: center; width: min(900px, 100% - 6px); margin: 0 auto; }
+
+    /* Who wrote the post? Only the list of clues scrolls, so the message and the buttons stay in sight. */
+    .clues { display: flex; flex-direction: column; gap: 5px; padding: 3px; overflow: auto; }
+    .clue, .clue:hover, .clue:active { position: relative; flex: none; min-height: 44px; padding: 3px 8px 5px 44px; font-size: 21px; line-height: 1; text-align: left; background: #fff; border: 3px solid #3a1826; box-shadow: none; transform: none; }
+    .clue:focus-visible { outline-offset: -1px; }
+    /* A box that gets a check mark when the clue is on. */
+    .clue::before { content: ""; position: absolute; top: calc(50% - 13px); left: 9px; width: 26px; height: 26px; background: #fff; border: 3px solid #3a1826; }
+    .clue[aria-pressed="true"] { background: #ffe9a0; border-width: 5px; padding: 1px 6px 3px 42px; }
+    .clue[aria-pressed="true"]::before { left: 7px; background: #fff url("images/check.png") center / 22px 16px no-repeat; }
+    .clue:disabled { color: #7d6671; border-style: dashed; border-color: #a99aa2; cursor: default; }
+    .clue:disabled::before { border-color: #a99aa2; }
+    .clue-answer { flex: none; padding: 6px 10px 8px; font-size: 20px; line-height: 1; background: #fff; border: 3px solid #3a1826; }
+    .clue-text { margin-bottom: 4px; font-weight: 700; }
+    .has-clue-buttons { flex-wrap: wrap; gap: 6px 12px; }
+    .has-clue-buttons .panel-message { flex: 1 0 100%; min-height: 1.05em; }
+    .has-clue-buttons:not(:has(.clue-buttons)) .panel-message { flex: 1; }
+    .clue-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; width: 100%; }
+    .clue-button { min-height: 44px; padding: 6px 8px 8px; font-size: 20px; }
+    .clue-button:disabled { color: #6d5a64; background: #d8cdbf; box-shadow: var(--outline); cursor: default; transform: none; }
 
     /* Storyboard: the pictures, then the pieces to move. */
     .story { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
@@ -276,6 +303,9 @@
     /* The access log: a simple computer in a circle. From the top: the screen, its frame, the neck and the foot. */
     .portrait[data-character="log"] { background: linear-gradient(#7db4f5 0 0) 50% 34% / 44% 26%, linear-gradient(#3a1826 0 0) 50% 32% / 60% 42%, linear-gradient(#3a1826 0 0) 50% 71% / 12% 14%, linear-gradient(#3a1826 0 0) 50% 80% / 42% 9%, #d9f0e4; background-repeat: no-repeat; border: 2px solid #3a1826; border-radius: 50%; }
 
+    /* Remi's token: only the face from the picture. */
+    .portrait[data-character="remi"] { background: #ffd0dc url("images/narrator-revealed.png") 50% 38% / 190% 190% no-repeat; border: 2px solid #3a1826; border-radius: 50%; }
+
     /* The scale in the panel: five tokens to tap, then one. */
     .scale-play { --pull: -28px; gap: 9px; }
     .scale-piece, .scale-play .scale-token { width: 48px; height: 48px; }
@@ -291,10 +321,22 @@
       .scale-play .is-faded { animation: token-fade 1s ease-out; }
       .scale-play .is-faded .token-mark { animation: mark-fade 1s ease-out; }
       .is-bouncing .scale-piece { animation: scale-bounce 0.7s ease-in-out; }
+      /* The token turns until only its edge shows, then the other side turns into sight. */
+      .scale-play .is-faded.is-turning { animation: token-turn 0.3s 0.7s ease-in both; }
+      .scale-play .is-turning .token-mark { animation: none; }
+      .scale-play .scale-token[data-character="remi"] { animation: token-turn-back 0.3s ease-out; }
     }
     @keyframes token-fade { 0% { background-color: #ece2fa; } }
+    @keyframes token-turn { 100% { transform: scaleX(0); } }
+    @keyframes token-turn-back { 0% { transform: scaleX(0); } }
     @keyframes mark-fade { 0% { opacity: 1; } }
     @keyframes scale-bounce { 40% { margin: 0 var(--pull); } 75% { margin: 0 calc(var(--pull) * -0.07); } }
+
+    /* The scale on the final screen. */
+    .scale.final-scale { grid-area: auto; align-self: auto; max-width: 620px; height: auto; padding: 14px 10px 34px; font-size: 21px; text-wrap: balance; background: #4b2340; border: 3px solid #3a1826; }
+    .final-scale .scale-pan { height: 42px; }
+    .final-scale .scale-token { --size: 26px; }
+    #screen-final { -webkit-user-select: none; user-select: none; }
 
     /* On an upright phone the names under the pieces are hidden, but screen readers still say them. */
     @media (max-aspect-ratio: 1/1) {
@@ -329,6 +371,7 @@
       .is-truth .story-piece { height: 41px; padding: 1px 4px 2px; }
       .is-truth .story-piece .story-drawing { width: 23px; }
       .story-record { padding: 2px 6px 3px; font-size: 17px; }
+      .clue, .clue:hover, .clue-button, .clue-answer { font-size: 19px; }
     }
 
     /* Wide screens: the goal and the scale share the top row, and the room is as big as fits. */
@@ -360,6 +403,15 @@
       .panel-help.is-used { display: block; }
       .footage-question { font-size: 32px; text-align: left; }
       .phone { font-size: 24px; }
+      .clues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 14px; }
+      .clue, .clue:hover { min-height: 72px; font-size: 26px; }
+      .clue-answer { grid-column: 1 / -1; padding: 9px 16px 12px; font-size: 25px; }
+      .has-clue-buttons .panel-message { flex: 1; }
+      .clue-buttons { flex-wrap: nowrap; width: auto; }
+      .clue-button { padding: 6px 10px 8px; font-size: 26px; white-space: nowrap; }
+      .scale.final-scale { height: auto; padding: 16px 18px 36px; font-size: 26px; }
+      .final-scale .scale-pan { height: 58px; }
+      .final-scale .scale-token { --size: 50px; }
       .story { gap: 12px; }
       .story-pictures { gap: 14px; }
       .is-rumor .story-pictures { grid-template-columns: repeat(3, minmax(0, 260px)); justify-content: center; max-height: 290px; }
@@ -452,24 +504,21 @@
       </div>
     </section>
 
-    <!-- The hallway logbook. Not used yet -->
-    <section id="screen-logbook" class="screen" tabindex="-1" hidden>
-      <h2 id="logbook-title"></h2>
-      <table id="logbook-table"></table>
-      <button id="logbook-next" type="button"></button>
-    </section>
-
-    <!-- The look back screen. Not used yet -->
-    <section id="screen-lookback" class="screen" tabindex="-1" hidden>
-      <h2 id="lookback-title"></h2>
-      <p id="lookback-help"></p>
-      <div id="lookback-cards"></div>
-      <p id="lookback-message" aria-live="polite"></p>
-      <p id="lookback-hint" aria-live="polite" hidden></p>
-      <button id="lookback-check" type="button" disabled></button>
-      <button id="lookback-show-hint" type="button" hidden></button>
-      <button id="lookback-skip" type="button" hidden></button>
-      <button id="lookback-next" type="button" hidden></button>
+    <!-- The last screen -->
+    <section id="screen-final" class="screen" tabindex="-1" hidden>
+      <div id="final-scale" class="scale final-scale">
+        <div class="scale-side">
+          <div id="final-scale-left" class="scale-pan"></div>
+          <p id="final-scale-left-label"></p>
+        </div>
+        <div class="scale-side">
+          <div id="final-scale-right" class="scale-pan"></div>
+          <p id="final-scale-right-label"></p>
+        </div>
+      </div>
+      <p id="final-note"></p>
+      <h2 id="final-lesson"></h2>
+      <button id="final-again" type="button"></button>
     </section>
 
   </main>

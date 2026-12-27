@@ -6,7 +6,7 @@
 // ---------- Numbers that are easy to change ----------
 
 // Where things are in each place. 0 is the left edge, and 100 is the right edge.
-// "doors" can be opened. "scenery" is only drawn.
+// "doors" can be opened. "scenery" is only drawn, until it is the goal.
 const PLACES = {
   hallway: {
     doors: { classroom: 14, computer: 46, security: 62, faculty: 91 },
@@ -38,7 +38,8 @@ const SCALE_STAGES = {
   1: { left: ["paolo", "jun", "trish", "kyla", "bea"], right: [], tilt: "far-left" },
   2: { left: ["outside"], right: [], tilt: "left" },
   3: { left: ["outside"], right: [], tilt: "level", leftIsFaded: true },
-  4: { left: ["outside"], right: ["log", "iris", "villanueva", "ocampo", "lim"], tilt: "right", leftIsFaded: true }
+  4: { left: ["outside"], right: ["log", "iris", "villanueva", "ocampo", "lim"], tilt: "right", leftIsFaded: true },
+  5: { left: ["remi"], right: ["log", "iris", "villanueva", "ocampo", "lim"], tilt: "right" }
 };
 
 // How high each note sounds. A bigger number is a higher sound.
@@ -272,7 +273,7 @@ function addToRoom(element, x) {
   find("room").append(element);
 }
 
-// Adds an action button for a person or a door. Tapping the picture does the same thing.
+// Adds an action button for a person, a thing or a door. Tapping the picture does the same thing.
 function addAction(label, picture, whatToDo) {
   const button = makeText("button", "action-button", label);
   button.type = "button";
@@ -311,6 +312,17 @@ function addPerson(id, people) {
   });
 }
 
+// Adds a thing that the player can look at. The player stands to the left of it.
+function addThing(element, x) {
+  element.classList.add("is-usable");
+  addAction(STORY.shared.lookAt, element, function () {
+    walkTo(x - SPACE_BETWEEN, function () {
+      player.facing = 1;
+      playBeats(currentStop().beats, finishStop);
+    });
+  });
+}
+
 function addDoor(id, x) {
   const door = makeText("div", "door", "");
   door.dataset.door = id;
@@ -336,18 +348,21 @@ function enterPlace(id) {
   find("room").dataset.place = id;
   find("room").setAttribute("aria-label", STORY.places[id]);
 
-  Object.keys(place.scenery || {}).forEach(function (thing) {
-    const element = makeText("div", "scenery", "");
-    element.dataset.thing = thing;
-    addToRoom(element, place.scenery[thing]);
-  });
-
-  // People first, so their buttons come before the doors.
+  // People first, so their buttons come before the others.
   if (isStopHere && stop.people) {
     Object.keys(stop.people).forEach(function (person) {
       addPerson(person, stop.people);
     });
   }
+  Object.keys(place.scenery || {}).forEach(function (thing) {
+    const element = makeText("div", "scenery", "");
+    element.dataset.thing = thing;
+    addToRoom(element, place.scenery[thing]);
+    // The player can only use it when it is the goal.
+    if (isStopHere && stop.startWith === thing) {
+      addThing(element, place.scenery[thing]);
+    }
+  });
   Object.keys(place.doors).forEach(function (door) {
     addDoor(door, place.doors[door]);
   });
@@ -394,11 +409,19 @@ function talkTo(id) {
   }
 }
 
-// Moves the story to the next stop. People stay in the room until the player leaves.
+function showGoal() {
+  find("goal").textContent = STORY.shared.goal + " " + currentStop().goal;
+}
+
+// Moves the story to the next stop. If it is in the same place, the people and buttons change now.
+// If not, people stay in the room until the player leaves.
 function finishStop() {
   progress.stop = progress.stop + 1;
   hasEntered = false;
-  find("goal").textContent = STORY.shared.goal + " " + currentStop().goal;
+  showGoal();
+  if (currentStop().place === progress.place) {
+    enterPlace(progress.place);
+  }
 }
 
 
@@ -444,6 +467,25 @@ function nextBeat() {
   } else if (beat.slip) {
     openPanel();
     showSlip();
+  } else if (beat.hum) {
+    // The last line stays, and the next beat starts by itself.
+    find("talk-next").hidden = true;
+    keepKeyboardOn("screen-game");
+    showNotes(beat.hum, nextBeat);
+  } else if (beat.logbook) {
+    openPanel();
+    showLogbook();
+  } else if (beat.post) {
+    openPanel();
+    showPost();
+  } else if (beat.clues) {
+    openPanel();
+    MINIGAMES.clues(find("panel"), closePanel);
+  } else if (beat.questions) {
+    openPanel();
+    MINIGAMES.questions(find("panel"), closePanel);
+  } else if (beat.final) {
+    showFinal();
   } else if (beat.minigame) {
     openPanel();
     MINIGAMES[beat.minigame](find("panel"), closePanel, beat.part);
@@ -456,6 +498,10 @@ function nextBeat() {
 }
 
 function showLine(beat) {
+  // From this line on, Remi has a different picture. index.html and style.css pick the picture.
+  if (beat.look) {
+    find("screen-game").dataset.remiLook = beat.look;
+  }
   find("talk").classList.toggle("is-card", !beat.who);
   find("talk-picture").dataset.character = beat.who || "";
   find("talk-name").textContent = STORY.characters[beat.who] || "";
@@ -495,7 +541,7 @@ function stopTalking() {
 onPress(find("talk-next"), nextBeat);
 
 
-// ---------- The panel, for minigames, the notebook, the slip and the scale ----------
+// ---------- The panel, for minigames and everything else that covers the room ----------
 
 // The panel covers the room and the dialogue. It only opens in the middle of a talk,
 // so the player already cannot walk.
@@ -565,6 +611,62 @@ function showSlip() {
   parts.solve("");
 }
 
+// Makes the logbook table. "td" is a normal box in a table, and "th" is a heading.
+function makeLogbook() {
+  const headingRow = document.createElement("tr");
+  STORY.logbook.headings.forEach(function (heading) {
+    const cell = makeText("th", "", heading);
+    cell.scope = "col";
+    headingRow.append(cell);
+  });
+
+  const head = document.createElement("thead");
+  head.append(headingRow);
+
+  const body = document.createElement("tbody");
+  STORY.logbook.rows.forEach(function (row) {
+    const nameCell = document.createElement("td");
+    nameCell.append(row.smudged ? makeText("span", "logbook-smudge", row.name) : row.name);
+
+    const line = document.createElement("tr");
+    line.append(makeText("td", "", row.timeIn), makeText("td", "", row.timeOut), nameCell, makeText("td", "", row.reason));
+    body.append(line);
+  });
+
+  const table = document.createElement("table");
+  table.id = "logbook-table";
+  table.append(head, body);
+  return table;
+}
+
+function showLogbook() {
+  // There are no more goals after this.
+  find("goal").textContent = "";
+
+  const parts = makePanelParts(find("panel"), "", "", closePanel);
+  const title = makeText("h2", "", STORY.logbook.title);
+  title.id = "logbook-title";
+  parts.play.classList.add("logbook-play");
+  parts.play.append(title, makeLogbook());
+  parts.solve("");
+}
+
+// Shows the second post, on a phone like Kyla's.
+function showPost() {
+  const parts = makePanelParts(find("panel"), "", "", closePanel);
+  const post = makeText("div", "phone-post", "");
+  STORY.post.lines.forEach(function (line) {
+    post.append(makeText("p", "", line));
+  });
+  post.append(makeText("p", "phone-signature", STORY.post.signedBy));
+
+  const screen = makeText("div", "phone", "");
+  screen.append(post);
+  parts.play.classList.add("phone-play");
+  parts.play.append(screen);
+  parts.solve("");
+}
+
 
 // ---------- Notes ----------
 
@@ -595,7 +697,8 @@ function playNote(number, loudness) {
 }
 
 // Notes float above Remi, one at a time. The player can keep walking.
-function showNotes(numbers) {
+// "whenGone" is what to do after the last one is gone. It can be left out.
+function showNotes(numbers, whenGone) {
   numbers.forEach(function (number, position) {
     setTimeout(function () {
       const note = makeText("span", "note", "");
@@ -607,6 +710,9 @@ function showNotes(numbers) {
       // The note is gone after 1.8 seconds.
       setTimeout(function () {
         note.remove();
+        if (whenGone && position === numbers.length - 1) {
+          whenGone();
+        }
       }, 1800);
     }, 500 + position * 700);
   });
@@ -627,32 +733,37 @@ function makeToken(id) {
   return token;
 }
 
+// Puts the tokens of one stage on a scale. The final screen has its own scale.
+// "id" is where: "scale" for the small one, or "final-scale".
+function fillScale(id, stage) {
+  find(id).dataset.tilt = SCALE_STAGES[stage].tilt;
+  ["left", "right"].forEach(function (side) {
+    find(id + "-" + side).replaceChildren();
+    SCALE_STAGES[stage][side].forEach(function (person) {
+      find(id + "-" + side).append(makeToken(person));
+    });
+  });
+}
+
 // Draws the whole scale again for one stage.
 function setScale(stage) {
   progress.scale = stage;
   find("scale").hidden = false;
-  find("scale").dataset.tilt = SCALE_STAGES[stage].tilt;
-
-  ["left", "right"].forEach(function (side) {
-    find("scale-" + side).replaceChildren();
-    SCALE_STAGES[stage][side].forEach(function (person) {
-      find("scale-" + side).append(makeToken(person));
-    });
-  });
+  fillScale("scale", stage);
   if (SCALE_STAGES[stage].leftIsFaded) {
     find("scale-left").firstChild.classList.add("is-faded");
   }
 }
 
-// Shows stage 2, 3 or 4 in the panel. The small scale changes at the same moment.
+// Shows stage 2, 3, 4 or 5 in the panel. The small scale changes at the same moment.
 function showScale(stage) {
   const words = STORY.scale[stage];
   const parts = makePanelParts(find("panel"), "", words.help, closePanel);
   parts.play.classList.add("scale-play");
 
-  // Shows the "?" token by itself.
+  // Shows the token from the left side by itself.
   function showOneToken() {
-    const token = makeToken("outside");
+    const token = makeToken(SCALE_STAGES[stage].left[0]);
     token.classList.toggle("is-faded", stage === 3);
     parts.play.replaceChildren(token);
     setScale(stage);
@@ -661,6 +772,15 @@ function showScale(stage) {
 
   if (stage === 3) {
     showOneToken();
+    return;
+  }
+
+  if (stage === 5) {
+    // The "?" token shows for a moment, then turns over.
+    const token = makeToken("outside");
+    token.classList.add("is-faded", "is-turning");
+    parts.play.append(token);
+    setTimeout(showOneToken, 1000);
     return;
   }
 
@@ -699,140 +819,18 @@ function showScale(stage) {
 }
 
 
-// ---------- Logbook (not used yet) ----------
+// ---------- The final screen ----------
 
-function makeLogbook() {
-  const headingRow = document.createElement("tr");
-  STORY.logbook.headings.forEach(function (heading) {
-    const cell = makeText("th", "", heading);
-    cell.scope = "col";
-    headingRow.append(cell);
-  });
-
-  const head = document.createElement("thead");
-  head.append(headingRow);
-
-  const body = document.createElement("tbody");
-  STORY.logbook.rows.forEach(function (row) {
-    const nameCell = document.createElement("td");
-    nameCell.append(row.smudged ? makeText("span", "logbook-smudge", row.name) : row.name);
-
-    const line = document.createElement("tr");
-    line.append(makeText("td", "", row.timeIn), makeText("td", "", row.timeOut), nameCell, makeText("td", "", row.reason));
-    body.append(line);
-  });
-
-  find("logbook-title").textContent = STORY.logbook.title;
-  find("logbook-next").textContent = STORY.logbook.button;
-  find("logbook-table").append(head, body);
+function showFinal() {
+  fillScale("final-scale", 5);
+  pauseButtons();
+  showScreen("screen-final");
 }
 
-
-// ---------- Look back (not used yet) ----------
-
-let failedLookbacks = 0;
-
-function makeLookback() {
-  find("lookback-title").textContent = STORY.lookback.title;
-  find("lookback-help").textContent = STORY.lookback.help;
-  find("lookback-check").textContent = STORY.lookback.checkButton;
-  find("lookback-show-hint").textContent = STORY.lookback.hintButton;
-  find("lookback-skip").textContent = STORY.lookback.skipButton;
-  find("lookback-next").textContent = STORY.lookback.nextButton;
-
-  STORY.lookback.cards.forEach(function (card) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "lookback-card";
-    button.setAttribute("aria-pressed", "false");
-    button.append(makeText("span", "lookback-quote", card.quote));
-
-    // Each press switches the card on or off.
-    button.addEventListener("click", function () {
-      button.setAttribute("aria-pressed", String(!isCardOn(button)));
-      find("lookback-message").textContent = "";
-      updateLookback();
-    });
-    find("lookback-cards").append(button);
-  });
-}
-
-function isCardOn(button) {
-  return button.getAttribute("aria-pressed") === "true";
-}
-
-// Gives a list of all six card buttons, in the same order as in story.js.
-function getLookbackCards() {
-  return Array.from(document.querySelectorAll(".lookback-card"));
-}
-
-// With three cards on, the others lock and the check button unlocks.
-function updateLookback() {
-  const threeAreOn = getLookbackCards().filter(isCardOn).length === 3;
-
-  getLookbackCards().forEach(function (button) {
-    button.disabled = threeAreOn && !isCardOn(button);
-  });
-  find("lookback-check").disabled = !threeAreOn;
-}
-
-find("lookback-check").addEventListener("click", function () {
-  // Count the cards that are on and correct. Only correct cards have a "why".
-  const correctCount = getLookbackCards().filter(function (button, position) {
-    return isCardOn(button) && STORY.lookback.cards[position].why;
-  }).length;
-
-  if (correctCount === 3) {
-    finishLookback(STORY.lookback.solved);
-    return;
-  }
-
-  failedLookbacks = failedLookbacks + 1;
-  find("lookback-message").textContent = correctCount === 2 ? STORY.lookback.close : STORY.lookback.notClose;
-
-  // Stays locked until a card changes, so a double click cannot use up a try.
-  find("lookback-check").disabled = true;
-
-  if (failedLookbacks === 2) {
-    find("lookback-show-hint").hidden = false;
-    find("lookback-skip").hidden = false;
-  }
-  keepKeyboardOn("screen-lookback");
+// Loads the page again, so nothing from this game is left over.
+onPress(find("final-again"), function () {
+  window.location.replace(window.location.pathname);
 });
-
-find("lookback-show-hint").addEventListener("click", function () {
-  find("lookback-hint").hidden = false;
-  find("lookback-hint").textContent = STORY.lookback.hint;
-  find("lookback-show-hint").hidden = true;
-  keepKeyboardOn("screen-lookback");
-});
-
-find("lookback-skip").addEventListener("click", function () {
-  finishLookback(STORY.lookback.skipped);
-});
-
-// Runs when the player solves or skips this screen.
-// It leaves only the correct cards on, and explains each one.
-function finishLookback(message) {
-  getLookbackCards().forEach(function (button, position) {
-    const why = STORY.lookback.cards[position].why;
-    button.setAttribute("aria-pressed", String(Boolean(why)));
-    button.disabled = true;
-
-    if (why) {
-      // The space keeps the quote and the explanation apart when read aloud.
-      button.append(" ", makeText("span", "lookback-why", why));
-    }
-  });
-
-  find("lookback-message").textContent = message;
-  find("lookback-check").hidden = true;
-  find("lookback-show-hint").hidden = true;
-  find("lookback-skip").hidden = true;
-  find("lookback-hint").hidden = true;
-  find("lookback-next").hidden = false;
-  keepKeyboardOn("screen-lookback");
-}
 
 
 // ---------- Start the game ----------
@@ -845,6 +843,11 @@ find("talk-next").textContent = STORY.shared.next;
 find("controls").textContent = STORY.shared.controls;
 find("scale-left-label").textContent = STORY.shared.scaleLeft;
 find("scale-right-label").textContent = STORY.shared.scaleRight;
+find("final-scale-left-label").textContent = STORY.final.scaleLeft;
+find("final-scale-right-label").textContent = STORY.final.scaleRight;
+find("final-note").textContent = STORY.final.note;
+find("final-lesson").textContent = STORY.final.lesson;
+find("final-again").textContent = STORY.final.playAgain;
 
 onPress(find("title-start"), function () {
   turnOnSound();
@@ -857,17 +860,30 @@ onPress(find("title-start"), function () {
 // ---------- For testing only. Delete everything below before the game goes online. ----------
 
 // index.html?test=rhythm1 skips straight to a minigame. To add one, add a line to this list.
+// index.html?test=ending starts the story at a later stop, with the scale it needs.
 const TESTS = {
   rhythm1: { minigame: "rhythm", part: 1 },
   rhythm2: { minigame: "rhythm", part: 2 },
   footage: { minigame: "footage" },
   phone: { minigame: "phone" },
   storyboard1: { minigame: "storyboard", part: 1 },
-  storyboard2: { minigame: "storyboard", part: 2 }
+  storyboard2: { minigame: "storyboard", part: 2 },
+  clues: { minigame: "clues" },
+  questions: { minigame: "questions" },
+  ending: { stop: "mika", scale: 4 }
 };
 
 const test = TESTS[new URLSearchParams(window.location.search).get("test")];
-if (test) {
+if (test && test.stop) {
+  progress.stop = STOPS.findIndex(function (stop) {
+    return stop.id === test.stop;
+  });
+  showScreen("screen-game");
+  showGoal();
+  setScale(test.scale);
+  enterPlace(currentStop().place);
+  requestAnimationFrame(everyFrame);
+} else if (test) {
   talking = true;
   showScreen("screen-game");
   openPanel();

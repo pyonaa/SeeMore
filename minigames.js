@@ -43,6 +43,23 @@ function makePanelParts(box, heading, help, whenDone) {
   return parts;
 }
 
+// The second click of a double click does not count. So if the player presses the same thing
+// twice in a row, the second press only counts after a short time.
+let lastPressed = null;
+let readyAt = 0;
+function rest(element) {
+  lastPressed = element;
+  readyAt = performance.now() + PAUSE_AFTER_NEW_WORDS;
+}
+function onTap(element, whatToDo) {
+  onPress(element, function (event) {
+    if (element !== lastPressed || event.timeStamp >= readyAt) {
+      rest(element);
+      whatToDo();
+    }
+  });
+}
+
 
 // ---------- Rhythm game ----------
 
@@ -689,23 +706,6 @@ function makeStoryboard(parts, words, onDrop) {
   };
   const pictures = [];
 
-  // The second click of a double click does not count. So if the player presses the same thing
-  // twice in a row, the second press only counts after a short time.
-  let lastPressed = null;
-  let readyAt = 0;
-  function rest(element) {
-    lastPressed = element;
-    readyAt = performance.now() + PAUSE_AFTER_NEW_WORDS;
-  }
-  function onTap(element, whatToDo) {
-    onPress(element, function (event) {
-      if (element !== lastPressed || event.timeStamp >= readyAt) {
-        rest(element);
-        whatToDo();
-      }
-    });
-  }
-
   function nameOf(id) {
     return words.pieces.find(function (piece) {
       return piece.id === id;
@@ -1115,3 +1115,142 @@ function buildTruth(box, whenDone, words) {
     draw(number);
   });
 }
+
+
+// ---------- Who wrote the post? ----------
+
+MINIGAMES.clues = function (box, whenDone) {
+  const words = STORY.minigames.clues;
+  const parts = makePanelParts(box, words.heading, words.help, whenDone);
+  let failedTries = 0;
+
+  function makeButton(text, whatToDo) {
+    const button = makeText("button", "clue-button", text);
+    button.type = "button";
+    onPress(button, whatToDo);
+    return button;
+  }
+  const checkButton = makeButton(words.checkButton, checkClues);
+  const hintButton = makeButton(words.hintButton, function () {
+    parts.message.textContent = words.hint;
+  });
+  const skipButton = makeButton(words.skipButton, function () {
+    finish(words.skipped);
+  });
+  checkButton.disabled = true;
+  hintButton.hidden = true;
+  skipButton.hidden = true;
+
+  // Each press switches a clue on or off.
+  const clues = words.list.map(function (clue) {
+    const button = makeText("button", "clue", clue.text);
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    onTap(button, function () {
+      button.setAttribute("aria-pressed", String(!isOn(button)));
+      updateButtons();
+    });
+    return button;
+  });
+
+  function isOn(button) {
+    return button.getAttribute("aria-pressed") === "true";
+  }
+
+  // With three clues on, the others lock and the check button unlocks.
+  function updateButtons() {
+    const threeAreOn = clues.filter(isOn).length === 3;
+    clues.forEach(function (button) {
+      button.disabled = threeAreOn && !isOn(button);
+    });
+    checkButton.disabled = !threeAreOn;
+  }
+
+  function checkClues() {
+    // Count the clues that are on and right. Only right clues have a "why".
+    const rightCount = clues.filter(function (button, position) {
+      return isOn(button) && words.list[position].why;
+    }).length;
+
+    if (rightCount === 3) {
+      finish(words.solved);
+      return;
+    }
+    parts.message.textContent = rightCount === 2 ? words.close : words.notClose;
+    parts.help.classList.add("is-used");
+
+    // The check button stays locked until a clue changes.
+    checkButton.disabled = true;
+    failedTries = failedTries + 1;
+    if (failedTries === 2) {
+      hintButton.hidden = false;
+      skipButton.hidden = false;
+    }
+    // New buttons can move under the mouse, so a double click must not press them.
+    pauseButtons();
+    box.focus({ preventScroll: true });
+  }
+
+  // Leaves only the three right clues, each with its explanation.
+  function finish(message) {
+    parts.help.textContent = "";
+    parts.play.replaceChildren();
+    parts.play.scrollTop = 0;
+    words.list.forEach(function (clue) {
+      if (clue.why) {
+        const card = makeText("div", "clue-answer", "");
+        card.append(makeText("p", "clue-text", clue.text), makeText("p", "", clue.why));
+        parts.play.append(card);
+      }
+    });
+    buttons.remove();
+    parts.solve(message);
+  }
+
+  const buttons = makeText("div", "clue-buttons", "");
+  buttons.append(hintButton, skipButton, checkButton);
+  parts.message.after(buttons);
+  parts.message.parentNode.classList.add("has-clue-buttons");
+  parts.play.classList.add("clues");
+  parts.play.append(...clues);
+};
+
+
+// ---------- The two last questions ----------
+
+MINIGAMES.questions = function (box, whenDone) {
+  const words = STORY.minigames.questions;
+  const parts = makePanelParts(box, "", "", whenDone);
+  parts.play.classList.add("notebook");
+  // Screen readers read the new question and the last line.
+  parts.heading.setAttribute("aria-live", "polite");
+  parts.play.setAttribute("aria-live", "polite");
+
+  function showQuestion(number) {
+    const question = words.list[number];
+    parts.heading.textContent = question.ask;
+    parts.message.textContent = "";
+    parts.play.replaceChildren();
+
+    question.choices.forEach(function (choice) {
+      const button = makeText("button", "notebook-choice", choice.text);
+      button.type = "button";
+      onPress(button, function () {
+        if (!choice.right) {
+          parts.message.textContent = question.ifWrong;
+        } else if (number + 1 < words.list.length) {
+          showQuestion(number + 1);
+          pauseButtons();
+          box.focus({ preventScroll: true });
+        } else {
+          parts.heading.textContent = "";
+          parts.play.replaceChildren(makeText("p", "notebook-note", words.after));
+          parts.solve("");
+        }
+      });
+      parts.play.append(button);
+    });
+  }
+
+  showQuestion(0);
+};

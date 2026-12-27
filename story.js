@@ -41,6 +41,7 @@ const STORY = {
     next: "Next",
     // The game puts the person's name where {name} is.
     talkTo: "Talk to {name}",
+    lookAt: "Look at the logbook",
     notYet: "Let's not go there yet.",
     busy: "They're busy right now.",
     goal: "Goal:",
@@ -73,7 +74,9 @@ const STORY = {
     4: {
       help: "Try to put these together.",
       result: "They won't combine. Each one was made separately."
-    }
+    },
+    // Stage 5 has no words.
+    5: { help: "", result: "" }
   },
 
   minigames: {
@@ -275,6 +278,64 @@ const STORY = {
       }
     },
 
+    clues: {
+      heading: "Who wrote the post?",
+      help: "Pick the three clues that lead to one person.",
+
+      // Only the three right clues have a "why". It shows when the player is done.
+      list: [
+        {
+          text: "The writer knew the envelope held the lab key.",
+          why: "Mika never told the class which key it was. The writer must know Mika well."
+        },
+        { text: "Paolo didn't see anything himself." },
+        {
+          text: "Someone waited outside the door, \"for a friend\".",
+          why: "Remi waits for Mika every morning. Today, Remi said, \"I was late.\""
+        },
+        { text: "Kyla never tapped \"See more\"." },
+        {
+          text: "Remi knew the ending of Mika's tune.",
+          why: "Mika hadn't hummed it for anyone. Remi heard it through the door."
+        },
+        { text: "Trish sent the picture to everyone." }
+      ],
+
+      // "close" shows when two of the three are right.
+      close: "You're close, but not everything is right yet.",
+      notClose: "Not close yet. What did the writer know? Where were they? What did they hear?",
+      hint: "One clue is about a key, one is about a place, and one is about a tune.",
+      solved: "All three lead to the same person.",
+      skipped: "Here are the three clues.",
+      checkButton: "Check my clues",
+      hintButton: "Show a hint",
+      skipButton: "Skip this"
+    },
+
+    // The two last questions. "after" shows when both are right.
+    questions: {
+      list: [
+        {
+          ask: "Which one has separate evidence?",
+          choices: [
+            { text: "Four posts say a cafe is closing. All four got it from the same video." },
+            { text: "Three people each measure the rain in their own yard and get almost the same number.", right: true }
+          ],
+          ifWrong: "Where did the four posts get their information?"
+        },
+        {
+          ask: "Why?",
+          choices: [
+            { text: "Three people is enough to be sure." },
+            { text: "Each person checked for themselves.", right: true },
+            { text: "Nobody posted it online." }
+          ],
+          ifWrong: "It isn't about how many. How did each person find out?"
+        }
+      ],
+      after: "Exactly. Four posts, one source. Three measurements, three sources."
+    },
+
     rhythm: {
       heading: "Mika's tune",
       mikaTurn: "Mika hums...",
@@ -303,54 +364,34 @@ const STORY = {
     }
   },
 
-  // The logbook and look back screens are not used yet. Their words are still the old ones.
+  // The logbook in the hallway.
   logbook: {
     title: "Hallway logbook, Wednesday",
     headings: ["Arrived", "Left", "Name", "Reason"],
 
     // "smudged" is for a name that is hard to read.
     rows: [
-      { timeIn: "6:58 AM", timeOut: "7:11 AM", name: "(smudged)", smudged: true, reason: "Waiting outside for a friend" },
-      { timeIn: "7:00 AM", timeOut: "7:11 AM", name: "Mika", reason: "Returning a key (blue envelope)" }
-    ],
-    button: "Continue"
+      { timeIn: "6:58 AM", timeOut: "7:10 AM", name: "(smudged)", smudged: true, reason: "Waiting for a friend" },
+      { timeIn: "7:00 AM", timeOut: "7:11 AM", name: "Mika", reason: "Returning the lab key" }
+    ]
   },
 
-  lookback: {
-    title: "One voice in this story was never checked: your guide.",
-    help: "Pick the three lines that show your guide knew more than they should.",
-
-    // Only the correct lines have a "why". It shows when the player is done.
-    cards: [
-      {
-        quote: "Mika is new here, on a scholarship."
-      },
-      {
-        quote: "...Mika was alone in the faculty room for eleven minutes.",
-        why: "Your guide said this before anyone in the chat did."
-      },
-      {
-        quote: "Maybe it doesn't matter who started it."
-      },
-      {
-        quote: "Five again. You remember how that went last time."
-      },
-      {
-        quote: "But who hums the same song for eleven minutes?",
-        why: "You could only hear that from outside the door."
-      }
+  // The second post, after the hearing.
+  post: {
+    lines: [
+      "I wrote the post about Mika. Most of you only saw the start of it. The rest said it was just the lab key, and to please not blame Mika.",
+      "I saw what was happening, and I stayed quiet. I'm sorry."
     ],
+    signedBy: "Remi, STEM B"
+  },
 
-    notClose: "Not close yet. How would your guide know that?",
-    hint: "Two of them match Unknown's post. The third had to be heard in person.",
-
-    close: "You're close, but not everything is right yet.",
-    solved: "That's it. Every line is right.",
-    skipped: "Here are the correct lines.",
-    checkButton: "Check my lines",
-    hintButton: "Show a hint",
-    skipButton: "Skip this",
-    nextButton: "Continue"
+  // The final screen.
+  final: {
+    scaleLeft: "Five people, one source",
+    scaleRight: "Five records, five sources",
+    note: "The whole accusation came from half of one post.",
+    lesson: "Count where it started, not how many people repeat it.",
+    playAgain: "Play again"
   }
 };
 
@@ -358,18 +399,21 @@ const STORY = {
 //
 // "place" is where the part happens, and "goal" tells the player where to go.
 // "people" says who is there, and where they stand. 0 is the left edge, and 100 is the right edge.
-// "startWith" is the person the player must talk to. Without it, the part starts by itself.
+// "startWith" is the person the player must talk to, or the thing to look at.
+// Without it, the part starts by itself.
 // "onEnter" happens once, when the player first walks in.
 // "beats" are the things that happen, from top to bottom:
 //   cards:  text cards, shown one at a time
-//   say:    one line of dialogue
+//   say:    one line of dialogue. "look" changes Remi's picture from this line on.
 //   choice: two buttons. Both lead to the next beat.
-//   hum:    notes that float above Remi
+//   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
 //   slip:   shows the permission slip
-//   scale:  moves the evidence scale to a stage. Stages 2, 3 and 4 open in the panel.
+//   scale:  moves the evidence scale to a stage. Stages 2 to 5 open in the panel.
 //   minigame: starts a minigame by its name. "part" says which part of it.
 //   notebook: someone's idea, then choices for the notebook. The choices show in this order.
 //             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
+//   logbook, post, clues, questions: opens each of these in the panel
+//   final:  opens the final screen
 const STOPS = [
   {
     id: "help",
@@ -513,10 +557,80 @@ const STOPS = [
     ]
   },
   {
-    // Nothing happens here yet.
     id: "mika",
     place: "hallway",
     goal: "Find Mika outside the faculty room.",
-    people: { mika: 58 }
+    people: { mika: 84 },
+    startWith: "mika",
+    beats: [
+      { who: "mika", say: "So the folder was open all night? Then nobody needed to steal anything!" },
+      { who: "mika", say: "But I still don't know who wrote that post. They knew it was the lab key." },
+      { who: "remi", say: "You're cleared! Isn't that enough?" },
+      { who: "mika", say: "The logbook is right there. Maybe they signed it." },
+      { who: "remi", say: "Nobody ever reads that thing." }
+    ]
+  },
+  {
+    // The last stop. Everything after the logbook follows by itself.
+    id: "logbook",
+    place: "hallway",
+    goal: "Look at the logbook.",
+    people: { mika: 84 },
+    startWith: "logbook",
+    beats: [
+      { logbook: true },
+      { who: "mika", say: "Someone was out here the whole time? Oh no. I was humming in there." },
+      { who: "mika", say: "I get nervous when I wait, so I made up a tune. I haven't hummed it for anyone." },
+      { choice: ["Can I hear it?", "How does it go?"] },
+      { minigame: "rhythm", part: 1 },
+      { who: "mika", say: "That's the first half. The ending is my favorite part. It goes..." },
+      { hum: [3, 1, 4, 2] },
+      { who: "mika", say: "...How do you know the ending?" },
+      { who: "remi", say: "I must have heard you hum it before." },
+      { who: "mika", say: "I made it up this morning." },
+      { who: "remi", say: "..." },
+      { minigame: "rhythm", part: 2 },
+      {
+        notebook: {
+          who: "remi",
+          say: "It's a simple tune. Anyone could come up with it.",
+          choices: [
+            { text: "True. It could come from anywhere." },
+            { text: "Only someone outside that door this morning could know it.", right: true }
+          ],
+          ifWrong: "When did Mika make it up? Who has heard it since?",
+          note: "Only someone outside the door could know Mika's tune."
+        }
+      },
+
+      { clues: true },
+      { choice: ["Remi. You wrote it.", "You weren't late this morning."] },
+      { who: "remi", look: "scared", say: "...Yeah. I wrote it." },
+      { who: "mika", say: "You said you were late." },
+      { who: "remi", say: "I wasn't. I was right here. I heard you humming. Then the bell rang, and I ran." },
+      { who: "remi", say: "At noon, people were already blaming you. I wanted to make them stop." },
+      { who: "remi", say: "I didn't sign it. I thought they'd say, \"Of course you'd defend Mika. You're best friends.\"" },
+      { who: "remi", say: "But nobody read the whole thing. They only shared the part that looked bad." },
+      { who: "remi", say: "I saw it happening. I could've said, \"That's mine. Read the rest.\" I deleted it instead." },
+      { who: "remi", say: "I wanted to help. I was just too scared to put my name on it." },
+      { scale: 5 },
+      { choice: ["It's not too late to tell them.", "They need to hear the rest of it."] },
+      { who: "remi", say: "I know. This time, I'm putting my name on it." },
+
+      // After the hearing.
+      {
+        cards: [
+          "4:00 PM. Remi tells the truth at the hearing. The accusation is dropped.",
+          "Then Remi posts again, for everyone to see."
+        ]
+      },
+      { post: true },
+      { who: "mika", say: "Everyone had something to say about me. You were the first to ask where it came from." },
+      { who: "mika", say: "Remi... I'm not ready to say it's okay. But thank you for telling them." },
+      { who: "remi", say: "I understand." },
+
+      { questions: true },
+      { final: true }
+    ]
   }
 ];
