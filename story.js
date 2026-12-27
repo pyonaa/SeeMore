@@ -36,7 +36,23 @@ const STORY = {
     goal: "Goal:",
     controls: "Click or tap to walk. You can also use the arrow keys.",
     scaleLeft: "Mika did it",
-    scaleRight: "Another explanation"
+    scaleRight: "Another explanation",
+    notebook: "What goes in your notebook?",
+    saved: "Saved to your notebook.",
+    continue: "Continue"
+  },
+
+  minigames: {
+    tubes: {
+      heading: "Find the odd one out",
+      help: "Tap each strip to dip it. The water climbs up the paper and pulls the ink apart.",
+      // This takes the place of the help line after all five strips are dipped.
+      question: "Which tube is different?",
+      wrong: "Look at the colors on each strip again.",
+      right: "Tube 4 is different. The other four match.",
+      // The number of the tube with the other ink.
+      answer: 4
+    }
   },
 
   // The logbook and look back screens are not used yet. Their words are still the old ones.
@@ -106,6 +122,9 @@ const STORY = {
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi
 //   scale:  moves the evidence scale to a stage
+//   minigame: starts a minigame by its name
+//   notebook: someone's idea, then choices for the notebook. The choices show in this order.
+//             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
 const STOPS = [
   {
     id: "help",
@@ -144,9 +163,36 @@ const STOPS = [
     ]
   },
   {
-    // Nothing happens here yet.
     id: "jun",
     place: "lab",
-    goal: "Find Jun in the science lab."
+    goal: "Find Jun in the science lab.",
+    people: { jun: 60 },
+    startWith: "jun",
+    beats: [
+      { who: "jun", say: "Is this about Mika? Can it wait? I messed up." },
+      { who: "jun", say: "I filled four tubes from one bottle of black ink, and one from a different bottle. Then I mixed them up." },
+      { who: "jun", say: "Help me find the odd one, and I'll tell you what I know." },
+      { minigame: "tubes" },
+      { who: "jun", say: "That's it! Matching colors don't always mean the same bottle. But I filled those four myself, so I know." },
+      {
+        notebook: {
+          who: "remi",
+          say: "Four tubes, all showing the same thing. That's like four sources agreeing!",
+          choices: [
+            { text: "Four tubes match, so that's four sources." },
+            { text: "They came from one bottle, so it's one source.", right: true }
+          ],
+          ifWrong: "Where did Jun get the ink for those four tubes?",
+          note: "Four samples from one bottle are still one source."
+        }
+      },
+      { who: "jun", say: "About Mika... I only know what Trish told me. Trish is in the hallway." }
+    ]
+  },
+  {
+    // Nothing happens here yet.
+    id: "trish",
+    place: "hallway",
+    goal: "Find Trish in the hallway."
   }
 ];

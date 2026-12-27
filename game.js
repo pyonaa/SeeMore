@@ -40,7 +40,8 @@ const SCALE_STAGES = {
 const NOTE_SOUNDS = { 1: 262, 2: 294, 3: 330, 4: 392 };
 
 // The player's progress. "stop" is the position in the STOPS list. The first one is 0.
-const progress = { stop: 0, place: "hallway", scale: 0 };
+// "notes" are the notes saved in the notebook.
+const progress = { stop: 0, place: "hallway", notes: [], scale: 0 };
 
 
 // ---------- Small helpers ----------
@@ -134,7 +135,7 @@ let whenThere = null;
 // -1 while the left arrow key is held down, 1 for the right one, and 0 for none.
 let arrowDirection = 0;
 
-// True while someone is talking or a choice is open. The player cannot walk then.
+// True while someone is talking, or a choice or the panel is open. The player cannot walk then.
 let talking = false;
 
 // Keeps a position inside the room.
@@ -422,6 +423,12 @@ function nextBeat() {
   } else if (beat.scale) {
     setScale(beat.scale);
     nextBeat();
+  } else if (beat.minigame) {
+    openPanel();
+    MINIGAMES[beat.minigame](find("panel"), closePanel);
+  } else if (beat.notebook) {
+    openPanel();
+    showNotebook(beat.notebook);
   } else {
     showLine(beat);
   }
@@ -465,6 +472,64 @@ function stopTalking() {
 }
 
 onPress(find("talk-next"), nextBeat);
+
+
+// ---------- The panel, for minigames and the notebook ----------
+
+// The panel covers the room and the dialogue. It only opens in the middle of a talk,
+// so the player already cannot walk.
+function openPanel() {
+  find("talk").hidden = true;
+  find("panel").hidden = false;
+  pauseButtons();
+  keepKeyboardOn("panel");
+}
+
+// Closes the panel and goes on with the talk.
+function closePanel() {
+  find("panel").hidden = true;
+  find("panel").replaceChildren();
+  find("talk").hidden = false;
+  nextBeat();
+}
+
+// Shows someone's idea and the choices. "words" is the "notebook" part of a beat in story.js.
+function showNotebook(words) {
+  const parts = makePanelParts(find("panel"), STORY.shared.notebook, "", closePanel);
+
+  // The idea goes above the heading, with a picture and a name like in a talk.
+  const picture = makeText("div", "talk-picture", "");
+  picture.dataset.character = words.who;
+  picture.setAttribute("aria-hidden", "true");
+  const idea = makeText("div", "notebook-idea", "");
+  const ideaWords = makeText("div", "talk-words", "");
+  ideaWords.append(
+    makeText("p", "talk-name", STORY.characters[words.who]),
+    makeText("p", "", words.say)
+  );
+  idea.append(picture, ideaWords);
+  parts.heading.before(idea);
+
+  parts.play.classList.add("notebook");
+  words.choices.forEach(function (choice) {
+    const button = makeText("button", "notebook-choice", choice.text);
+    button.type = "button";
+    onPress(button, function () {
+      if (!choice.right) {
+        parts.message.textContent = words.ifWrong;
+        return;
+      }
+      // The saved note takes the place of the choices.
+      progress.notes.push(words.note);
+      parts.play.replaceChildren(makeText("p", "notebook-note", words.note));
+      parts.solve(STORY.shared.saved);
+    });
+    parts.play.append(button);
+  });
+
+  // From now on, screen readers read what is new here. That will be the saved note.
+  parts.play.setAttribute("aria-live", "polite");
+}
 
 
 // ---------- Notes ----------
