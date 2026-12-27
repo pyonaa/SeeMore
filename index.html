@@ -56,6 +56,11 @@
     .scenery.is-usable { pointer-events: auto; }
     .scenery[data-thing="logbook"] { bottom: 27%; width: 7%; height: 17%; background: #8a4b3a; border: 3px solid #3a1826; }
 
+    /* A small arrow to the next part of the hallway. It is low, so it never covers a door or a name. */
+    .edge { position: absolute; z-index: 1; bottom: 3%; display: grid; place-items: center; width: 36px; height: 23.5%; max-height: 64px; color: #3a1826; font-size: 26px; line-height: 1; background: #ffc23d; border: 3px solid #3a1826; }
+    .edge[data-side="left"] { left: 0; border-left: 0; }
+    .edge[data-side="right"] { right: 0; border-right: 0; }
+
     /* People: plain boxes with two eyes that show which way they face. */
     .person { z-index: 1; bottom: 5.5%; width: 11.25%; height: 35.5%; }
     .person-picture { position: relative; width: 70%; height: 100%; margin: 0 auto; background: var(--soft); border: 3px solid #3a1826; }
@@ -340,8 +345,6 @@
 
     /* On an upright phone the names under the pieces are hidden, but screen readers still say them. */
     @media (max-aspect-ratio: 1/1) {
-      /* Keeps this name from touching the one next to it. */
-      .door[data-door="security"] .door-name { left: calc(50% + 6px); }
       .is-truth .story-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .is-truth .story-piece { height: 48px; }
       .is-truth .story-piece .story-drawing { width: 25px; }

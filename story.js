@@ -42,6 +42,10 @@ const STORY = {
     // The game puts the person's name where {name} is.
     talkTo: "Talk to {name}",
     lookAt: "Look at the logbook",
+    // These two go to the next part of the hallway. The game puts the names of the rooms
+    // that way next to the arrow.
+    arrowLeft: "←",
+    arrowRight: "→",
     notYet: "Let's not go there yet.",
     busy: "They're busy right now.",
     goal: "Goal:",
@@ -397,7 +401,8 @@ const STORY = {
 
 // The parts of the story, in the order they happen.
 //
-// "place" is where the part happens, and "goal" tells the player where to go.
+// "place" is where it happens, and "goal" tells the player where to go.
+// The hallway has three parts, so there "part" says which one: 1, 2 or 3.
 // "people" says who is there, and where they stand. 0 is the left edge, and 100 is the right edge.
 // "startWith" is the person the player must talk to, or the thing to look at.
 // Without it, the part starts by itself.
@@ -418,7 +423,8 @@ const STOPS = [
   {
     id: "help",
     place: "hallway",
-    people: { mika: 58 },
+    part: 1,
+    people: { mika: 40 },
     beats: [
       {
         cards: [
@@ -559,8 +565,9 @@ const STOPS = [
   {
     id: "mika",
     place: "hallway",
+    part: 3,
     goal: "Find Mika outside the faculty room.",
-    people: { mika: 84 },
+    people: { mika: 76 },
     startWith: "mika",
     beats: [
       { who: "mika", say: "So the folder was open all night? Then nobody needed to steal anything!" },
@@ -574,8 +581,9 @@ const STOPS = [
     // The last stop. Everything after the logbook follows by itself.
     id: "logbook",
     place: "hallway",
+    part: 3,
     goal: "Look at the logbook.",
-    people: { mika: 84 },
+    people: { mika: 76 },
     startWith: "logbook",
     beats: [
       { logbook: true },

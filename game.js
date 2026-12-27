@@ -7,10 +7,14 @@
 
 // Where things are in each place. 0 is the left edge, and 100 is the right edge.
 // "doors" can be opened. "scenery" is only drawn, until it is the goal.
+// The hallway has three parts, joined side by side. Keep its doors in order, from left to right.
 const PLACES = {
   hallway: {
-    doors: { classroom: 14, computer: 46, security: 62, faculty: 91 },
-    scenery: { logbook: 78 }
+    parts: {
+      1: { doors: { classroom: 63 } },
+      2: { doors: { computer: 56, security: 88 } },
+      3: { doors: { faculty: 83 }, scenery: { logbook: 67 } }
+    }
   },
   classroom: { doors: { hallway: 6 } },
   computer: { doors: { hallway: 6 } },
@@ -46,8 +50,9 @@ const SCALE_STAGES = {
 const NOTE_SOUNDS = { 1: 262, 2: 294, 3: 330, 4: 392 };
 
 // The player's progress. "stop" is the position in the STOPS list. The first one is 0.
+// "part" is the part of the hallway, and it is empty (null) in the other rooms.
 // "notes" are the notes saved in the notebook.
-const progress = { stop: 0, place: "hallway", notes: [], scale: 0 };
+const progress = { stop: 0, place: "hallway", part: 1, notes: [], scale: 0 };
 
 
 // ---------- Small helpers ----------
@@ -130,8 +135,8 @@ function makePerson(id) {
 
 // The two people who walk. "x" is where they are, from 0 to 100.
 // "facing" is 1 for right and -1 for left.
-const player = { x: 49, facing: 1, element: makePerson("player") };
-const remi = { x: 40, facing: 1, element: makePerson("remi") };
+const player = { x: 31, facing: 1, element: makePerson("player") };
+const remi = { x: 22, facing: 1, element: makePerson("remi") };
 
 // Where the player is walking to, and what to do on arrival.
 // Both are empty (null) when the player is not going anywhere.
@@ -181,6 +186,26 @@ function movePlayer(distance) {
       }
     }
   }
+  checkEdge();
+}
+
+// In the hallway, reaching the left or right edge goes to the next part, if there is one.
+// The other rooms have no parts, so nothing happens at their edges.
+function checkEdge() {
+  const step = { [LEFT_END]: -1, [RIGHT_END]: 1 }[player.x];
+  const nextPart = progress.part + step;
+  if (!step || progress.place !== "hallway" || !PLACES.hallway.parts[nextPart]) {
+    return;
+  }
+
+  find("controls").hidden = true;
+  enterPlace("hallway", nextPart);
+
+  // Come in at the other edge, facing the same way, with Remi just behind.
+  remi.x = step === 1 ? LEFT_END : RIGHT_END;
+  player.x = remi.x + step * SPACE_BETWEEN;
+  player.facing = step;
+  remi.facing = step;
 }
 
 // Remi follows a short distance behind the player.
@@ -336,16 +361,61 @@ function addDoor(id, x) {
   });
 }
 
+// Adds a button and a small arrow for one way out of this part of the hallway.
+// "step" is -1 for left and 1 for right.
+function addEdge(step) {
+  // The names of all the rooms that way, from left to right.
+  const parts = PLACES.hallway.parts;
+  const rooms = [];
+  Object.keys(parts).forEach(function (part) {
+    if (Math.sign(part - progress.part) === step) {
+      Object.keys(parts[part].doors).forEach(function (door) {
+        rooms.push(STORY.places[door]);
+      });
+    }
+  });
+  if (rooms.length === 0) {
+    return;
+  }
+
+  const names = rooms.join(", ");
+  const arrow = step === -1 ? STORY.shared.arrowLeft : STORY.shared.arrowRight;
+  const edge = makeText("div", "edge", arrow);
+  edge.dataset.side = step === -1 ? "left" : "right";
+  // Screen readers use the button.
+  edge.setAttribute("aria-hidden", "true");
+  find("room").append(edge);
+
+  addAction(step === -1 ? arrow + " " + names : names + " " + arrow, edge, function () {
+    walkTo(step === -1 ? LEFT_END : RIGHT_END, null);
+  });
+}
+
+// The doors and scenery of one place. "part" is only for the hallway.
+function getPlace(id, part) {
+  return part ? PLACES[id].parts[part] : PLACES[id];
+}
+
 // Draws a place, with its doors, scenery and people.
-function enterPlace(id) {
-  const place = PLACES[id];
+function enterPlace(id, part) {
+  const place = getPlace(id, part);
   const stop = currentStop();
-  const isStopHere = stop.place === id;
+  const isStopHere = stop.place === id && (!part || stop.part === part);
   progress.place = id;
+  progress.part = part || null;
+
+  // Forget where the player was walking to, because that was in the last place.
+  walkTarget = null;
+  whenThere = null;
 
   find("room").replaceChildren();
   find("action-buttons").replaceChildren();
   find("room").dataset.place = id;
+  if (part) {
+    find("room").dataset.part = part;
+  } else {
+    delete find("room").dataset.part;
+  }
   find("room").setAttribute("aria-label", STORY.places[id]);
 
   // People first, so their buttons come before the others.
@@ -366,6 +436,10 @@ function enterPlace(id) {
   Object.keys(place.doors).forEach(function (door) {
     addDoor(door, place.doors[door]);
   });
+  if (part) {
+    addEdge(-1);
+    addEdge(1);
+  }
   find("room").append(remi.element, player.element);
 
   pauseButtons();
@@ -391,10 +465,18 @@ function openDoor(id) {
 
   const cameFrom = progress.place;
   find("controls").hidden = true;
-  enterPlace(id);
+  if (id === "hallway") {
+    // Go to the part with this room's door.
+    const part = Object.keys(PLACES.hallway.parts).find(function (number) {
+      return cameFrom in PLACES.hallway.parts[number].doors;
+    });
+    enterPlace(id, Number(part));
+  } else {
+    enterPlace(id);
+  }
 
   // Come out of the door on the other side, with Remi just behind.
-  const doorSpot = PLACES[id].doors[cameFrom];
+  const doorSpot = getPlace(id, progress.part).doors[cameFrom];
   remi.x = doorSpot;
   player.facing = doorSpot < 50 ? 1 : -1;
   remi.facing = player.facing;
@@ -420,7 +502,7 @@ function finishStop() {
   hasEntered = false;
   showGoal();
   if (currentStop().place === progress.place) {
-    enterPlace(progress.place);
+    enterPlace(progress.place, progress.part);
   }
 }
 
@@ -852,7 +934,7 @@ find("final-again").textContent = STORY.final.playAgain;
 onPress(find("title-start"), function () {
   turnOnSound();
   showScreen("screen-game");
-  enterPlace("hallway");
+  enterPlace("hallway", 1);
   requestAnimationFrame(everyFrame);
 });
 
@@ -881,7 +963,7 @@ if (test && test.stop) {
   showScreen("screen-game");
   showGoal();
   setScale(test.scale);
-  enterPlace(currentStop().place);
+  enterPlace(currentStop().place, currentStop().part);
   requestAnimationFrame(everyFrame);
 } else if (test) {
   talking = true;
