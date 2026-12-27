@@ -21,7 +21,6 @@ const STORY = {
   places: {
     hallway: "Hallway",
     classroom: "Classroom",
-    lab: "Science lab",
     computer: "Computer room",
     faculty: "Faculty room"
   },
@@ -43,15 +42,31 @@ const STORY = {
   },
 
   minigames: {
-    tubes: {
-      heading: "Find the odd one out",
-      help: "Tap each strip to dip it. The water climbs up the paper and pulls the ink apart.",
-      // This takes the place of the help line after all five strips are dipped.
-      question: "Which tube is different?",
-      wrong: "Look at the colors on each strip again.",
-      right: "Tube 4 is different. The other four match.",
-      // The number of the tube with the other ink.
-      answer: 4
+    rhythm: {
+      heading: "Mika's tune",
+      mikaTurn: "Mika hums...",
+      yourTurn: "Your turn!",
+      play: "Play",
+      playAgain: "Play again",
+      slowerOff: "Slower: off",
+      slowerOn: "Slower: on",
+      // The game puts the numbers where {hits} and {total} are.
+      score: "Hits: {hits} of {total}",
+
+      // "notes" is the tune for one round: 1 is left, 2 is down, 3 is up, and 4 is right.
+      // "done" shows after the last note.
+      parts: {
+        1: {
+          help: "Listen first, then answer. Use the arrow keys, or tap.",
+          notes: [1, 3, 2, 4],
+          done: "Nice!"
+        },
+        2: {
+          help: "Now the whole tune.",
+          notes: [1, 3, 2, 4, 3, 1, 4, 2],
+          done: "That's Mika's whole tune."
+        }
+      }
     }
   },
 
@@ -76,10 +91,6 @@ const STORY = {
     cards: [
       {
         quote: "Mika is new here, on a scholarship."
-      },
-      {
-        quote: "...while everyone was lined up for flag ceremony...",
-        why: "There was no flag ceremony. That mistake came from Unknown's post."
       },
       {
         quote: "...Mika was alone in the faculty room for eleven minutes.",
@@ -122,7 +133,7 @@ const STORY = {
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi
 //   scale:  moves the evidence scale to a stage
-//   minigame: starts a minigame by its name
+//   minigame: starts a minigame by its name. "part" says which part of it.
 //   notebook: someone's idea, then choices for the notebook. The choices show in this order.
 //             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
 const STOPS = [
@@ -140,59 +151,35 @@ const STOPS = [
       },
       { who: "mika", say: "You're on the student council, right? Please help me. My hearing is at 4." },
       { who: "mika", say: "They say I took the exam answers. I didn't." },
-      { who: "remi", say: "I'm Remi, from STEM B. Mika's my best friend. I wait for Mika every morning." },
+      { who: "remi", say: "I'm Remi, from STEM B. Mika's my best friend." },
+      { who: "mika", say: "Remi waits for me every morning. Just not today." },
+      { who: "remi", say: "I was late." },
       { choice: ["What exactly are they saying?", "Who's saying it?"] },
-      { who: "mika", say: "That I was alone in the faculty room this morning. I was only returning the lab key." },
-      { who: "remi", say: "Five people in Mika's class are saying it. Five! Let's start with Paolo. I'm coming with you." }
+      { who: "mika", say: "That I was alone in the faculty room this morning. I was only returning a key." },
+      { who: "remi", say: "Five people in Mika's class are saying it. Let's start with Paolo. I'm coming with you." }
     ]
   },
   {
     id: "paolo",
     place: "classroom",
     goal: "Talk to Paolo in the classroom.",
-    people: { paolo: 60 },
+    people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
     startWith: "paolo",
     onEnter: [{ hum: [3, 1, 4, 2] }],
     beats: [
       { who: "paolo", say: "Yeah, I heard. Mika was in the faculty room. Alone. For eleven minutes." },
       { choice: ["Did you see it yourself?", "How do you know?"] },
-      { who: "paolo", say: "Me? No. Jun told me. Try the science lab." },
-      { who: "remi", say: "Jun, Trish, Kyla and Bea all say the same thing." },
+      { who: "paolo", say: "Me? No. Jun sent me a picture of a post." },
+      { who: "trish", say: "I have it too! And Bea! And Kyla! Everyone does!" },
       { scale: 1 },
-      { who: "remi", say: "Five people. They can't all be wrong... right?" }
-    ]
-  },
-  {
-    id: "jun",
-    place: "lab",
-    goal: "Find Jun in the science lab.",
-    people: { jun: 60 },
-    startWith: "jun",
-    beats: [
-      { who: "jun", say: "Is this about Mika? Can it wait? I messed up." },
-      { who: "jun", say: "I filled four tubes from one bottle of black ink, and one from a different bottle. Then I mixed them up." },
-      { who: "jun", say: "Help me find the odd one, and I'll tell you what I know." },
-      { minigame: "tubes" },
-      { who: "jun", say: "That's it! Matching colors don't always mean the same bottle. But I filled those four myself, so I know." },
-      {
-        notebook: {
-          who: "remi",
-          say: "Four tubes, all showing the same thing. That's like four sources agreeing!",
-          choices: [
-            { text: "Four tubes match, so that's four sources." },
-            { text: "They came from one bottle, so it's one source.", right: true }
-          ],
-          ifWrong: "Where did Jun get the ink for those four tubes?",
-          note: "Four samples from one bottle are still one source."
-        }
-      },
-      { who: "jun", say: "About Mika... I only know what Trish told me. Trish is in the hallway." }
+      { who: "remi", say: "Five people. That looks really bad for Mika." }
     ]
   },
   {
     // Nothing happens here yet.
-    id: "trish",
-    place: "hallway",
-    goal: "Find Trish in the hallway."
+    id: "kyla",
+    place: "classroom",
+    goal: "Ask Kyla about the picture.",
+    people: { paolo: 24, trish: 36, kyla: 65, bea: 76 }
   }
 ];

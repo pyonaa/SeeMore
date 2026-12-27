@@ -9,11 +9,10 @@
 // "doors" can be opened. "scenery" is only drawn.
 const PLACES = {
   hallway: {
-    doors: { classroom: 12, lab: 34, computer: 66, faculty: 92 },
-    scenery: { board: 50, logbook: 81 }
+    doors: { classroom: 14, computer: 46, faculty: 91 },
+    scenery: { logbook: 78 }
   },
   classroom: { doors: { hallway: 6 } },
-  lab: { doors: { hallway: 6 } },
   computer: { doors: { hallway: 6 } }
 };
 
@@ -25,7 +24,7 @@ const RIGHT_END = 94;
 const WALK_SPEED = 26;
 
 // The space between two people who stand next to each other.
-const SPACE_BETWEEN = 11;
+const SPACE_BETWEEN = 9;
 
 // Buttons ignore presses for this long after new words appear (in thousandths of a second).
 // This way, a double click never skips a line.
@@ -124,8 +123,8 @@ function makePerson(id) {
 
 // The two people who walk. "x" is where they are, from 0 to 100.
 // "facing" is 1 for right and -1 for left.
-const player = { x: 47, facing: 1, element: makePerson("player") };
-const remi = { x: 36, facing: 1, element: makePerson("remi") };
+const player = { x: 49, facing: 1, element: makePerson("player") };
+const remi = { x: 40, facing: 1, element: makePerson("remi") };
 
 // Where the player is walking to, and what to do on arrival.
 // Both are empty (null) when the player is not going anywhere.
@@ -283,13 +282,22 @@ function addAction(label, picture, whatToDo) {
   });
 }
 
-function addPerson(id, x) {
+// "people" says where everyone in this place stands.
+function addPerson(id, people) {
+  const x = people[id];
   const person = makePerson(id);
   addToRoom(person, x);
 
   addAction(STORY.shared.talkTo.replace("{name}", STORY.characters[id]), person, function () {
     // Stand on the side the player is already on, then turn to the person.
-    const side = player.x < x ? -1 : 1;
+    // If someone else is standing there, use the other side.
+    let side = player.x < x ? -1 : 1;
+    const isTaken = Object.values(people).some(function (other) {
+      return Math.abs(other - (x + side * SPACE_BETWEEN)) < SPACE_BETWEEN;
+    });
+    if (isTaken) {
+      side = -side;
+    }
     walkTo(x + side * SPACE_BETWEEN, function () {
       player.facing = -side;
       talkTo(id);
@@ -330,7 +338,7 @@ function enterPlace(id) {
   // People first, so their buttons come before the doors.
   if (isStopHere && stop.people) {
     Object.keys(stop.people).forEach(function (person) {
-      addPerson(person, stop.people[person]);
+      addPerson(person, stop.people);
     });
   }
   Object.keys(place.doors).forEach(function (door) {
@@ -425,7 +433,7 @@ function nextBeat() {
     nextBeat();
   } else if (beat.minigame) {
     openPanel();
-    MINIGAMES[beat.minigame](find("panel"), closePanel);
+    MINIGAMES[beat.minigame](find("panel"), closePanel, beat.part);
   } else if (beat.notebook) {
     openPanel();
     showNotebook(beat.notebook);
@@ -537,8 +545,15 @@ function showNotebook(words) {
 // The browser's own sound tool. It stays empty (null) if the browser does not have one.
 let sound = null;
 
-// Plays one soft note that fades away.
-function playNote(number) {
+// Browsers only allow sound after a press, so use this when a button is pressed.
+function turnOnSound() {
+  if (!sound && window.AudioContext) {
+    sound = new AudioContext();
+  }
+}
+
+// Plays one note that fades away. A bigger "loudness" is louder.
+function playNote(number, loudness) {
   if (!sound) {
     return;
   }
@@ -546,11 +561,11 @@ function playNote(number) {
   const volume = sound.createGain();
   note.type = "triangle";
   note.frequency.value = NOTE_SOUNDS[number];
-  volume.gain.setValueAtTime(0.08, sound.currentTime);
-  volume.gain.exponentialRampToValueAtTime(0.001, sound.currentTime + 0.45);
+  volume.gain.setValueAtTime(loudness, sound.currentTime);
+  volume.gain.exponentialRampToValueAtTime(0.001, sound.currentTime + 0.4);
   note.connect(volume).connect(sound.destination);
   note.start();
-  note.stop(sound.currentTime + 0.5);
+  note.stop(sound.currentTime + 0.45);
 }
 
 // Notes float above Remi, one at a time. The player can keep walking.
@@ -561,7 +576,7 @@ function showNotes(numbers) {
       note.dataset.note = number;
       note.append(makeText("span", "note-shape", number));
       remi.element.append(note);
-      playNote(number);
+      playNote(number, 0.08);
 
       // The note is gone after 1.8 seconds.
       setTimeout(function () {
@@ -741,11 +756,29 @@ find("scale-left-label").textContent = STORY.shared.scaleLeft;
 find("scale-right-label").textContent = STORY.shared.scaleRight;
 
 onPress(find("title-start"), function () {
-  // Browsers only allow sound after a press, so it is set up here.
-  if (window.AudioContext) {
-    sound = new AudioContext();
-  }
+  turnOnSound();
   showScreen("screen-game");
   enterPlace("hallway");
   requestAnimationFrame(everyFrame);
 });
+
+
+// ---------- For testing only. Delete everything below before the game goes online. ----------
+
+// index.html?test=rhythm1 skips straight to a minigame. To add one, add a line to this list.
+const TESTS = {
+  rhythm1: { minigame: "rhythm", part: 1 },
+  rhythm2: { minigame: "rhythm", part: 2 }
+};
+
+const test = TESTS[new URLSearchParams(window.location.search).get("test")];
+if (test) {
+  talking = true;
+  showScreen("screen-game");
+  openPanel();
+  MINIGAMES[test.minigame](find("panel"), function () {
+    find("panel").hidden = true;
+    pauseButtons();
+    showScreen("screen-title");
+  }, test.part);
+}

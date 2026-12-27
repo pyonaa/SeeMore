@@ -39,7 +39,6 @@
 
     /* The places: a wall and a floor. Only the classroom has a picture. */
     .room[data-place="hallway"] { background: linear-gradient(#f2c59a 0 70%, #8a4b3a 70% 71%, #c98a6a 71%); }
-    .room[data-place="lab"] { background: linear-gradient(#a9d3cf 0 70%, #3f6a68 70% 71%, #7fa5a0 71%); }
     .room[data-place="computer"] { background: linear-gradient(#b9b3e0 0 70%, #4d4680 70% 71%, #8a83b8 71%); }
     .room[data-place="classroom"] { background: url("images/classroom.png") center / 100% 100%; }
 
@@ -49,7 +48,6 @@
     /* In the rooms with one door, its name starts at the edge of the door, so it is never cut off. */
     .room:not([data-place="hallway"]) .door-name { left: -3px; transform: none; }
     .scenery { pointer-events: none; }
-    .scenery[data-thing="board"] { bottom: 42%; width: 15%; height: 24%; background: #d9a066; border: 3px solid #3a1826; }
     .scenery[data-thing="logbook"] { bottom: 27%; width: 7%; height: 17%; background: #8a4b3a; border: 3px solid #3a1826; }
 
     /* People: plain boxes with two eyes that show which way they face. */
@@ -62,13 +60,18 @@
     .faces-left .person-picture { transform: scaleX(-1); }
     .person[data-character="player"], .person[data-character="remi"] { z-index: 2; pointer-events: none; }
 
+    /* The color of each note. */
+    [data-note="1"] { --note: #f2807a; }
+    [data-note="2"] { --note: #7db4f5; }
+    [data-note="3"] { --note: #ffd95a; }
+    [data-note="4"] { --note: #7ed493; }
+
     /* The small notes. Each has its own number, color and shape. */
     .note { position: absolute; bottom: 118%; left: 50%; margin-left: -11px; animation: note-float 1.8s linear both; }
-    .note-shape { display: grid; place-items: center; width: 22px; height: 22px; color: #3a1826; font-size: 18px; line-height: 1; }
-    .note[data-note="1"] .note-shape { background: #f2807a; border-radius: 50%; }
-    .note[data-note="2"] .note-shape { background: #7db4f5; }
-    .note[data-note="3"] .note-shape { padding-top: 6px; background: #ffd95a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-    .note[data-note="4"] .note-shape { background: #7ed493; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    .note-shape { display: grid; place-items: center; width: 22px; height: 22px; color: #3a1826; background: var(--note); font-size: 18px; line-height: 1; }
+    .note[data-note="1"] .note-shape { border-radius: 50%; }
+    .note[data-note="3"] .note-shape { padding-top: 6px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .note[data-note="4"] .note-shape { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
     @keyframes note-float { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--float, -60px)); } }
 
     /* Action buttons */
@@ -93,46 +96,32 @@
        It floats on top of them, so it never changes their size. */
     .panel { position: absolute; z-index: 3; inset: 0; grid-area: room-start / 1 / below-end / -1; display: flex; flex-direction: column; gap: 6px; padding: 9px max(12px, 50% - 460px); overflow: auto; background: #fff9ec; border: solid #3a1826; border-width: 3px 0; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .panel-heading { font-size: 26px; line-height: 1; text-align: center; }
-    /* Room for three lines, so nothing moves when the words change. */
-    .panel-help { min-height: 3.2em; font-size: 21px; line-height: 1.05; text-align: center; }
+    /* Room for two lines, so nothing moves when the words change. */
+    .panel-help { min-height: 2.1em; font-size: 21px; line-height: 1.05; text-align: center; }
     .panel-help:empty { display: none; }
     .panel-play { flex: 1; min-height: 0; }
     .panel-last-row { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 3px; }
     .panel-message { flex: 1; font-size: 21px; line-height: 1.05; }
     .panel-continue { min-height: 44px; padding: 8px 16px 10px; font-size: 23px; }
 
-    /* Test tubes: a number, then a glass with water at the bottom and a paper strip. */
-    .tubes { display: flex; justify-content: center; gap: 6px; }
-    .tube, .tube:hover { display: flex; flex: 1; flex-direction: column; gap: 2px; max-width: 96px; padding: 0; background: none; box-shadow: none; }
-    .tube-number { font-size: 24px; line-height: 1; }
-    .tube-glass { position: relative; flex: 1; overflow: hidden; background: #e8f3f7; border: 3px solid #3a1826; border-radius: 0 0 16px 16px; }
-    .is-picked .tube-glass { box-shadow: 0 0 0 4px #ffc23d; }
-    .is-picked .tube-number { background: #ffc23d; }
-    .tube-water { position: absolute; inset: 84% 0 0; background: #8cc8e4; border-top: 3px solid #4f93b8; }
+    /* Rhythm game: whose turn it is and the score, then four lanes, then the buttons. */
+    .rhythm { display: grid; grid-template: "turn score" auto "lanes lanes" minmax(0, 300px) "buttons buttons" auto / 1fr 1fr; gap: 6px; width: 100%; max-width: 680px; margin: 0 auto; font-size: 23px; line-height: 1; }
+    .rhythm-turn { grid-area: turn; }
+    .rhythm-score { grid-area: score; text-align: right; }
+    .rhythm-buttons { grid-area: buttons; display: flex; justify-content: center; gap: 14px; padding: 5px 3px 3px; }
+    .rhythm-button { min-height: 44px; min-width: 132px; padding: 8px 12px 10px; font-size: 23px; }
+    .rhythm-lanes { grid-area: lanes; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .rhythm-lane, .rhythm-lane:hover, .rhythm-lane:active { position: relative; height: 100%; padding: 0; overflow: hidden; background: #f0e3cf; border: 3px solid #3a1826; box-shadow: none; transform: none; touch-action: none; }
 
-    /* The strip starts above the water. When dipped, only its end is in the water, and the dot stays above. */
-    .tube-strip { position: absolute; top: 0; left: 14%; width: 72%; height: 82%; background: #fff; box-shadow: 0 0 0 2px #a08a94; }
-    .is-dipped .tube-strip { top: 7%; }
-    .tube-dot { position: absolute; bottom: 14%; left: calc(50% - 5px); width: 10px; height: 10px; background: #1c1016; border-radius: 50%; }
-
-    /* The bands, from bottom to top. Each has a color and a pattern. */
-    .tube-bands { position: absolute; inset: 3% 0 25%; display: flex; flex-direction: column-reverse; gap: 5%; }
-    .band { flex: 1; }
-    .yellow { background-color: #ffd12e; }
-    .pink { background-color: #ff8fbe; }
-    .blue { background-color: #3f7fe0; }
-    .orange { background-color: #ff8a2b; }
-    .green { background-color: #5fc977; }
-    .purple { background-color: #b58af0; }
-    .dots { background-image: radial-gradient(circle, #3a1826 0 2.6px, transparent 3.1px); background-position: center; background-size: 10px 10px; }
-    .stripes { background-image: repeating-linear-gradient(135deg, #3a1826 0 3px, transparent 3px 9px); }
-
-    /* The water climbs up and the bands show. All of it takes less than one second. */
+    /* Notes rise to the target at the top of their lane. */
+    .rhythm-target, .rhythm-note { position: absolute; left: calc(50% - 26px); display: grid; place-items: center; width: 52px; height: 52px; font-size: 26px; line-height: 1; border: 3px solid #3a1826; }
+    .rhythm-target { top: 12px; border: 3px dashed #7d6671; }
+    .rhythm-number { position: absolute; bottom: 5px; left: 0; width: 100%; font-size: 21px; line-height: 1; }
+    .rhythm-note { top: 0; background: var(--note); }
+    .rhythm-note.is-mikas { left: calc(50% - 20px); width: 40px; height: 40px; margin-top: 6px; border-style: dotted; border-radius: 50%; }
     @media (prefers-reduced-motion: no-preference) {
-      .tube-strip { transition: top 0.15s; }
-      .tube-bands { animation: water-climbs 0.65s linear 0.15s backwards; }
+      .is-on .rhythm-target { border: 3px solid #3a1826; transform: scale(1.12); }
     }
-    @keyframes water-climbs { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 
     /* Notebook */
     .notebook-idea { display: flex; gap: 12px; margin-bottom: 6px; }
@@ -160,9 +149,10 @@
       .action-button { padding: 6px 6px 8px; font-size: 19px; }
       .controls { margin-top: 6px; font-size: 18px; }
       .door-name { font-size: 12px; }
+      .person-name { padding: 0 2px 1px; }
       .panel-help, .panel-message { font-size: 19px; }
       .panel-heading { font-size: 24px; }
-      .notebook-choice, .panel-continue { font-size: 20px; }
+      .notebook-choice, .panel-continue, .rhythm-button { font-size: 20px; }
     }
 
     /* Wide screens: the goal and the scale share the top row, and the room is as big as fits. */
@@ -187,7 +177,8 @@
       .panel-help { min-height: 0; font-size: 26px; }
       .panel-message { font-size: 28px; }
       .panel-continue, .notebook-choice { font-size: 27px; }
-      .tubes { gap: 26px; }
+      .rhythm { grid-template: "turn buttons score" auto "lanes lanes lanes" minmax(0, 300px) / 1fr auto 1fr; align-items: center; gap: 10px; font-size: 26px; }
+      .rhythm-lanes { height: 100%; }
       .notebook { align-items: center; gap: 16px; padding-top: 12px; }
       .notebook-choice { width: min(640px, 100%); }
       .notebook-note { width: min(640px, 100%); font-size: 32px; }
