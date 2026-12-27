@@ -1,18 +1,49 @@
 // This file runs the game. The words it shows come from story.js.
 //
-// Part 1: opening, slider, group chat, connecting screen, map,
-// slider again, the narrator's closing line.
-// Part 2: the narrator, interviews, connecting screen again (with proofs),
-// slider about the folder, the narrator again.
-// Finale: logbook, the narrator, verdict, the narrator, look back,
-// the narrator, how it spread, final screen.
+// The player walks between places with Remi, talks to people, and follows the goals.
+// The order of the story is in the STOPS list in story.js.
 
-// The player's slider answers. They stay empty (null) until answered.
-const ratings = {
-  beforeChat: null,
-  afterChat: null,
-  folder: null
+// ---------- Numbers that are easy to change ----------
+
+// Where things are in each place. 0 is the left edge, and 100 is the right edge.
+// "doors" can be opened. "scenery" is only drawn.
+const PLACES = {
+  hallway: {
+    doors: { classroom: 12, lab: 34, computer: 66, faculty: 92 },
+    scenery: { board: 50, logbook: 81 }
+  },
+  classroom: { doors: { hallway: 6 } },
+  lab: { doors: { hallway: 6 } },
+  computer: { doors: { hallway: 6 } }
 };
+
+// How far the player can walk to the left and to the right.
+const LEFT_END = 6;
+const RIGHT_END = 94;
+
+// How far someone walks in one second.
+const WALK_SPEED = 26;
+
+// The space between two people who stand next to each other.
+const SPACE_BETWEEN = 11;
+
+// Buttons ignore presses for this long after new words appear (in thousandths of a second).
+// This way, a double click never skips a line.
+const PAUSE_AFTER_NEW_WORDS = 500;
+
+// What is on the evidence scale at each stage.
+const SCALE_STAGES = {
+  1: { left: ["paolo", "jun", "trish", "kyla", "bea"], right: [], tilt: "far-left" }
+};
+
+// How high each note sounds. A bigger number is a higher sound.
+const NOTE_SOUNDS = { 1: 262, 2: 294, 3: 330, 4: 392 };
+
+// The player's progress. "stop" is the position in the STOPS list. The first one is 0.
+const progress = { stop: 0, place: "hallway", scale: 0 };
+
+
+// ---------- Small helpers ----------
 
 // A short way to get something from the page by its id.
 function find(id) {
@@ -36,81 +67,6 @@ function keepKeyboardOn(screenId) {
   find(screenId).focus({ preventScroll: true });
 }
 
-
-// ---------- Narrator ----------
-
-let narratorLines = [];
-let narratorPosition = 0;
-let afterNarrator = null;
-
-// Shows the narrator saying a list of lines, one at a time.
-// "whatComesNext" is a function that runs after the last line.
-function playNarrator(lines, whatComesNext) {
-  narratorLines = lines;
-  narratorPosition = 0;
-  afterNarrator = whatComesNext;
-
-  showScreen("screen-opening");
-  showNarratorLine();
-}
-
-function showNarratorLine() {
-  find("narrator-line").textContent = narratorLines[narratorPosition];
-}
-
-find("opening-next").addEventListener("click", function () {
-  narratorPosition = narratorPosition + 1;
-
-  if (narratorPosition < narratorLines.length) {
-    showNarratorLine();
-  } else {
-    afterNarrator();
-  }
-});
-
-
-// ---------- Slider ----------
-
-// Remembers which answer we are asking for, and what to do after it.
-let currentRating = "";
-let afterRating = null;
-
-// "whichRating" is the name the answer is saved under in "ratings".
-// "whatComesNext" is a function that runs after the player answers.
-function startRating(whichRating, question, whatComesNext) {
-  currentRating = whichRating;
-  afterRating = whatComesNext;
-  find("rating-question").textContent = question;
-
-  // Put the slider back in the middle and lock the button.
-  find("rating-slider").value = 50;
-  find("rating-number").textContent = STORY.rating.notAnsweredYet;
-  find("rating-next").disabled = true;
-
-  showScreen("screen-rating");
-}
-
-// Shows the chosen number and unlocks the button.
-function updateRating() {
-  find("rating-number").textContent = find("rating-slider").value;
-  find("rating-next").disabled = false;
-}
-
-// "input" happens when the slider moves.
-// "click" also lets the player choose exactly 50 without moving it.
-find("rating-slider").addEventListener("input", updateRating);
-find("rating-slider").addEventListener("click", updateRating);
-
-find("rating-next").addEventListener("click", function () {
-  ratings[currentRating] = Number(find("rating-slider").value);
-  afterRating();
-});
-
-
-// ---------- Group chat ----------
-
-let messagesShown = 0;
-
 // Makes one piece of text for the page, such as a name or a time.
 function makeText(tag, className, text) {
   const element = document.createElement(tag);
@@ -119,507 +75,464 @@ function makeText(tag, className, text) {
   return element;
 }
 
-// Builds one chat message: picture spot, name, time and text.
-function makeMessage(message) {
-  const box = document.createElement("article");
-  box.className = "message";
-  box.dataset.character = message.who;
+// The time when buttons start working again.
+let buttonsReadyAt = 0;
 
-  // An empty spot for the character's picture.
-  const portrait = document.createElement("div");
-  portrait.className = "portrait";
-  portrait.dataset.character = message.who;
-  portrait.setAttribute("aria-hidden", "true");
-  box.append(portrait);
-
-  // Only the pinned message has a label and a role.
-  if (message.label) {
-    box.append(makeText("p", "message-label", message.label));
-  }
-
-  const header = document.createElement("p");
-  header.className = "message-header";
-  header.append(makeText("span", "message-name", STORY.characters[message.who]));
-  if (message.role) {
-    header.append(", ", makeText("span", "message-role", message.role));
-  }
-  header.append(", ", makeText("span", "message-time", message.time));
-  box.append(header);
-
-  box.append(makeText("p", "message-text", message.text));
-
-  if (message.screenshot) {
-    box.append(makeText("blockquote", "message-screenshot", message.screenshot));
-  }
-
-  return box;
+function pauseButtons() {
+  buttonsReadyAt = performance.now() + PAUSE_AFTER_NEW_WORDS;
 }
 
-function startChat() {
-  showScreen("screen-chat");
-  showNextMessage();
+// Runs "whatToDo" when something is clicked or tapped, but not right after new words appear.
+// Buttons also do this when the player presses Enter or the space bar.
+function onPress(element, whatToDo) {
+  element.addEventListener("click", function (event) {
+    // "timeStamp" is when the press really happened, even if a slow phone notices it late.
+    if (event.timeStamp >= buttonsReadyAt) {
+      whatToDo(event);
+    }
+  });
 }
 
-function showNextMessage() {
-  const newMessage = makeMessage(STORY.chat.messages[messagesShown]);
-  find("chat-messages").append(newMessage);
-  messagesShown = messagesShown + 1;
-
-  // After the last message, the button leads out of the chat.
-  if (messagesShown === STORY.chat.messages.length) {
-    find("chat-next").textContent = STORY.chat.doneButton;
-  }
-
-  // Scroll down so the button and the newest message stay in view.
-  if (messagesShown > 1) {
-    find("chat-next").scrollIntoView({ block: "end" });
-  }
-}
-
-find("chat-next").addEventListener("click", function () {
-  if (messagesShown < STORY.chat.messages.length) {
-    showNextMessage();
-  } else {
-    // From now on, the chat is only opened to read it again,
-    // so its button always leads back to the lines.
-    find("chat-next").textContent = STORY.connect.backButton;
-    showScreen("screen-connect");
+// Holding down Enter counts as one press, so it cannot skip lines either.
+document.addEventListener("keydown", function (event) {
+  if (event.repeat && event.key === "Enter") {
+    event.preventDefault();
   }
 });
 
+// The part of the story the player is in now.
+function currentStop() {
+  return STOPS[progress.stop];
+}
 
-// ---------- Connecting screen ----------
 
-// This screen is used for two puzzles. Each puzzle has:
-// "words": its part of story.js, with the question, the people and the answers
-// "sources": the choices on the right, from top to bottom
-// "canReread": true if the player can go back to the chat
-// "whatComesNext": a function that runs after "Continue"
-const chatPuzzle = {
-  words: STORY.connect,
-  sources: STORY.connect.people.concat(["eyes", "outside"]),
-  canReread: true,
-  whatComesNext: function () {
-    showScreen("screen-map");
+// ---------- People in the room ----------
+
+// Makes one person. Until there is art, style rules draw a plain box.
+// The player has no name, so no name shows above them.
+function makePerson(id) {
+  const element = document.createElement("div");
+  element.className = "person";
+  element.dataset.character = id;
+  if (STORY.characters[id]) {
+    element.append(makeText("span", "person-name", STORY.characters[id]));
   }
-};
+  element.append(makeText("div", "person-picture", ""));
+  return element;
+}
 
-const proofPuzzle = {
-  words: STORY.proofs,
-  sources: Object.keys(STORY.proofs.proofs),
-  canReread: false,
-  whatComesNext: function () {
-    startRating("folder", STORY.rating.questionFolder, function () {
-      playNarrator(STORY.interviews.endingLines, function () {
-        showScreen("screen-logbook");
-      });
+// The two people who walk. "x" is where they are, from 0 to 100.
+// "facing" is 1 for right and -1 for left.
+const player = { x: 47, facing: 1, element: makePerson("player") };
+const remi = { x: 36, facing: 1, element: makePerson("remi") };
+
+// Where the player is walking to, and what to do on arrival.
+// Both are empty (null) when the player is not going anywhere.
+let walkTarget = null;
+let whenThere = null;
+
+// -1 while the left arrow key is held down, 1 for the right one, and 0 for none.
+let arrowDirection = 0;
+
+// True while someone is talking or a choice is open. The player cannot walk then.
+let talking = false;
+
+// Keeps a position inside the room.
+function keepInside(x) {
+  return Math.min(RIGHT_END, Math.max(LEFT_END, x));
+}
+
+function walkTo(x, whatToDoThere) {
+  walkTarget = keepInside(x);
+  whenThere = whatToDoThere;
+}
+
+// Moves one person toward a spot, without going past it.
+function moveToward(person, spot, distance) {
+  const wayLeft = spot - person.x;
+  if (wayLeft !== 0) {
+    person.facing = Math.sign(wayLeft);
+    person.x = Math.abs(wayLeft) <= distance ? spot : person.x + person.facing * distance;
+  }
+}
+
+function movePlayer(distance) {
+  if (talking) {
+    return;
+  }
+  if (arrowDirection !== 0) {
+    moveToward(player, keepInside(player.x + arrowDirection * distance), distance);
+  } else if (walkTarget !== null) {
+    moveToward(player, walkTarget, distance);
+
+    if (player.x === walkTarget) {
+      const whatToDo = whenThere;
+      walkTarget = null;
+      whenThere = null;
+      if (whatToDo) {
+        whatToDo();
+      }
+    }
+  }
+}
+
+// Remi follows a short distance behind the player.
+function moveRemi(distance, playerIsWalking) {
+  const space = Math.abs(player.x - remi.x);
+
+  if (space > SPACE_BETWEEN) {
+    // Too far away, so catch up on the same side.
+    moveToward(remi, player.x + Math.sign(remi.x - player.x) * SPACE_BETWEEN, distance);
+  } else if (!playerIsWalking && (talking || space < SPACE_BETWEEN - 3)) {
+    // The player stopped, so stand behind them. If there is a wall, stand in front.
+    const behind = player.x - player.facing * SPACE_BETWEEN;
+    const isInside = behind === keepInside(behind);
+    moveToward(remi, isInside ? behind : player.x + player.facing * SPACE_BETWEEN, distance);
+  }
+}
+
+// Shows a person at their new spot.
+// style.css can use "is-walking" and "faces-left" to change the picture.
+function drawWalker(person, isWalking) {
+  person.element.style.left = person.x + "%";
+  person.element.classList.toggle("is-walking", isWalking);
+  person.element.classList.toggle("faces-left", person.facing === -1);
+}
+
+let lastTime = 0;
+
+// This runs many times each second, just before the screen is drawn again.
+// It measures the time that passed, so walking is the same speed on every device.
+function everyFrame(time) {
+  const seconds = Math.min((time - lastTime) / 1000, 0.1);
+  const distance = WALK_SPEED * seconds;
+  lastTime = time;
+
+  const playerWasAt = player.x;
+  movePlayer(distance);
+  const playerIsWalking = player.x !== playerWasAt;
+
+  const remiWasAt = remi.x;
+  moveRemi(distance, playerIsWalking);
+
+  drawWalker(player, playerIsWalking);
+  drawWalker(remi, remi.x !== remiWasAt);
+  requestAnimationFrame(everyFrame);
+}
+
+// Clicking or tapping the room walks there.
+onPress(find("room"), function (event) {
+  if (!talking) {
+    const area = find("room").getBoundingClientRect();
+    walkTo((event.clientX - area.left) / area.width * 100, null);
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+
+  // Alt and an arrow key is how some browsers go back, so leave that alone.
+  if (!direction || event.altKey || event.ctrlKey || event.metaKey || find("screen-game").hidden || talking) {
+    return;
+  }
+  event.preventDefault();
+  arrowDirection = direction;
+
+  // The arrow keys take over from a click.
+  walkTarget = null;
+  whenThere = null;
+});
+
+document.addEventListener("keyup", function (event) {
+  if (event.key === (arrowDirection === -1 ? "ArrowLeft" : "ArrowRight")) {
+    arrowDirection = 0;
+  }
+});
+
+// Stop walking if the player switches to another window while holding a key.
+window.addEventListener("blur", function () {
+  arrowDirection = 0;
+});
+
+
+// ---------- Places, doors and action buttons ----------
+
+// True after "onEnter" has happened for the current stop.
+let hasEntered = false;
+
+// Adds one thing to the room, at its spot.
+function addToRoom(element, x) {
+  element.style.left = x + "%";
+  find("room").append(element);
+}
+
+// Adds an action button for a person or a door. Tapping the picture does the same thing.
+function addAction(label, picture, whatToDo) {
+  const button = makeText("button", "action-button", label);
+  button.type = "button";
+  onPress(button, whatToDo);
+  find("action-buttons").append(button);
+
+  onPress(picture, function (event) {
+    // Without this, the room would also notice the tap and walk to that spot.
+    event.stopPropagation();
+    if (!talking) {
+      whatToDo();
+    }
+  });
+}
+
+function addPerson(id, x) {
+  const person = makePerson(id);
+  addToRoom(person, x);
+
+  addAction(STORY.shared.talkTo.replace("{name}", STORY.characters[id]), person, function () {
+    // Stand on the side the player is already on, then turn to the person.
+    const side = player.x < x ? -1 : 1;
+    walkTo(x + side * SPACE_BETWEEN, function () {
+      player.facing = -side;
+      talkTo(id);
+    });
+  });
+}
+
+function addDoor(id, x) {
+  const door = makeText("div", "door", "");
+  door.append(makeText("span", "door-name", STORY.places[id]));
+  addToRoom(door, x);
+
+  addAction(STORY.places[id], door, function () {
+    walkTo(x, function () {
+      openDoor(id);
+    });
+  });
+}
+
+// Draws a place, with its doors, scenery and people.
+function enterPlace(id) {
+  const place = PLACES[id];
+  const stop = currentStop();
+  const isStopHere = stop.place === id;
+  progress.place = id;
+
+  find("room").replaceChildren();
+  find("action-buttons").replaceChildren();
+  find("room").dataset.place = id;
+  find("room").setAttribute("aria-label", STORY.places[id]);
+
+  Object.keys(place.scenery || {}).forEach(function (thing) {
+    const element = makeText("div", "scenery", "");
+    element.dataset.thing = thing;
+    addToRoom(element, place.scenery[thing]);
+  });
+
+  // People first, so their buttons come before the doors.
+  if (isStopHere && stop.people) {
+    Object.keys(stop.people).forEach(function (person) {
+      addPerson(person, stop.people[person]);
     });
   }
-};
+  Object.keys(place.doors).forEach(function (door) {
+    addDoor(door, place.doors[door]);
+  });
+  find("room").append(remi.element, player.element);
 
-// The puzzle being played now.
-let puzzle = chatPuzzle;
+  pauseButtons();
+  keepKeyboardOn("screen-game");
 
-// The source chosen for each person, such as { paolo: "bea" }.
-let choices = {};
-
-// The person picked on the left, or null when nobody is picked.
-let pickedPerson = null;
-
-let failedChecks = 0;
-
-// Turns a source into words. It is a proof, a person, or one of the two extra choices.
-function sourceName(source) {
-  const proof = STORY.proofs.proofs[source];
-  return proof ? proof.title : STORY.characters[source] || STORY.connect[source];
-}
-
-// Makes one button for a person. Both columns use this.
-function makePersonButton(person, className) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = className;
-  button.dataset.character = person;
-
-  // An empty spot for the character's picture.
-  const portrait = document.createElement("span");
-  portrait.className = "portrait";
-  portrait.dataset.character = person;
-  portrait.setAttribute("aria-hidden", "true");
-
-  button.append(portrait, makeText("span", "connect-name", STORY.characters[person]));
-  return button;
-}
-
-// Gets the connecting screen ready for a puzzle.
-// Everything goes back to the start, so nothing is left from the last puzzle.
-function setUpPuzzle(newPuzzle) {
-  puzzle = newPuzzle;
-  choices = {};
-  pickedPerson = null;
-  failedChecks = 0;
-
-  find("connect-question").textContent = puzzle.words.question;
-  find("connect-help").textContent = puzzle.words.help;
-  find("connect-message").textContent = "";
-  find("connect-hint").textContent = "";
-
-  find("connect-check").disabled = true;
-  find("connect-check").hidden = false;
-  find("connect-reread").hidden = !puzzle.canReread;
-  find("connect-hint").hidden = true;
-  find("connect-show-hint").hidden = true;
-  find("connect-skip").hidden = true;
-  find("connect-next").hidden = true;
-
-  makeConnectButtons();
-  updateConnectButtons();
-  drawLines();
-}
-
-function makeConnectButtons() {
-  // Take away the buttons from the last puzzle.
-  find("connect-people").replaceChildren();
-  find("connect-sources").replaceChildren();
-
-  puzzle.words.people.forEach(function (person) {
-    const personButton = makePersonButton(person, "connect-person");
-    // The space keeps the name and the choice apart when read aloud.
-    personButton.append(" ", makeText("span", "connect-choice", ""));
-    personButton.addEventListener("click", function () {
-      pickedPerson = person;
-      updateConnectButtons();
+  if (isStopHere && !hasEntered) {
+    hasEntered = true;
+    (stop.onEnter || []).forEach(function (beat) {
+      showNotes(beat.hum);
     });
-    find("connect-people").append(personButton);
-  });
-
-  puzzle.sources.forEach(addSourceButton);
-}
-
-function addSourceButton(source) {
-  const proof = STORY.proofs.proofs[source];
-  let button;
-
-  if (proof) {
-    button = makeText("button", "connect-source", "");
-    button.append(makeText("span", "connect-name", proof.title), " ", makeText("span", "connect-detail", proof.details));
-  } else if (STORY.characters[source]) {
-    button = makePersonButton(source, "connect-source");
-  } else {
-    button = makeText("button", "connect-source", sourceName(source));
+    if (stop.beats && !stop.startWith) {
+      playBeats(stop.beats, finishStop);
+    }
   }
-
-  button.type = "button";
-  button.value = source;
-  button.addEventListener("click", function () {
-    chooseSource(source);
-  });
-  find("connect-sources").append(button);
 }
 
-// Finds a person's button on the left.
-function findPersonButton(person) {
-  return document.querySelector('.connect-person[data-character="' + person + '"]');
-}
-
-// Marks the picked person, shows each choice in words,
-// and unlocks only the sources that can be chosen now.
-function updateConnectButtons() {
-  document.querySelectorAll(".connect-person").forEach(function (button) {
-    const person = button.dataset.character;
-    button.setAttribute("aria-pressed", String(person === pickedPerson));
-    button.querySelector(".connect-choice").textContent = choices[person] ? sourceName(choices[person]) : "";
-  });
-
-  document.querySelectorAll(".connect-source").forEach(function (button) {
-    // A person can never be their own source.
-    button.disabled = pickedPerson === null || button.value === pickedPerson;
-  });
-
-  // Shows what the picked person said in their interview.
-  // Nobody in the Part 1 puzzle has an interview, so this stays hidden there.
-  const interview = STORY.interviews.people.find(function (person) {
-    return person.who === pickedPerson;
-  });
-  find("connect-quote").hidden = !interview;
-  find("connect-quote").textContent = interview ? interview.how : "";
-}
-
-// Makes one shape for a drawing (SVG). These need a longer command than normal page parts.
-// "person" can be left empty (null). "settings" has the places and sizes.
-function makeShape(tag, className, person, settings) {
-  const shape = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  shape.setAttribute("class", className);
-  if (person) {
-    shape.dataset.character = person;
-  }
-  Object.keys(settings).forEach(function (name) {
-    shape.setAttribute(name, settings[name]);
-  });
-  return shape;
-}
-
-// Erases all the lines, then draws one for each choice.
-function drawLines() {
-  const drawing = find("connect-lines");
-  const area = drawing.getBoundingClientRect();
-  drawing.replaceChildren();
-
-  Object.keys(choices).forEach(function (person) {
-    const start = findPersonButton(person).getBoundingClientRect();
-    const end = document.querySelector('.connect-source[value="' + choices[person] + '"]').getBoundingClientRect();
-
-    // From the middle of one button's right edge to the middle of the other's left edge.
-    drawing.append(makeShape("line", "connect-line", person, {
-      x1: start.right - area.left,
-      y1: start.top + start.height / 2 - area.top,
-      x2: end.left - area.left,
-      y2: end.top + end.height / 2 - area.top
-    }));
-  });
-}
-
-function chooseSource(source) {
-  const person = pickedPerson;
-
-  // Choosing the same source again changes nothing.
-  if (choices[person] !== source) {
-    choices[person] = source;
-    find("connect-message").textContent = "";
-    find("connect-check").disabled = Object.keys(choices).length < puzzle.words.people.length;
-  }
-
-  pickedPerson = null;
-  updateConnectButtons();
-  drawLines();
-
-  // The source button is locked now, so move the keyboard back to the person.
-  findPersonButton(person).focus();
-}
-
-find("connect-check").addEventListener("click", function () {
-  const wrongPeople = puzzle.words.people.filter(function (person) {
-    return choices[person] !== puzzle.words.answers[person];
-  });
-
-  if (wrongPeople.length === 0) {
-    finishConnect(puzzle.words.solved);
+// The hallway door always opens. Other doors open only when the goal is behind them.
+function openDoor(id) {
+  if (id !== "hallway" && id !== currentStop().place) {
+    playBeats([{ who: "remi", say: STORY.shared.notYet }], null);
     return;
   }
 
-  failedChecks = failedChecks + 1;
-  find("connect-message").textContent = wrongPeople.length <= 2 ? STORY.connect.close : puzzle.words.notClose;
+  const cameFrom = progress.place;
+  find("controls").hidden = true;
+  enterPlace(id);
 
-  // Stays locked until a line changes, so a double click cannot use up a try.
-  find("connect-check").disabled = true;
-
-  if (failedChecks === 2) {
-    find("connect-show-hint").hidden = false;
-    find("connect-skip").hidden = false;
-  }
-  keepKeyboardOn("screen-connect");
-});
-
-find("connect-show-hint").addEventListener("click", function () {
-  find("connect-hint").hidden = false;
-  find("connect-hint").textContent = puzzle.words.hint;
-  find("connect-show-hint").hidden = true;
-  keepKeyboardOn("screen-connect");
-});
-
-find("connect-skip").addEventListener("click", function () {
-  // Copy the correct answers into the player's choices.
-  choices = Object.assign({}, puzzle.words.answers);
-  finishConnect(STORY.connect.skipped);
-});
-
-// Runs when the puzzle is solved or skipped. The lines can no longer change.
-function finishConnect(message) {
-  pickedPerson = null;
-  updateConnectButtons();
-  document.querySelectorAll(".connect-person").forEach(function (button) {
-    button.disabled = true;
-  });
-  drawLines();
-
-  find("connect-message").textContent = message;
-  find("connect-check").hidden = true;
-  find("connect-show-hint").hidden = true;
-  find("connect-skip").hidden = true;
-  find("connect-hint").hidden = true;
-  find("connect-next").hidden = false;
-  keepKeyboardOn("screen-connect");
+  // Come out of the door on the other side, with Remi just behind.
+  const doorSpot = PLACES[id].doors[cameFrom];
+  remi.x = doorSpot;
+  player.facing = doorSpot < 50 ? 1 : -1;
+  remi.facing = player.facing;
+  player.x = doorSpot + player.facing * SPACE_BETWEEN;
 }
 
-find("connect-reread").addEventListener("click", function () {
-  showScreen("screen-chat");
-});
-
-find("connect-next").addEventListener("click", function () {
-  puzzle.whatComesNext();
-});
-
-// Draws the lines again when the board first appears or changes size.
-new ResizeObserver(drawLines).observe(find("connect-board"));
-
-
-// ---------- Map ----------
-
-// The points each line goes through, written as "across,down".
-// The place in this list is also the line's number: Bea is line 1.
-const mapLines = [
-  { who: "bea", points: "80,230 80,244 176,340 176,460" },
-  { who: "paolo", points: "188,50 188,460" },
-  { who: "jun", points: "200,140 200,460" },
-  { who: "trish", points: "212,230 212,460" },
-  { who: "kyla", points: "224,340 224,460" },
-  { who: "nadine", points: "400,230 400,460" }
-];
-
-// Each station covers every line from "left" to "right".
-// The person's own line is always the one at "right", so their number goes there.
-const mapStations = [
-  { who: "bea", number: 1, left: 80, right: 80, down: 230, nameSpot: "above" },
-  { who: "paolo", number: 2, left: 188, right: 188, down: 50, nameSpot: "beside" },
-  { who: "jun", number: 3, left: 188, right: 200, down: 140, nameSpot: "beside" },
-  { who: "trish", number: 4, left: 188, right: 212, down: 230, nameSpot: "beside" },
-  { who: "kyla", number: 5, left: 176, right: 224, down: 340, nameSpot: "beside" },
-  { who: "nadine", number: 6, left: 400, right: 400, down: 230, nameSpot: "above" },
-
-  // The two stations at the bottom, where the lines end.
-  { left: 176, right: 224, down: 460, nameSpot: "beside" },
-  { who: "nadine", name: STORY.connect.eyes, left: 400, right: 400, down: 460, nameSpot: "below" }
-];
-
-// Draws the map inside the drawing with this id. The game has two maps.
-// "unknownName" is the name shown at the station that belongs to no one in the list.
-function drawMap(drawingId, unknownName) {
-  const drawing = find(drawingId);
-
-  // Lines first, so the stations sit on top of them.
-  mapLines.forEach(function (line) {
-    drawing.append(makeShape("polyline", "map-line", line.who, { points: line.points }));
-  });
-
-  mapStations.forEach(function (station) {
-    // Only Unknown has no person.
-    const extraClass = station.who ? "" : " map-unknown";
-
-    // White, so the number can be read. style.css can change it.
-    drawing.append(makeShape("rect", "map-station" + extraClass, station.who, {
-      x: station.left - 16,
-      y: station.down - 16,
-      width: station.right - station.left + 32,
-      height: 32,
-      rx: 16,
-      fill: "white"
-    }));
-
-    if (station.number) {
-      const number = makeShape("text", "map-number", station.who, {
-        x: station.right,
-        y: station.down,
-        "text-anchor": "middle",
-        "dominant-baseline": "central",
-        "font-size": 22
-      });
-      number.textContent = station.number;
-      drawing.append(number);
-    }
-
-    // Names beside a station all start at the same place.
-    // The others are centered above or below their station.
-    const nameSpots = {
-      above: { x: station.left, y: station.down - 26, "text-anchor": "middle" },
-      below: { x: station.left, y: station.down + 40, "text-anchor": "middle" },
-      beside: { x: 250, y: station.down, "dominant-baseline": "central" }
-    };
-    const name = makeShape("text", "map-name" + extraClass, station.who, nameSpots[station.nameSpot]);
-    name.setAttribute("font-size", 22);
-    name.textContent = station.name || STORY.characters[station.who] || unknownName;
-    drawing.append(name);
-  });
-}
-
-find("map-next").addEventListener("click", function () {
-  startRating("afterChat", STORY.rating.questionAfterChat, function () {
-    playNarrator([STORY.connect.closingLine], startPart2);
-  });
-});
-
-
-// ---------- Part 2: interviews ----------
-
-// Which person in the list the player is talking to. The first one is 0.
-let interviewPosition = 0;
-
-function startPart2() {
-  playNarrator(STORY.interviews.openingLines, showInterview);
-}
-
-// Shows the current person, with no questions asked yet.
-function showInterview() {
-  const person = STORY.interviews.people[interviewPosition];
-  const isLastPerson = interviewPosition === STORY.interviews.people.length - 1;
-
-  find("interview-portrait").dataset.character = person.who;
-  find("interview-name").textContent = STORY.characters[person.who];
-  find("interview-role").textContent = person.role;
-
-  // Clear everything from the last person.
-  find("interview-how").disabled = false;
-  find("interview-why").disabled = false;
-  find("interview-how-answer").textContent = "";
-  find("interview-why-answer").textContent = "";
-  find("interview-doubt-text").textContent = "";
-  find("interview-doubt").hidden = true;
-
-  find("interview-next").hidden = true;
-  find("interview-next").textContent = isLastPerson ? STORY.interviews.doneButton : STORY.interviews.nextPersonButton;
-
-  showScreen("screen-interviews");
-}
-
-// "question" is "how" or "why".
-function askQuestion(question) {
-  const person = STORY.interviews.people[interviewPosition];
-  find("interview-" + question + "-answer").textContent = person[question];
-  find("interview-" + question).disabled = true;
-
-  // The narrator speaks up after both questions.
-  if (find("interview-how").disabled && find("interview-why").disabled) {
-    find("interview-doubt").hidden = false;
-    find("interview-doubt-text").textContent = person.doubt;
-    find("interview-next").hidden = false;
-  }
-  keepKeyboardOn("screen-interviews");
-}
-
-find("interview-how").addEventListener("click", function () {
-  askQuestion("how");
-});
-
-find("interview-why").addEventListener("click", function () {
-  askQuestion("why");
-});
-
-find("interview-next").addEventListener("click", function () {
-  interviewPosition = interviewPosition + 1;
-
-  if (interviewPosition < STORY.interviews.people.length) {
-    showInterview();
+function talkTo(id) {
+  if (currentStop().startWith === id) {
+    playBeats(currentStop().beats, finishStop);
   } else {
-    setUpPuzzle(proofPuzzle);
-    showScreen("screen-connect");
+    playBeats([{ who: "remi", say: STORY.shared.busy }], null);
   }
-});
+}
+
+// Moves the story to the next stop. People stay in the room until the player leaves.
+function finishStop() {
+  progress.stop = progress.stop + 1;
+  hasEntered = false;
+  find("goal").textContent = STORY.shared.goal + " " + currentStop().goal;
+}
 
 
-// ---------- Finale: logbook ----------
+// ---------- Dialogue and choices ----------
+
+// The beats that have not happened yet, and what to do after the last one.
+let beatsLeft = [];
+let afterBeats = null;
+
+function playBeats(beats, whatComesNext) {
+  beatsLeft = beats.slice();
+  afterBeats = whatComesNext;
+
+  talking = true;
+  arrowDirection = 0;
+  find("actions").hidden = true;
+  find("talk").hidden = false;
+  nextBeat();
+}
+
+function nextBeat() {
+  if (beatsLeft.length === 0) {
+    stopTalking();
+    return;
+  }
+
+  const beat = beatsLeft.shift();
+  if (beat.cards) {
+    // Each card is a line that nobody says.
+    const cards = beat.cards.map(function (text) {
+      return { say: text };
+    });
+    beatsLeft = cards.concat(beatsLeft);
+    nextBeat();
+  } else if (beat.choice) {
+    showChoice(beat.choice);
+  } else if (beat.scale) {
+    setScale(beat.scale);
+    nextBeat();
+  } else {
+    showLine(beat);
+  }
+}
+
+function showLine(beat) {
+  find("talk").classList.toggle("is-card", !beat.who);
+  find("talk-picture").dataset.character = beat.who || "";
+  find("talk-name").textContent = STORY.characters[beat.who] || "";
+  find("talk-line").textContent = beat.say;
+
+  find("talk-choices").replaceChildren();
+  find("talk-next").hidden = false;
+  pauseButtons();
+  find("talk-next").focus({ preventScroll: true });
+}
+
+// Shows the choices under the last line, in place of "Next".
+function showChoice(choices) {
+  find("talk-next").hidden = true;
+  choices.forEach(function (choice) {
+    const button = makeText("button", "talk-choice", choice);
+    button.type = "button";
+    onPress(button, nextBeat);
+    find("talk-choices").append(button);
+  });
+  pauseButtons();
+  find("talk-choices").firstChild.focus({ preventScroll: true });
+}
+
+function stopTalking() {
+  talking = false;
+  find("talk").hidden = true;
+  find("actions").hidden = false;
+  pauseButtons();
+  keepKeyboardOn("screen-game");
+
+  if (afterBeats) {
+    afterBeats();
+  }
+}
+
+onPress(find("talk-next"), nextBeat);
+
+
+// ---------- Notes ----------
+
+// The browser's own sound tool. It stays empty (null) if the browser does not have one.
+let sound = null;
+
+// Plays one soft note that fades away.
+function playNote(number) {
+  if (!sound) {
+    return;
+  }
+  const note = sound.createOscillator();
+  const volume = sound.createGain();
+  note.type = "triangle";
+  note.frequency.value = NOTE_SOUNDS[number];
+  volume.gain.setValueAtTime(0.08, sound.currentTime);
+  volume.gain.exponentialRampToValueAtTime(0.001, sound.currentTime + 0.45);
+  note.connect(volume).connect(sound.destination);
+  note.start();
+  note.stop(sound.currentTime + 0.5);
+}
+
+// Notes float above Remi, one at a time. The player can keep walking.
+function showNotes(numbers) {
+  numbers.forEach(function (number, position) {
+    setTimeout(function () {
+      const note = makeText("span", "note", "");
+      note.dataset.note = number;
+      note.append(makeText("span", "note-shape", number));
+      remi.element.append(note);
+      playNote(number);
+
+      // The note is gone after 1.8 seconds.
+      setTimeout(function () {
+        note.remove();
+      }, 1800);
+    }, 500 + position * 700);
+  });
+}
+
+
+// ---------- Evidence scale ----------
+
+// Draws the whole scale again for one stage.
+function setScale(stage) {
+  progress.scale = stage;
+  find("scale").hidden = false;
+  find("scale").dataset.tilt = SCALE_STAGES[stage].tilt;
+
+  ["left", "right"].forEach(function (side) {
+    find("scale-" + side).replaceChildren();
+    SCALE_STAGES[stage][side].forEach(function (person) {
+      const token = makeText("span", "portrait scale-token", "");
+      token.dataset.character = person;
+      token.setAttribute("role", "img");
+      token.setAttribute("aria-label", STORY.characters[person]);
+      find("scale-" + side).append(token);
+    });
+  });
+}
+
+
+// ---------- Logbook (not used yet) ----------
 
 function makeLogbook() {
   const headingRow = document.createElement("tr");
-  STORY.finale.logbook.headings.forEach(function (heading) {
+  STORY.logbook.headings.forEach(function (heading) {
     const cell = makeText("th", "", heading);
     cell.scope = "col";
     headingRow.append(cell);
@@ -629,7 +542,7 @@ function makeLogbook() {
   head.append(headingRow);
 
   const body = document.createElement("tbody");
-  STORY.finale.logbook.rows.forEach(function (row) {
+  STORY.logbook.rows.forEach(function (row) {
     const nameCell = document.createElement("td");
     nameCell.append(row.smudged ? makeText("span", "logbook-smudge", row.name) : row.name);
 
@@ -638,54 +551,25 @@ function makeLogbook() {
     body.append(line);
   });
 
+  find("logbook-title").textContent = STORY.logbook.title;
+  find("logbook-next").textContent = STORY.logbook.button;
   find("logbook-table").append(head, body);
 }
 
-find("logbook-next").addEventListener("click", function () {
-  playNarrator(STORY.finale.afterLogbook, function () {
-    showScreen("screen-verdict");
-  });
-});
 
-
-// ---------- Finale: verdict ----------
-
-// The player's choice: "guilty" or "innocent". It stays empty (null) until chosen.
-let verdict = null;
-
-// Saves the choice and plays the narrator's line for it.
-// After that, the game is the same for both choices.
-function chooseVerdict(choice, line) {
-  verdict = choice;
-  playNarrator([line], function () {
-    showScreen("screen-lookback");
-  });
-}
-
-find("verdict-guilty").addEventListener("click", function () {
-  chooseVerdict("guilty", STORY.finale.verdict.guiltyLine);
-});
-
-find("verdict-innocent").addEventListener("click", function () {
-  chooseVerdict("innocent", STORY.finale.verdict.innocentLine);
-});
-
-
-// ---------- Finale: look back ----------
+// ---------- Look back (not used yet) ----------
 
 let failedLookbacks = 0;
 
 function makeLookback() {
-  // The post is already in story.js, inside the chat message with the screenshot.
-  const post = STORY.chat.messages.find(function (message) {
-    return message.screenshot;
-  }).screenshot;
-  find("lookback-post").append(
-    makeText("p", "lookback-post-label", STORY.finale.lookback.postLabel),
-    makeText("p", "lookback-post-text", post)
-  );
+  find("lookback-title").textContent = STORY.lookback.title;
+  find("lookback-help").textContent = STORY.lookback.help;
+  find("lookback-check").textContent = STORY.lookback.checkButton;
+  find("lookback-show-hint").textContent = STORY.lookback.hintButton;
+  find("lookback-skip").textContent = STORY.lookback.skipButton;
+  find("lookback-next").textContent = STORY.lookback.nextButton;
 
-  STORY.finale.lookback.cards.forEach(function (card) {
+  STORY.lookback.cards.forEach(function (card) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "lookback-card";
@@ -724,16 +608,16 @@ function updateLookback() {
 find("lookback-check").addEventListener("click", function () {
   // Count the cards that are on and correct. Only correct cards have a "why".
   const correctCount = getLookbackCards().filter(function (button, position) {
-    return isCardOn(button) && STORY.finale.lookback.cards[position].why;
+    return isCardOn(button) && STORY.lookback.cards[position].why;
   }).length;
 
   if (correctCount === 3) {
-    finishLookback(STORY.connect.solved);
+    finishLookback(STORY.lookback.solved);
     return;
   }
 
   failedLookbacks = failedLookbacks + 1;
-  find("lookback-message").textContent = correctCount === 2 ? STORY.connect.close : STORY.finale.lookback.notClose;
+  find("lookback-message").textContent = correctCount === 2 ? STORY.lookback.close : STORY.lookback.notClose;
 
   // Stays locked until a card changes, so a double click cannot use up a try.
   find("lookback-check").disabled = true;
@@ -747,20 +631,20 @@ find("lookback-check").addEventListener("click", function () {
 
 find("lookback-show-hint").addEventListener("click", function () {
   find("lookback-hint").hidden = false;
-  find("lookback-hint").textContent = STORY.finale.lookback.hint;
+  find("lookback-hint").textContent = STORY.lookback.hint;
   find("lookback-show-hint").hidden = true;
   keepKeyboardOn("screen-lookback");
 });
 
 find("lookback-skip").addEventListener("click", function () {
-  finishLookback(STORY.connect.skipped);
+  finishLookback(STORY.lookback.skipped);
 });
 
 // Runs when the player solves or skips this screen.
 // It leaves only the correct cards on, and explains each one.
 function finishLookback(message) {
   getLookbackCards().forEach(function (button, position) {
-    const why = STORY.finale.lookback.cards[position].why;
+    const why = STORY.lookback.cards[position].why;
     button.setAttribute("aria-pressed", String(Boolean(why)));
     button.disabled = true;
 
@@ -779,115 +663,24 @@ function finishLookback(message) {
   keepKeyboardOn("screen-lookback");
 }
 
-find("lookback-next").addEventListener("click", function () {
-  // style.css can use this class to show a different picture.
-  find("screen-opening").classList.add("is-revealed");
-  playNarrator(STORY.finale.reveal, function () {
-    showScreen("screen-spread");
-  });
-});
-
-
-// ---------- Finale: how it spread ----------
-
-function makeSpreadQuotes() {
-  STORY.finale.spread.quotes.forEach(function (quote) {
-    const box = document.createElement("div");
-    box.className = "spread-quote";
-    box.dataset.character = quote.who;
-
-    // An empty spot for the character's picture.
-    const portrait = document.createElement("div");
-    portrait.className = "portrait";
-    portrait.dataset.character = quote.who;
-    portrait.setAttribute("aria-hidden", "true");
-
-    box.append(
-      portrait,
-      makeText("p", "spread-name", STORY.characters[quote.who]),
-      makeText("p", "spread-text", quote.text)
-    );
-    find("spread-quotes").append(box);
-  });
-}
-
-find("spread-next").addEventListener("click", showFinal);
-
-
-// ---------- Finale: final screen ----------
-
-// Shows two of the player's slider answers, then the end of the game.
-function showFinal() {
-  const words = STORY.finale.final;
-  addFinalRating(words.chatClaim, words.chatSources, ratings.afterChat);
-  addFinalRating(words.folderClaim, words.folderSources, ratings.folder);
-  showScreen("screen-final");
-}
-
-function addFinalRating(claim, sources, rating) {
-  const box = document.createElement("div");
-  box.className = "final-rating";
-
-  // style.css can use this number to draw a bar.
-  box.style.setProperty("--rating", rating);
-
-  box.append(
-    makeText("p", "final-claim", claim),
-    makeText("p", "final-sources", sources),
-    makeText("p", "final-number", rating + " " + STORY.finale.final.outOf)
-  );
-  find("final-ratings").append(box);
-}
-
 
 // ---------- Start the game ----------
 
 // Fill in the words that never change while playing.
 find("game-title").textContent = STORY.title;
-find("opening-next").textContent = STORY.opening.button;
-find("rating-low").textContent = STORY.rating.low;
-find("rating-high").textContent = STORY.rating.high;
-find("rating-next").textContent = STORY.rating.button;
-find("chat-name").textContent = STORY.chat.name;
-find("chat-pinned").append(makeMessage(STORY.chat.pinned));
-find("chat-next").textContent = STORY.chat.nextMessageButton;
-find("connect-reread").textContent = STORY.connect.rereadButton;
-find("connect-check").textContent = STORY.connect.checkButton;
-find("connect-show-hint").textContent = STORY.connect.hintButton;
-find("connect-skip").textContent = STORY.connect.skipButton;
-find("connect-next").textContent = STORY.connect.nextButton;
-find("map-title").textContent = STORY.map.title;
-find("map-shared").textContent = STORY.map.shared;
-find("map-separate").textContent = STORY.map.separate;
-find("map-next").textContent = STORY.map.button;
-find("interview-how").textContent = STORY.interviews.howQuestion;
-find("interview-why").textContent = STORY.interviews.whyQuestion;
-find("logbook-title").textContent = STORY.finale.logbook.title;
-find("logbook-next").textContent = STORY.finale.button;
-find("verdict-question").textContent = STORY.finale.verdict.question;
-find("verdict-guilty").textContent = STORY.finale.verdict.guilty;
-find("verdict-innocent").textContent = STORY.finale.verdict.innocent;
-find("lookback-title").textContent = STORY.finale.lookback.title;
-find("lookback-help").textContent = STORY.finale.lookback.help;
-find("lookback-check").textContent = STORY.connect.checkButton;
-find("lookback-show-hint").textContent = STORY.connect.hintButton;
-find("lookback-skip").textContent = STORY.connect.skipButton;
-find("lookback-next").textContent = STORY.finale.button;
-find("spread-title").textContent = STORY.finale.spread.title;
-find("spread-next").textContent = STORY.finale.button;
-find("final-title").textContent = STORY.finale.final.title;
-find("final-note").textContent = STORY.finale.final.note;
-find("final-lesson").textContent = STORY.finale.final.lesson;
+find("title-line").textContent = STORY.titleLine;
+find("title-start").textContent = STORY.startButton;
+find("talk-next").textContent = STORY.shared.next;
+find("controls").textContent = STORY.shared.controls;
+find("scale-left-label").textContent = STORY.shared.scaleLeft;
+find("scale-right-label").textContent = STORY.shared.scaleRight;
 
-setUpPuzzle(chatPuzzle);
-drawMap("map-drawing", STORY.map.unknown);
-drawMap("spread-drawing", STORY.finale.spread.guide);
-makeLogbook();
-makeLookback();
-makeSpreadQuotes();
-
-playNarrator(STORY.opening.lines, function () {
-  // The title shows only during the opening.
-  find("game-title").hidden = true;
-  startRating("beforeChat", STORY.rating.questionBeforeChat, startChat);
+onPress(find("title-start"), function () {
+  // Browsers only allow sound after a press, so it is set up here.
+  if (window.AudioContext) {
+    sound = new AudioContext();
+  }
+  showScreen("screen-game");
+  enterPlace("hallway");
+  requestAnimationFrame(everyFrame);
 });
