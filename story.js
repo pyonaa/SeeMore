@@ -17,8 +17,14 @@ const STORY = {
     bea: "Bea",
     reyes: "Ms. Reyes",
     guard: "Guard",
-    // This is the "?" token on the evidence scale. Only screen readers say this name.
-    outside: "Unknown person"
+    ramos: "Mr. Ramos",
+    iris: "Iris",
+    villanueva: "Mrs. Villanueva",
+    ocampo: "Mr. Ocampo",
+    lim: "Ms. Lim",
+    // These two are tokens on the evidence scale. Only screen readers say these names.
+    outside: "Unknown person",
+    log: "Access log"
   },
 
   // The name of each place. The doors use these too.
@@ -26,6 +32,7 @@ const STORY = {
     hallway: "Hallway",
     classroom: "Classroom",
     computer: "Computer room",
+    security: "Security room",
     faculty: "Faculty room"
   },
 
@@ -40,6 +47,8 @@ const STORY = {
     controls: "Click or tap to walk. You can also use the arrow keys.",
     scaleLeft: "Mika did it",
     scaleRight: "Another explanation",
+    // This is on the token for the person nobody knows yet.
+    unknownMark: "?",
     notebook: "What goes in your notebook?",
     saved: "Saved to your notebook.",
     continue: "Continue"
@@ -60,6 +69,10 @@ const STORY = {
     3: {
       help: "",
       result: "And the post never said Mika took anything."
+    },
+    4: {
+      help: "Try to put these together.",
+      result: "They won't combine. Each one was made separately."
     }
   },
 
@@ -166,6 +179,102 @@ const STORY = {
       result: "The post was trying to help Mika."
     },
 
+    storyboard: {
+      // Only screen readers say these.
+      labels: {
+        picture: "Picture {number}",
+        empty: "Empty",
+        inPicture: "{name}, in picture {number}"
+      },
+
+      parts: {
+        // The story everyone believes.
+        1: {
+          heading: "What everyone believes",
+          help: "Move Mika and the answers into the pictures. Tell the story everyone believes.",
+          pieces: [
+            { id: "mika", name: "Mika" },
+            { id: "answers", name: "Answers" }
+          ],
+
+          // "captions" has the words for Mika alone, the answers alone, and both together.
+          // "right" is the one that belongs in the story.
+          pictures: [
+            {
+              place: "faculty",
+              captions: {
+                mika: "Mika goes into the faculty room.",
+                answers: "The answers are in the faculty room.",
+                both: "Mika takes the answers."
+              },
+              right: "mika"
+            },
+            {
+              place: "faculty",
+              captions: {
+                mika: "Mika goes into the faculty room.",
+                answers: "The answers are in the faculty room.",
+                both: "Mika takes the answers."
+              },
+              right: "both"
+            },
+            {
+              place: "library",
+              captions: {
+                mika: "Mika goes to the library.",
+                answers: "A copy turns up at school.",
+                both: "Mika brings a copy to school."
+              },
+              right: "answers"
+            }
+          ],
+          wrong: "That doesn't make a story yet.",
+          right: "It makes a good story. But is it true?",
+
+          // After the story is built. "answer" is the number of the picture with no proof.
+          find: {
+            heading: "Which picture has no proof?",
+            help: "Tap the one that nobody saw and nothing shows.",
+            answer: 2,
+            wrong: "Something does show that one.",
+            right: "Nobody saw it. No record shows it. People filled in the gap."
+          }
+        },
+
+        // The story the records tell.
+        2: {
+          heading: "What the evidence shows",
+          help: "Move people and things to where their records put them.",
+          pickUp: "Pick someone or something to see their record.",
+
+          // The player can move these. They show in this order.
+          // A record reads: who made it, the time, and what it says.
+          // "wrong" is for the two that never fit. The others share the "wrong" further down.
+          pieces: [
+            { id: "lim", name: "Ms. Lim", madeBy: "Ms. Lim, a teacher", time: "Tue, 9:30 PM", record: "Message: \"Your exam folder is public. Please lock it.\" Not read." },
+            { id: "mika", name: "Mika", madeBy: "Mika", record: "No record.", wrong: "No record puts Mika here." },
+            { id: "iris", name: "Iris", madeBy: "Iris, Grade 11", time: "Tue, 8:14 PM", record: "Screenshot of the open folder. The corner of the screen is cracked." },
+            { id: "ocampo", name: "Mr. Ocampo", madeBy: "Mr. Ocampo, print shop owner", time: "Tue, 9:10 PM", record: "Shop notebook: \"Opened school link. No sign-in. Printed 6 files.\"" },
+            { id: "copy", name: "A classmate", madeBy: "Sent in by a classmate", time: "Wed, 12:20 PM", record: "Picture of the open folder. The corner of the screen is cracked.", wrong: "Look closely. Haven't you seen this picture before?" },
+            { id: "log", name: "Exam folder", madeBy: "The school's computer system", time: "Tue, 8:02 PM", record: "Access log: folder \"G12 Exams\" changed from Private to Public." },
+            { id: "villanueva", name: "Mrs. Villanueva", madeBy: "Mrs. Villanueva, a parent", time: "Tue, 8:40 PM", record: "Voicemail: \"Your exam folder is open to everybody.\"" },
+            { id: "library", name: "Printed pages", madeBy: "The school librarian", time: "Wed, 12:00 PM", record: "Lost and found list: \"Printed pages, left on a table.\"" }
+          ],
+
+          // "start" shows first, and "done" shows when everything in "needs" is there.
+          pictures: [
+            { place: "computer", start: "School computer", done: "The folder is set to public by accident.", needs: ["log"] },
+            { place: "homes", start: "Three homes, that night", done: "People find it open, each on their own.", needs: ["iris", "villanueva", "lim"] },
+            { place: "shop", start: "Print shop", done: "A print shop prints the whole folder.", needs: ["ocampo"] },
+            { place: "library", start: "School library", done: "The pages are left in the library.", needs: ["library"] }
+          ],
+          wrong: "That record doesn't show this.",
+          oneLeft: "One record is left. It's only a copy of Iris's screenshot.",
+          right: "Every picture has proof. Mika isn't in any of them."
+        }
+      }
+    },
+
     rhythm: {
       heading: "Mika's tune",
       mikaTurn: "Mika hums...",
@@ -257,7 +366,7 @@ const STORY = {
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi
 //   slip:   shows the permission slip
-//   scale:  moves the evidence scale to a stage. Stages 2 and 3 open in the panel.
+//   scale:  moves the evidence scale to a stage. Stages 2, 3 and 4 open in the panel.
 //   minigame: starts a minigame by its name. "part" says which part of it.
 //   notebook: someone's idea, then choices for the notebook. The choices show in this order.
 //             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
@@ -313,9 +422,9 @@ const STOPS = [
   },
   {
     id: "reyes",
-    place: "hallway",
-    goal: "Find Ms. Reyes in the hallway.",
-    people: { reyes: 32, guard: 64 },
+    place: "faculty",
+    goal: "Find Ms. Reyes in the faculty room.",
+    people: { reyes: 55 },
     startWith: "reyes",
     beats: [
       { who: "reyes", say: "The classroom camera? Why do you need to see it?" },
@@ -326,9 +435,9 @@ const STOPS = [
   },
   {
     id: "guard",
-    place: "hallway",
-    goal: "Show the slip to the guard in the hallway.",
-    people: { reyes: 32, guard: 64 },
+    place: "security",
+    goal: "Show the slip to the guard in the security room.",
+    people: { guard: 55 },
     startWith: "guard",
     beats: [
       { who: "guard", say: "Sorry, students can't watch the footage." },
@@ -373,9 +482,41 @@ const STOPS = [
     ]
   },
   {
-    // Nothing happens here yet.
     id: "ramos",
     place: "computer",
-    goal: "Talk to Mr. Ramos in the computer room."
+    goal: "Talk to Mr. Ramos in the computer room.",
+    people: { ramos: 45, jun: 78 },
+    startWith: "ramos",
+    beats: [
+      { who: "ramos", say: "The exam folder? I've been asking about it all day. People sent me these records." },
+      { who: "jun", say: "I'm drawing it as a comic for the school paper. I started with what everyone's saying." },
+      { minigame: "storyboard", part: 1 },
+      { who: "jun", say: "Whoa. That was the whole story, and it's the one part we made up." },
+      { who: "ramos", say: "Then let's use the records." },
+      { minigame: "storyboard", part: 2 },
+      { who: "ramos", say: "A staff member clicked the wrong setting. It was an accident. The shop printed everything for a grandmother, and her grandson left the pages in the library." },
+      { who: "jun", say: "So nobody stole anything." },
+      {
+        notebook: {
+          who: "remi",
+          say: "All those records say the same thing. Isn't that just like the five screenshots?",
+          choices: [
+            { text: "Yes. They agree, so they must come from one source." },
+            { text: "No. Each one was made separately.", right: true }
+          ],
+          ifWrong: "Did any of these people copy another?",
+          note: "Separate records that agree are strong evidence."
+        }
+      },
+      { scale: 4 },
+      { who: "ramos", say: "The exam will be given again with new questions. Go tell Mika." }
+    ]
+  },
+  {
+    // Nothing happens here yet.
+    id: "mika",
+    place: "hallway",
+    goal: "Find Mika outside the faculty room.",
+    people: { mika: 58 }
   }
 ];

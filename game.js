@@ -9,11 +9,13 @@
 // "doors" can be opened. "scenery" is only drawn.
 const PLACES = {
   hallway: {
-    doors: { classroom: 14, computer: 46, faculty: 91 },
+    doors: { classroom: 14, computer: 46, security: 62, faculty: 91 },
     scenery: { logbook: 78 }
   },
   classroom: { doors: { hallway: 6 } },
-  computer: { doors: { hallway: 6 } }
+  computer: { doors: { hallway: 6 } },
+  security: { doors: { hallway: 6 } },
+  faculty: { doors: { hallway: 6 } }
 };
 
 // How far the player can walk to the left and to the right.
@@ -30,11 +32,13 @@ const SPACE_BETWEEN = 9;
 // This way, a double click never skips a line.
 const PAUSE_AFTER_NEW_WORDS = 500;
 
-// What is on the evidence scale at each stage. "outside" is the "?" token.
+// What is on the evidence scale at each stage.
+// "outside" is the "?" token, and "log" is the computer's access log.
 const SCALE_STAGES = {
   1: { left: ["paolo", "jun", "trish", "kyla", "bea"], right: [], tilt: "far-left" },
   2: { left: ["outside"], right: [], tilt: "left" },
-  3: { left: ["outside"], right: [], tilt: "level", leftIsFaded: true }
+  3: { left: ["outside"], right: [], tilt: "level", leftIsFaded: true },
+  4: { left: ["outside"], right: ["log", "iris", "villanueva", "ocampo", "lim"], tilt: "right", leftIsFaded: true }
 };
 
 // How high each note sounds. A bigger number is a higher sound.
@@ -309,6 +313,7 @@ function addPerson(id, people) {
 
 function addDoor(id, x) {
   const door = makeText("div", "door", "");
+  door.dataset.door = id;
   door.append(makeText("span", "door-name", STORY.places[id]));
   addToRoom(door, x);
 
@@ -616,6 +621,9 @@ function makeToken(id) {
   token.dataset.character = id;
   token.setAttribute("role", "img");
   token.setAttribute("aria-label", STORY.characters[id]);
+  if (id === "outside") {
+    token.append(makeText("span", "token-mark", STORY.shared.unknownMark));
+  }
   return token;
 }
 
@@ -636,7 +644,7 @@ function setScale(stage) {
   }
 }
 
-// Shows stage 2 or 3 in the panel. The small scale changes at the same moment.
+// Shows stage 2, 3 or 4 in the panel. The small scale changes at the same moment.
 function showScale(stage) {
   const words = STORY.scale[stage];
   const parts = makePanelParts(find("panel"), "", words.help, closePanel);
@@ -656,9 +664,11 @@ function showScale(stage) {
     return;
   }
 
-  // Stage 2 starts with the five tokens from stage 1. The player taps them in any order.
-  let tapsLeft = SCALE_STAGES[1].left.length;
-  SCALE_STAGES[1].left.forEach(function (person) {
+  // Stage 2 starts with the five people, and stage 4 with the five records.
+  // The player taps them in any order.
+  const five = stage === 2 ? SCALE_STAGES[1].left : SCALE_STAGES[4].right;
+  let tapsLeft = five.length;
+  five.forEach(function (person) {
     const button = makeText("button", "portrait scale-piece", "");
     button.type = "button";
     button.dataset.character = person;
@@ -671,10 +681,17 @@ function showScale(stage) {
       }
       button.setAttribute("aria-pressed", "true");
       tapsLeft = tapsLeft - 1;
-      if (tapsLeft === 0) {
+      if (tapsLeft === 0 && stage === 2) {
         // The tokens slide together for a moment, then turn into one.
         parts.play.classList.add("is-together");
         setTimeout(showOneToken, 300);
+      } else if (tapsLeft === 0) {
+        // The tokens slide together, but they bounce apart and stay five.
+        parts.play.classList.add("is-bouncing");
+        setTimeout(function () {
+          setScale(4);
+          parts.solve(words.result);
+        }, 700);
       }
     });
     parts.play.append(button);
@@ -844,7 +861,9 @@ const TESTS = {
   rhythm1: { minigame: "rhythm", part: 1 },
   rhythm2: { minigame: "rhythm", part: 2 },
   footage: { minigame: "footage" },
-  phone: { minigame: "phone" }
+  phone: { minigame: "phone" },
+  storyboard1: { minigame: "storyboard", part: 1 },
+  storyboard2: { minigame: "storyboard", part: 2 }
 };
 
 const test = TESTS[new URLSearchParams(window.location.search).get("test")];

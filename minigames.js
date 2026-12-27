@@ -576,3 +576,542 @@ MINIGAMES.phone = function (box, whenDone) {
   parts.play.classList.add("phone-play");
   parts.play.append(screen);
 };
+
+
+// ---------- Drawings for the storyboard ----------
+
+// These are simple shapes for now. To use real pictures later, change them here.
+// "INK" is the dark outline that most shapes have.
+const INK = 'stroke="#3a1826" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+
+const DRAWINGS = {
+  // The places are 160 wide and 120 high.
+  places: {
+    faculty: `<path d="M0 0h160v88h-160z" fill="#f2c59a"/><path d="M0 88h160v32h-160z" fill="#c98a6a"/>
+      <path d="M112 22h36v66h-36z" fill="#a8623f" ${INK}/><path d="M14 16h50v26h-50z" fill="#fff" ${INK}/>
+      <path d="M22 25h32M22 33h22" stroke="#3a1826" stroke-width="2"/><path d="M72 74h34v14h-34z" fill="#8a4b3a" ${INK}/>`,
+    library: `<path d="M0 0h160v120h-160z" fill="#ffe08a"/><path d="M8 8h144v36h-144z" fill="#8a4b3a" ${INK}/>
+      <path d="M15 13h10v29h-10zM100 16h10v26h-10z" fill="#f2807a" ${INK}/><path d="M32 16h10v26h-10zM117 13h10v29h-10z" fill="#7db4f5" ${INK}/>
+      <path d="M49 19h10v23h-10zM134 16h10v26h-10z" fill="#ffd95a" ${INK}/><path d="M66 13h10v29h-10z" fill="#7ed493" ${INK}/>
+      <path d="M83 19h10v23h-10z" fill="#c0ecdf" ${INK}/><path d="M18 104h124v10h-124z" fill="#a8623f" ${INK}/>`,
+    computer: `<path d="M0 0h160v120h-160z" fill="#b9b3e0"/><path d="M26 10h108v82h-108zM66 92h28v10h-28zM50 104h60" fill="#fff" ${INK}/>
+      <path d="M26 10h108v11h-108z" fill="#7db4f5" ${INK}/>`,
+    homes: `<path d="M0 0h54v120h-54z" fill="#ffd0dc"/><path d="M54 0h53v120h-53z" fill="#c0ecdf"/>
+      <path d="M107 0h53v120h-53z" fill="#c2dcff"/><path d="M54 0v120M107 0v120" ${INK}/>`,
+    shop: `<path d="M0 0h160v120h-160z" fill="#c0ecdf"/><path d="M0 96h160v24h-160z" fill="#5dcaa5"/>
+      <path d="M20 8h70v17h-70z" fill="#fff" ${INK}/><path d="M28 17h54" stroke="#3a1826" stroke-width="4" stroke-dasharray="7 4"/>
+      <path d="M88 58h64v38h-64z" fill="#d1d1d1" ${INK}/><path d="M98 40h44v18h-44z" fill="#fff" ${INK}/>
+      <circle cx="142" cy="68" r="3" fill="#7ed493" ${INK}/>`
+  },
+
+  // Extra things that show when a picture is finished.
+  finished: {
+    shop: `<g fill="#fff" ${INK}><path d="M94 88l20 4-5 22-20-4zM116 90h20v23h-20zM136 88l18-5 6 21-18 5z"/></g>`
+  },
+
+  // The things that move are 48 wide and 76 high.
+  things: {
+    answers: `<g fill="#fff" ${INK}><path d="M-14-6h28v38h-28z"/><path d="M-7 4h14M-7 12h14M-7 20h9" stroke-width="2.5"/></g>`,
+    library: `<g fill="#fff" ${INK}><path d="M-18 2l24-8 10 34-24 8z"/><path d="M-14-6h28v38h-28z"/><path d="M-7 4h14M-7 12h14M-7 20h9" stroke-width="2.5"/></g>`,
+    log: `<path d="M-20 0h14l5 6h21v28h-40z" fill="#ffc23d" ${INK}/><path d="M-7 16h14v12h-14zM-4 16v-5q4-6 8 0v5" fill="#fff" ${INK}/>`,
+    // The same folder with its lock open.
+    logOpen: `<path d="M-20 0h14l5 6h21v28h-40z" fill="#ffc23d" ${INK}/><path d="M-7 16h14v12h-14zM-4 16v-7q5-8 11-3" fill="#fff" ${INK}/>`,
+    // A phone that shows the folder.
+    phone: `<path d="M9 22h12v19h-12z" fill="#fff" ${INK}/><path d="M12 29h6v5h-6z" fill="#ffc23d"/>`,
+    // The mask and the smile fit on Mika's token, which is 44 wide and 44 high.
+    sneaky: `<path d="M7 18h30v11h-30z" fill="#3a1826"/><path d="M12 24l7 1M32 24l-7 1" stroke="#fff" stroke-width="3"/>
+      <path d="M14 30h17v5h-17z" fill="#ffd0a5"/><path d="M15 31q8 5 15-2" fill="none" stroke="#3a1826" stroke-width="2.5"/>`
+  },
+
+  // The color of each person's clothes. Their heads are the round tokens.
+  // The classmate has no picture, so that one gets a plain gray face.
+  people: {
+    mika: "#c0ecdf",
+    iris: "#ffd0dc",
+    villanueva: "#cecbf6",
+    lim: "#c2dcff",
+    ocampo: "#c0dd97",
+    copy: "#fac775"
+  },
+
+  // Where things stand in a place, from 0 on the left to 100 on the right. If not here, it is 50.
+  spots: {
+    homes: [17, 50, 83],
+    shop: [26]
+  }
+};
+
+// Puts one drawing on the page. Screen readers skip it, because the words say the same.
+function makeDrawing(className, area, shapes) {
+  const element = makeText("span", className, "");
+  element.setAttribute("aria-hidden", "true");
+  element.innerHTML = `<svg viewBox="${area}" preserveAspectRatio="xMidYMax slice">${shapes}</svg>`;
+  return element;
+}
+
+// Draws a person or a thing. "look" can be "sneaky", "phone" or "open".
+function drawThing(id, look) {
+  const clothes = DRAWINGS.people[id];
+  let shapes = DRAWINGS.things[look === "open" ? id + "Open" : id];
+  if (clothes) {
+    const head = id === "copy"
+      ? `<circle cx="22" cy="22" r="20" fill="#b9b4b6" ${INK}/>`
+      : `<image href="images/${id}-chat.png" width="44" height="44"/>`;
+    shapes = `<path d="M-14 48v-26q14-11 28 0v26z" fill="${clothes}" ${INK}/>
+      <g transform="translate(-20 -25) scale(0.91)">${head}${look === "sneaky" ? DRAWINGS.things.sneaky : ""}</g>
+      ${look === "phone" ? DRAWINGS.things.phone : ""}`;
+  }
+  return makeDrawing("story-drawing", "-24 -26 48 76", shapes);
+}
+
+
+// ---------- Storyboard ----------
+
+// How far a finger or the mouse moves before a press becomes a drag.
+const DRAG_DISTANCE = 8;
+
+// Both parts use this board. It has the pictures, the pieces, and all the ways to move them.
+// "onDrop" runs when a piece is put in a picture. It gets the piece, the picture,
+// and the picture it came from. That last one is empty for a piece from the tray.
+function makeStoryboard(parts, words, onDrop) {
+  const labels = STORY.minigames.storyboard.labels;
+  const board = {
+    area: makeText("div", "story-pictures", ""),
+    tray: makeText("div", "story-tray", ""),
+    pieces: {},
+    // Which pieces are in each picture.
+    inside: [],
+    picked: null,
+    // Part 1 and part 2 can change these.
+    onPick: function () {},
+    onTakeOut: null,
+    onTapPicture: null
+  };
+  const pictures = [];
+
+  // The second click of a double click does not count. So if the player presses the same thing
+  // twice in a row, the second press only counts after a short time.
+  let lastPressed = null;
+  let readyAt = 0;
+  function rest(element) {
+    lastPressed = element;
+    readyAt = performance.now() + PAUSE_AFTER_NEW_WORDS;
+  }
+  function onTap(element, whatToDo) {
+    onPress(element, function (event) {
+      if (element !== lastPressed || event.timeStamp >= readyAt) {
+        rest(element);
+        whatToDo();
+      }
+    });
+  }
+
+  function nameOf(id) {
+    return words.pieces.find(function (piece) {
+      return piece.id === id;
+    }).name;
+  }
+
+  // Picks up a piece. With null, the player puts down what they were holding.
+  board.pick = function (id) {
+    board.picked = id;
+    Object.keys(board.pieces).forEach(function (other) {
+      board.pieces[other].setAttribute("aria-pressed", String(other === id));
+    });
+    board.area.classList.toggle("is-ready", id !== null);
+    board.onPick(id);
+  };
+
+  // Draws one picture again. "view" says what it looks like now:
+  // "caption" is the words under it, "looks" says how a piece looks in it,
+  // and "isSketch" and "isFinished" are for part 2.
+  board.draw = function (number, view) {
+    const picture = pictures[number];
+    const place = words.pictures[number].place;
+    const ids = board.inside[number];
+
+    picture.scene.replaceChildren(makeDrawing("story-place", "0 0 160 120",
+      DRAWINGS.places[place] + (view.isFinished && DRAWINGS.finished[place] || "")));
+    picture.element.classList.toggle("is-sketch", Boolean(view.isSketch));
+    if (picture.caption.textContent !== view.caption) {
+      picture.caption.textContent = view.caption;
+    }
+
+    ids.forEach(function (id, position) {
+      // In part 1, a piece inside a picture is a button that takes it out again.
+      const thing = makeText(board.onTakeOut ? "button" : "span", "story-thing", "");
+      const spots = view.spots || DRAWINGS.spots[place] || [50];
+      thing.style.left = spots[position] + "%";
+      thing.classList.toggle("is-new", id === view.newPiece);
+      thing.append(drawThing(id, view.looks && view.looks[id]));
+      if (board.onTakeOut) {
+        thing.type = "button";
+        thing.setAttribute("aria-label", labels.inPicture.replace("{name}", nameOf(id)).replace("{number}", number + 1));
+        // The second click of a double click can land here. It must not take the piece out.
+        const canTakeOutAt = performance.now() + PAUSE_AFTER_NEW_WORDS;
+        onTap(thing, function () {
+          if (board.picked) {
+            onDrop(board.picked, number);
+          } else if (performance.now() >= canTakeOutAt) {
+            // The piece is about to go away, so the keyboard moves to its picture.
+            picture.spot.focus({ preventScroll: true });
+            board.onTakeOut(id, number);
+          }
+        });
+        allowDragging(thing, id, number);
+      }
+      picture.scene.append(thing);
+    });
+
+    // Screen readers say the number, the caption, and who is in the picture.
+    const label = [labels.picture.replace("{number}", number + 1), view.caption.replace(/\.$/, "") || labels.empty];
+    picture.spot.setAttribute("aria-label", label.concat(ids.map(nameOf)).join(". "));
+  };
+
+  // A small shake says no. With "reduce motion" on, only the message shows.
+  board.shake = function (number) {
+    const element = pictures[number].element;
+    element.classList.remove("is-wrong");
+    // Asking for the width makes the browser notice the change, so the shake can start again.
+    void element.offsetWidth;
+    element.classList.add("is-wrong");
+  };
+
+  // The picture falls off the page. Only its empty space stays.
+  board.dropPicture = function (number) {
+    pictures[number].element.classList.add("is-falling");
+    pictures[number].spot.disabled = true;
+    pictures[number].element.parentNode.classList.add("is-empty");
+  };
+
+  board.focusPicture = function (number) {
+    pictures[number].spot.focus({ preventScroll: true });
+  };
+
+  // Finds the picture under the finger or the mouse. Gives -1 if there is none.
+  function pictureUnder(event) {
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    return pictures.findIndex(function (picture) {
+      return picture.element.contains(under);
+    });
+  }
+
+  function lightUp(number) {
+    pictures.forEach(function (picture, position) {
+      picture.element.classList.toggle("is-over", position === number);
+    });
+  }
+
+  // Lets the player drag a piece. A short press does nothing here, so it still works as a tap.
+  function allowDragging(element, id, from) {
+    let isDown = false;
+    let startX = 0;
+    let startY = 0;
+    // The copy of the piece that follows the finger. It is empty (null) until the drag starts.
+    let copy = null;
+
+    element.addEventListener("pointerdown", function (event) {
+      if (event.isPrimary && event.button === 0) {
+        isDown = true;
+        startX = event.clientX;
+        startY = event.clientY;
+        // Keeps following the finger, even outside the piece.
+        element.setPointerCapture(event.pointerId);
+      }
+    });
+
+    element.addEventListener("pointermove", function (event) {
+      if (!isDown || !event.isPrimary) {
+        return;
+      }
+      if (!copy) {
+        if (Math.hypot(event.clientX - startX, event.clientY - startY) < DRAG_DISTANCE) {
+          return;
+        }
+        copy = drawThing(id);
+        copy.classList.add("story-copy");
+        parts.play.append(copy);
+        element.classList.add("is-lifted");
+        board.pick(id);
+      }
+      copy.style.left = event.clientX + "px";
+      copy.style.top = event.clientY + "px";
+      lightUp(pictureUnder(event));
+    });
+
+    // Tells the browser that a drag is not a scroll. Without this, a fast drag with a finger
+    // makes some browsers ignore the next tap.
+    element.addEventListener("touchmove", function (event) {
+      if (copy) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+
+    function finish(event) {
+      if (!event.isPrimary) {
+        return;
+      }
+      isDown = false;
+      if (!copy) {
+        return;
+      }
+      copy.remove();
+      copy = null;
+      element.classList.remove("is-lifted");
+      lightUp(-1);
+      // The browser also counts the end of a drag as a click. This makes the piece ignore it.
+      rest(element);
+
+      const number = event.type === "pointerup" ? pictureUnder(event) : -1;
+      if (number === -1) {
+        board.pick(null);
+      } else {
+        onDrop(id, number, from);
+      }
+    }
+    element.addEventListener("pointerup", finish);
+    element.addEventListener("pointercancel", finish);
+  }
+
+  words.pictures.forEach(function (picture, number) {
+    // The spot is a button as big as the picture. Everything else is drawn on top of it.
+    const spot = makeText("button", "story-spot", "");
+    spot.type = "button";
+    onTap(spot, function () {
+      if (board.picked) {
+        onDrop(board.picked, number);
+      } else if (board.onTapPicture) {
+        board.onTapPicture(number);
+      }
+    });
+    const scene = makeText("div", "story-scene", "");
+    const caption = makeText("p", "story-caption", "");
+    caption.setAttribute("aria-live", "polite");
+
+    const element = makeText("div", "story-picture", "");
+    element.append(spot, scene, caption);
+    const space = makeText("div", "story-space", "");
+    space.append(element);
+    board.area.append(space);
+    board.inside.push([]);
+    pictures.push({ element: element, spot: spot, scene: scene, caption: caption });
+  });
+
+  words.pieces.forEach(function (piece) {
+    const button = makeText("button", "story-piece", "");
+    button.type = "button";
+    button.dataset.piece = piece.id;
+    button.setAttribute("aria-pressed", "false");
+    button.append(drawThing(piece.id), makeText("span", "story-name", piece.name));
+    onTap(button, function () {
+      board.pick(board.picked === piece.id ? null : piece.id);
+    });
+    allowDragging(button, piece.id);
+    board.pieces[piece.id] = button;
+    board.tray.append(button);
+  });
+
+  parts.play.classList.add("story");
+  parts.play.append(board.area, board.tray);
+  return board;
+}
+
+MINIGAMES.storyboard = function (box, whenDone, part) {
+  const words = STORY.minigames.storyboard.parts[part];
+  if (part === 1) {
+    buildRumor(box, whenDone, words);
+  } else {
+    buildTruth(box, whenDone, words);
+  }
+};
+
+// Part 1: the player builds the story everyone believes, then finds the picture with no proof.
+function buildRumor(box, whenDone, words) {
+  const parts = makePanelParts(box, words.heading, words.help, findNoProof);
+  const board = makeStoryboard(parts, words, drop);
+  parts.play.classList.add("is-rumor");
+
+  // What is in a picture: "mika", "answers", "both", or nothing.
+  function whatIsIn(number) {
+    const ids = board.inside[number];
+    return ids.length === 2 ? "both" : ids[0];
+  }
+
+  function draw(number, newPiece) {
+    const inside = whatIsIn(number);
+    const isThief = inside === "both" && words.pictures[number].place === "faculty";
+    board.draw(number, {
+      caption: words.pictures[number].captions[inside] || "",
+      spots: inside === "both" ? [27, 73] : [50],
+      looks: isThief ? { mika: "sneaky" } : {},
+      newPiece: newPiece
+    });
+  }
+
+  function takeOut(id, number) {
+    board.inside[number] = board.inside[number].filter(function (other) {
+      return other !== id;
+    });
+    draw(number);
+  }
+
+  function drop(id, number, from) {
+    // A piece from another picture moves. A piece from the tray can be used again.
+    if (from !== undefined && from !== number) {
+      takeOut(id, from);
+    }
+    board.pick(null);
+    if (!board.inside[number].includes(id)) {
+      board.inside[number].push(id);
+      // Mika always stands on the left.
+      board.inside[number].sort().reverse();
+      draw(number, id);
+    }
+    board.focusPicture(number);
+    checkStory();
+  }
+
+  function checkStory() {
+    const isFull = words.pictures.every(function (picture, number) {
+      return whatIsIn(number);
+    });
+    const isRight = words.pictures.every(function (picture, number) {
+      return whatIsIn(number) === picture.right;
+    });
+    if (isRight) {
+      lockPictures();
+      parts.solve(words.right);
+    } else {
+      parts.message.textContent = isFull ? words.wrong : "";
+    }
+  }
+
+  // The story is done, so nothing can move any more.
+  function lockPictures() {
+    board.onTakeOut = null;
+    board.tray.hidden = true;
+    words.pictures.forEach(function (picture, number) {
+      draw(number);
+    });
+  }
+
+  // The same pictures stay, with a new heading and a new question.
+  function findNoProof() {
+    const find = words.find;
+    const findParts = makePanelParts(box, find.heading, find.help, whenDone);
+    findParts.play.classList.add("story", "is-rumor");
+    findParts.play.append(board.area);
+    pauseButtons();
+    box.focus({ preventScroll: true });
+
+    board.onTapPicture = function (number) {
+      if (number !== find.answer - 1) {
+        findParts.message.textContent = find.wrong;
+        board.shake(number);
+        return;
+      }
+      board.onTapPicture = null;
+      board.dropPicture(number);
+      findParts.solve(find.right);
+    };
+  }
+
+  board.onTakeOut = function (id, number) {
+    takeOut(id, number);
+    checkStory();
+  };
+  board.onPick = function (id) {
+    if (id) {
+      parts.message.textContent = "";
+    }
+  };
+  words.pictures.forEach(function (picture, number) {
+    draw(number);
+  });
+}
+
+// Part 2: the player moves people and things to where their records put them.
+function buildTruth(box, whenDone, words) {
+  // The first Continue shows one more message. The second one closes the game.
+  let afterContinue = showLastMessage;
+  const parts = makePanelParts(box, words.heading, words.help, function () {
+    afterContinue();
+  });
+  const board = makeStoryboard(parts, words, drop);
+  parts.play.classList.add("is-truth");
+
+  const record = makeText("p", "story-record", words.pickUp);
+  record.setAttribute("aria-live", "polite");
+  parts.message.before(record);
+  parts.message.parentNode.classList.add("has-record");
+
+  function findPiece(id) {
+    return words.pieces.find(function (piece) {
+      return piece.id === id;
+    });
+  }
+
+  function isFinished(number) {
+    return board.inside[number].length === words.pictures[number].needs.length;
+  }
+
+  function draw(number, newPiece) {
+    const picture = words.pictures[number];
+    const looks = { log: "open" };
+    if (picture.place === "homes") {
+      picture.needs.forEach(function (id) {
+        looks[id] = "phone";
+      });
+    }
+    board.draw(number, {
+      caption: isFinished(number) ? picture.done : picture.start,
+      isSketch: !isFinished(number),
+      isFinished: isFinished(number),
+      looks: looks,
+      newPiece: newPiece
+    });
+  }
+
+  function drop(id, number) {
+    const piece = findPiece(id);
+    if (!words.pictures[number].needs.includes(id)) {
+      // The piece goes back, but the player still holds it and can try another picture.
+      parts.message.textContent = piece.wrong || words.wrong;
+      board.shake(number);
+      return;
+    }
+
+    board.inside[number].push(id);
+    board.pick(null);
+    board.pieces[id].hidden = true;
+    draw(number, id);
+    board.focusPicture(number);
+
+    const isAllDone = words.pictures.every(function (picture, position) {
+      return isFinished(position);
+    });
+    if (isAllDone) {
+      board.tray.hidden = true;
+      record.hidden = true;
+      parts.solve(words.oneLeft);
+    }
+  }
+
+  function showLastMessage() {
+    afterContinue = whenDone;
+    parts.solve(words.right);
+  }
+
+  board.onPick = function (id) {
+    // On a small screen, the help line makes room after the first press.
+    parts.help.classList.add("is-used");
+    parts.message.textContent = "";
+    if (id) {
+      const piece = findPiece(id);
+      record.textContent = [piece.madeBy, piece.time, piece.record].filter(Boolean).join(". ");
+    }
+  };
+  words.pictures.forEach(function (picture, number) {
+    draw(number);
+  });
+}
