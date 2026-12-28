@@ -410,6 +410,7 @@ const STORY = {
 // "beats" are the things that happen, from top to bottom:
 //   cards:  text cards, shown one at a time
 //   say:    one line of dialogue. "look" changes Remi's picture from this line on.
+//           It can be "scared" or "normal".
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
 //   slip:   shows the permission slip
@@ -635,7 +636,7 @@ const STOPS = [
       { post: true },
       { who: "mika", say: "Everyone had something to say about me. You were the first to ask where it came from." },
       { who: "mika", say: "Remi... I'm not ready to say it's okay. But thank you for telling them." },
-      { who: "remi", say: "I understand." },
+      { who: "remi", look: "normal", say: "I understand." },
 
       { questions: true },
       { final: true }
