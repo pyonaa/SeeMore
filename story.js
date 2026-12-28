@@ -410,7 +410,7 @@ const STORY = {
 // "beats" are the things that happen, from top to bottom:
 //   cards:  text cards, shown one at a time
 //   say:    one line of dialogue. "look" changes Remi's picture from this line on.
-//           It can be "scared" or "normal".
+//           It can be "worried", "scared" or "normal".
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
 //   slip:   shows the permission slip
@@ -458,7 +458,7 @@ const STOPS = [
       { who: "paolo", say: "Jun sent me a picture of a post. I didn't see it myself." },
       { who: "trish", say: "I have it too! And Bea! And Kyla! Everyone does!" },
       { scale: 1 },
-      { who: "remi", say: "Five people. That looks really bad for Mika." }
+      { who: "remi", look: "worried", say: "Five people. That looks really bad for Mika." }
     ]
   },
   {
@@ -468,7 +468,7 @@ const STOPS = [
     people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
     startWith: "kyla",
     beats: [
-      { who: "kyla", say: "You want to know where it came from? Good luck. It's a screenshot of a screenshot of a screenshot." },
+      { who: "kyla", look: "normal", say: "You want to know where it came from? Good luck. It's a screenshot of a screenshot of a screenshot." },
       { who: "trish", say: "It's been sent around so much! Nobody remembers who had it first!" },
       { who: "bea", say: "The classroom camera was on at lunch. Ask Ms. Reyes." }
     ]
@@ -599,7 +599,7 @@ const STOPS = [
       { who: "mika", say: "...How do you know the ending?" },
       { who: "remi", say: "I must have heard you hum it before." },
       { who: "mika", say: "I made it up this morning." },
-      { who: "remi", say: "..." },
+      { who: "remi", look: "worried", say: "..." },
       {
         notebook: {
           who: "remi",
@@ -619,7 +619,7 @@ const STOPS = [
       { who: "mika", say: "You said you were late." },
       { who: "remi", say: "I wasn't. I was right here. I heard you humming." },
       { who: "remi", say: "Then the bell rang, and I ran. I looked back and saw you come out with the envelope." },
-      { who: "remi", say: "At noon, people were already blaming you. I wanted to make them stop." },
+      { who: "remi", look: "worried", say: "At noon, people were already blaming you. I wanted to make them stop." },
       { who: "remi", say: "I didn't sign it. I thought they'd say, \"Of course you'd defend Mika. You're best friends.\"" },
       { who: "remi", say: "But nobody read the whole thing. They only shared the part that looked bad." },
       { who: "remi", say: "I saw it happening. I could've said, \"That's mine. Read the rest.\" I deleted it instead." },

@@ -2205,7 +2205,7 @@ body::after {
     url("images/hallway-1.png") url("images/hallway-2.png") url("images/hallway-3.png")
     url("images/classroom-room.png") url("images/computer.png") url("images/faculty.png") url("images/security.png")
     url("images/player-walk.png") url("images/remi-walk.png") url("images/mika-stand.png")
-    url("images/mika.png") url("images/remi.png") url("images/narrator-revealed.png");
+    url("images/mika.png") url("images/remi.png") url("images/remi-worried.png") url("images/narrator-revealed.png");
 }
 
 
@@ -2277,7 +2277,8 @@ body::after {
 .talk-picture[data-character="ramos"] { background-image: url("images/ramos.png"); }
 .talk-picture[data-character="reyes"] { background-image: url("images/reyes.png"); }
 .talk-picture[data-character="guard"] { background-image: url("images/guard.png"); }
-/* Remi's picture from the confession on. */
+/* Remi's other pictures. "look" in story.js picks which one shows. */
+[data-remi-look="worried"] .talk-picture[data-character="remi"] { background-image: url("images/remi-worried.png"); }
 [data-remi-look="scared"] .talk-picture[data-character="remi"] { background-image: url("images/narrator-revealed.png"); }
 
 
