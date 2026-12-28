@@ -540,9 +540,6 @@ function nextBeat() {
     nextBeat();
   } else if (beat.choice) {
     showChoice(beat.choice);
-  } else if (beat.scale === 1) {
-    setScale(1);
-    nextBeat();
   } else if (beat.scale) {
     openPanel();
     showScale(beat.scale);
@@ -837,7 +834,7 @@ function setScale(stage) {
   }
 }
 
-// Shows stage 2, 3, 4 or 5 in the panel. The small scale changes at the same moment.
+// Shows one stage, from 1 to 5, in the panel. The small scale changes at the same moment.
 function showScale(stage) {
   const words = STORY.scale[stage];
   const parts = makePanelParts(find("panel"), "", words.help, closePanel);
@@ -850,6 +847,19 @@ function showScale(stage) {
     parts.play.replaceChildren(token);
     setScale(stage);
     parts.solve(words.result);
+  }
+
+  if (stage === 1) {
+    // The five people are only pictures here, not buttons.
+    SCALE_STAGES[1].left.forEach(function (person) {
+      const token = makeToken(person);
+      // "scale-piece" is the smaller size, so all five fit on a phone.
+      token.classList.replace("scale-token", "scale-piece");
+      parts.play.append(token);
+    });
+    setScale(1);
+    parts.solve(words.result);
+    return;
   }
 
   if (stage === 3) {

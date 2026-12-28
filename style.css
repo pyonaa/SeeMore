@@ -2569,3 +2569,90 @@ body::after {
   /* Minigames cover the room, and leave the strip. */
   .panel { grid-area: room; border-width: 0 0 0 3px; }
 }
+
+
+/* ---------- Title screen ---------- */
+
+/* The drawing is 672 wide and 378 high, and it always fills the screen.
+   "--u" is the size of one of its dots, so every part can use the same size. */
+#screen-title {
+  --u: max(100vw / 672, 100vh / 378);
+  /* On wide, short screens, more is cut off at the bottom than at the top. */
+  --top: calc((100vh - var(--u) * 378) * 0.2);
+  position: relative;
+  display: block;
+  height: 100vh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  /* The classroom has see-through windows. The sky is behind it and moves slowly to the left.
+     The two ponytails in front of the sky are a picture of their own. It has the same size
+     as the classroom, so the two always fit together without gaps. */
+  background:
+    url("images/title-scene.png") 50% var(--top) / calc(var(--u) * 672) auto no-repeat,
+    url("images/title-hair.png") 50% var(--top) / calc(var(--u) * 672) auto no-repeat,
+    url("images/title-sky.png") 0 var(--top) / calc(var(--u) * 480) auto repeat-x;
+}
+#screen-title[hidden] { display: none; }
+
+/* The title is a picture. Screen readers still read the real words. */
+#screen-title #game-title {
+  top: calc(var(--top) + var(--u) * 6);
+  left: 50%;
+  width: min(114vw, var(--u) * 488);
+  aspect-ratio: 488 / 100;
+  overflow: hidden;
+  font-size: 20px;
+  text-indent: -999px;
+  text-shadow: none;
+  white-space: nowrap;
+  background: url("images/title-logo.png") center / 100% 100% no-repeat;
+  transform: translateX(-50%);
+}
+#title-line { display: none; }
+
+#title-start {
+  position: absolute;
+  bottom: max(20px, var(--u) * 27);
+  left: 50%;
+  width: clamp(210px, var(--u) * 196, 100vw - 40px);
+  aspect-ratio: 98 / 29;
+  padding: 0;
+  color: #4a1a78;
+  font: 700 clamp(36px, var(--u) * 31, 96px)/1 var(--title-font);
+  /* Makes the letters a little thicker, like in the drawing. */
+  text-shadow: 0.04em 0 0, -0.04em 0 0, 0 0.03em 0;
+  background: url("images/title-button.png") center / 100% 100% no-repeat;
+  box-shadow: none;
+  transform: translateX(-50%);
+}
+/* The button lifts up and gets brighter when someone points at it. */
+#title-start:hover {
+  background: url("images/title-button.png") center / 100% 100% no-repeat;
+  filter: brightness(1.1);
+  transform: translate(-50%, calc(var(--u) * -4));
+}
+/* An invisible strip under the lifted button, so it does not jump when the mouse is on its lower edge. */
+#title-start:hover::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--u) * 5); }
+#title-start:active { transform: translate(-50%, 3px); }
+#title-start:focus-visible { outline-color: #fff; outline-offset: 3px; }
+
+/* On upright phones the title is lower, away from the edge. */
+@media (max-aspect-ratio: 1/1) {
+  #screen-title #game-title { top: 5vh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #screen-title { animation: title-sky 144s steps(240) infinite; }
+  #title-start { transition: transform 0.15s, filter 0.15s; }
+}
+@keyframes title-sky {
+  to { background-position: 50% var(--top), 50% var(--top), calc(var(--u) * -480) var(--top); }
+}
+/* Players who asked for less movement get still pictures. */
+@media (prefers-reduced-motion: reduce) {
+  #screen-title {
+    background-image: url("images/title-scene-still.png"), none, url("images/title-sky.png");
+  }
+  #screen-title #game-title { background-image: url("images/title-logo-still.png"); }
+}

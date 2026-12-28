@@ -2,7 +2,7 @@
 // To change what the game says, edit the text between the quotation marks.
 
 const STORY = {
-  title: "Everyone Says",
+  title: "See more...",
   titleLine: "Everyone says Mika did it. Find out who said it first.",
   startButton: "Start",
 
@@ -67,6 +67,10 @@ const STORY = {
 
   // The words for each stage of the evidence scale that opens in the panel.
   scale: {
+    1: {
+      help: "",
+      result: "Five people are saying it. That looks like five sources."
+    },
     2: {
       help: "Tap the five tokens to put them together.",
       result: "Five people. One post. One source."
@@ -322,8 +326,8 @@ const STORY = {
         {
           ask: "Which one has separate evidence?",
           choices: [
-            { text: "Four posts say a cafe is closing. All four got it from the same video." },
-            { text: "Three people each measure the rain in their own yard and get almost the same number.", right: true }
+            { text: "Three people each measure the rain in their own yard and get almost the same number.", right: true },
+            { text: "Four posts say a cafe is closing. All four got it from the same video." }
           ],
           ifWrong: "Where did the four posts get their information?"
         },
@@ -331,8 +335,8 @@ const STORY = {
           ask: "Why?",
           choices: [
             { text: "Three people is enough to be sure." },
-            { text: "Each person checked for themselves.", right: true },
-            { text: "Nobody posted it online." }
+            { text: "Nobody posted it online." },
+            { text: "Each person checked for themselves.", right: true }
           ],
           ifWrong: "It isn't about how many. How did each person find out?"
         }
@@ -414,7 +418,7 @@ const STORY = {
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
 //   slip:   shows the permission slip
-//   scale:  moves the evidence scale to a stage. Stages 2 to 5 open in the panel.
+//   scale:  moves the evidence scale to a stage, from 1 to 5. Every stage opens in the panel.
 //   minigame: starts a minigame by its name. "part" says which part of it.
 //   notebook: someone's idea, then choices for the notebook. The choices show in this order.
 //             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
@@ -554,8 +558,8 @@ const STOPS = [
           who: "remi",
           say: "All those records say the same thing. Isn't that just like the five screenshots?",
           choices: [
-            { text: "Yes. They agree, so they must come from one source." },
-            { text: "No. Each one was made separately.", right: true }
+            { text: "No. Each one was made separately.", right: true },
+            { text: "Yes. They agree, so they must come from one source." }
           ],
           ifWrong: "Did any of these people copy another?",
           note: "Separate records that agree are strong evidence."
