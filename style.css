@@ -3060,3 +3060,50 @@ body::after {
   }
   #screen-title #game-title { background-image: url("images/title-logo-still.png"); }
 }
+
+
+/* ---------- Rhythm game ---------- */
+
+/* Each lane is a pale strip in the color of its notes, with light lines across it. */
+.rhythm-lane, .rhythm-lane:hover, .rhythm-lane:active {
+  background:
+    repeating-linear-gradient(#0000 0 36px, #fff8 36px 39px),
+    linear-gradient(#fff9ecb8 0 0),
+    var(--note);
+  border: 0;
+  box-shadow: var(--outline);
+}
+.rhythm-lanes { gap: 14px; padding: 3px; }
+.rhythm-lane:nth-child(1) { --note: #f2807a; }
+.rhythm-lane:nth-child(2) { --note: #7db4f5; }
+.rhythm-lane:nth-child(3) { --note: #ffd95a; }
+.rhythm-lane:nth-child(4) { --note: #7ed493; }
+
+/* The target is an empty paper slot. It fills with color when the lane is played. */
+.rhythm-target { color: #7d6671; background: var(--paper); }
+.is-on .rhythm-target { color: var(--ink); background: var(--note); border-style: solid; border-color: var(--ink); }
+.rhythm-number { bottom: 6px; left: calc(50% - 15px); width: 30px; padding: 1px 0 4px; background: var(--paper); border: 3px solid var(--ink); }
+
+/* The player's notes are square keys: light on top, dark at the bottom, with cut corners. */
+.rhythm-note {
+  z-index: 1;
+  border: 0;
+  background: var(--note);
+  background-clip: padding-box;
+  box-shadow: inset 0 4px 0 #ffffff8c, inset 0 -6px 0 #3a182640, var(--outline);
+}
+/* Mika's notes are round, with a paper middle for the number. */
+.rhythm-note.is-mikas {
+  background: radial-gradient(circle, var(--paper) 0 12px, #0000 12.5px), var(--note);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 -3px 0 #3a182640;
+}
+/* Sideways phones have short lanes, so the number moves to the corner, away from the target. */
+@media (max-height: 500px) {
+  .rhythm-number { left: 6px; }
+}
+
+/* On the smallest phones, Jun's name moves left in picture 5, so it does not cover Kyla's. */
+@media (max-width: 360px) {
+  .footage-picture[data-picture="5"] .footage-person[data-character="jun"] .footage-name { left: 0; transform: none; }
+}
