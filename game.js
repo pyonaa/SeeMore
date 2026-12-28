@@ -492,7 +492,9 @@ function talkTo(id) {
 }
 
 function showGoal() {
-  find("goal").textContent = STORY.shared.goal + " " + currentStop().goal;
+  // Some stops have no goal, so nothing shows then.
+  const goal = currentStop().goal;
+  find("goal").textContent = goal ? STORY.shared.goal + " " + goal : "";
 }
 
 // Moves the story to the next stop. If it is in the same place, the people and buttons change now.

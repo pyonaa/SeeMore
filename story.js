@@ -426,18 +426,32 @@ const STORY = {
 //   final:  opens the final screen
 const STOPS = [
   {
+    // The rumor, before the player meets Mika. It starts by itself.
+    id: "gossip",
+    place: "hallway",
+    part: 1,
+    people: { mika: 40, trish: 72, bea: 81, kyla: 90 },
+    beats: [
+      {
+        cards: [
+          "Wednesday, 1:00 PM. You were away at a quiz bee all morning.",
+          "You won a small trophy, shaped like a balance scale."
+        ]
+      },
+      { who: "trish", say: "You're back! Did you hear? Someone found a printed copy of the exam answers!" },
+      { who: "bea", say: "I heard Mika was in the faculty room this morning." },
+      { who: "kyla", say: "So it has to be Mika. Everyone says so." },
+      { choice: ["Mika? Really?", "Are you sure?"] },
+      { who: "trish", say: "Everyone can't be wrong!" },
+      { cards: ["The bell rings. They go inside. Mika stays behind."] }
+    ]
+  },
+  {
     id: "help",
     place: "hallway",
     part: 1,
     people: { mika: 40 },
     beats: [
-      {
-        cards: [
-          "Wednesday, 1:00 PM. You were away at a quiz bee all morning.",
-          "While you were gone, someone found a printed copy of the exam answers.",
-          "Now everyone says Mika took them."
-        ]
-      },
       { who: "mika", say: "You're on the student council, right? Please help me. My hearing is at 4." },
       { who: "mika", say: "They say I took the exam answers. I didn't." },
       { who: "remi", say: "I'm Remi, from STEM B. Mika's my best friend." },
@@ -446,6 +460,9 @@ const STOPS = [
       { choice: ["What exactly are they saying?", "Who's saying it?"] },
       { who: "mika", say: "People in my class. They say I was alone in the faculty room this morning." },
       { who: "mika", say: "I was only returning a key, but nobody was there to take it." },
+      { who: "mika", say: "What's that? Did you win something?" },
+      { choice: ["My quiz bee trophy.", "A trophy. It's a balance scale."] },
+      { who: "mika", say: "A scale? Then please weigh my side too. Everyone else already decided." },
       { who: "remi", say: "Five people in Mika's class are saying it. Let's start with Paolo. I'm coming with you." }
     ]
   },
@@ -642,6 +659,7 @@ const STOPS = [
       },
       { post: true },
       { who: "mika", say: "Everyone had something to say about me. You were the first to ask where it came from." },
+      { who: "mika", say: "You really earned that trophy." },
       { who: "mika", say: "Remi... I'm not ready to say it's okay. But thank you for telling them." },
       { who: "remi", look: "normal", say: "I understand." },
 
