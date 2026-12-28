@@ -2205,7 +2205,11 @@ body::after {
     url("images/hallway-1.png") url("images/hallway-2.png") url("images/hallway-3.png")
     url("images/classroom-room.png") url("images/computer.png") url("images/faculty.png") url("images/security.png")
     url("images/player-walk.png") url("images/remi-walk.png") url("images/mika-stand.png")
-    url("images/mika.png") url("images/remi.png") url("images/remi-worried.png") url("images/narrator-revealed.png");
+    url("images/mika.png") url("images/remi.png") url("images/remi-worried.png") url("images/narrator-revealed.png")
+    url("images/talk-mika.png") url("images/talk-remi.png") url("images/talk-paolo.png") url("images/talk-trish.png")
+    url("images/talk-kyla.png") url("images/talk-bea.png") url("images/talk-jun.png") url("images/talk-ramos.png")
+    url("images/talk-reyes.png") url("images/talk-guard.png") url("images/talk-player.png")
+    url("images/talk-mika-worried.png") url("images/talk-remi-worried.png") url("images/talk-remi-scared.png");
 }
 
 
@@ -2500,70 +2504,185 @@ body::after {
 .is-asleep .footage-face::after { left: 55%; }
 
 
-/* ---------- Big dialogue pictures ---------- */
+/* ---------- Dialogue: a big person and a notebook page ---------- */
 
-/* The person who talks stands on the bottom edge of the dialogue box, with nothing behind them.
-   --face is the size of the picture. */
-.game-screen { --face: clamp(84px, 100vh - 56.25vw - 324px, 200px); }
+/* The player is on the left, and the person who talks is on the right. Both stand behind the page.
+   The page has lines, holes and a red margin, and the name is on a pink ribbon. The choices are yellow sticky notes.
+   --stage is how high the pictures of the people are, and --line is the space between two lines. */
+.game-screen { --stage: min(52vw, 250px); --line: 27px; --margin: 40px; }
 .below-room { z-index: 2; }
-.talk-box { grid-template: "words words" minmax(0, 1fr) "picture buttons" auto / auto minmax(0, 1fr); padding-bottom: 0; overflow: visible; }
-.talk-picture[data-character] { background-color: transparent; border: 0; }
-.talk-box .talk-picture { align-self: end; width: var(--face); height: var(--face); }
-.notebook-idea { padding-bottom: 0; }
-.notebook-idea .talk-picture { align-self: end; }
-.talk-box .talk-buttons { align-self: center; padding-bottom: 10px; }
+.below-room:has(.talk-box:not([hidden])) { z-index: 4; }
 
-/* Wide screens: the picture is on the left, beside the words, and its top reaches over the room.
-   It only covers legs in the room, never faces. */
+.talk-box {
+  isolation: isolate;
+  inset: 0 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 12px 10px calc(var(--margin) + 10px);
+  overflow: visible;
+  background: none;
+  border: 0;
+}
+/* The page. It is behind the words and in front of the person. */
+.talk-box::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #8a5a6a 0 4px, var(--ink) 4.5px 6px, #0000 6.5px) 8px 0 / 18px 36px no-repeat space,
+    linear-gradient(#f2a0a8 0 0) calc(var(--margin) - 3px) 0 / 3px 100% no-repeat,
+    repeating-linear-gradient(#0000 0 calc(var(--line) - 2px), #c9dcf0 calc(var(--line) - 2px) var(--line)) 0 22px / 100% 100% no-repeat,
+    #fffdf4;
+  box-shadow: 0 0 0 3px var(--ink), 5px 5px 0 3px #3a182655;
+}
+
+.talk-box .talk-words { flex: 1; min-height: 0; line-height: var(--line); }
+/* The ribbon. Its left end has a small cut, like a real one. */
+.talk-box .talk-name {
+  position: absolute;
+  bottom: calc(100% - 14px);
+  right: 10px;
+  padding: 4px 16px 7px 36px;
+  color: #fff;
+  font: 700 23px/1 var(--title-font);
+  background: #c93665 radial-gradient(#dd5a83 0 1.5px, #0000 2px) 0 0 / 12px 12px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%);
+}
+.talk-box .talk-name:empty { display: none; }
+
+.talk-box .talk-buttons { flex: none; padding: 0 3px 3px 0; }
+.talk-choice, .talk-choice:hover {
+  text-align: left;
+  background: #fff2a0;
+  box-shadow: 0 0 0 3px var(--ink), inset 0 -4px 0 #f0d25e;
+}
+.talk-choice:hover { background: #ffe267; }
+
+/* The two people. Everyone has the same size, and the page covers their legs. */
+.talk-box .talk-picture[data-character],
+.talk-box:not(.is-card)::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  bottom: calc(100% - 40px);
+  right: 0;
+  width: calc(var(--stage) * 0.626);
+  height: var(--stage);
+  background-color: transparent;
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  border: 0;
+  /* These pictures are drawn with very small pixels, so they look better when they are made smaller softly. */
+  image-rendering: auto;
+}
+/* The player. */
+.talk-box:not(.is-card)::after { right: auto; left: 0; background-image: url("images/talk-player.png"); }
+.talk-box .talk-picture[data-character="mika"]  { background-image: url("images/talk-mika.png"); }
+.talk-box .talk-picture[data-character="remi"]  { background-image: url("images/talk-remi.png"); }
+.talk-box .talk-picture[data-character="paolo"] { background-image: url("images/talk-paolo.png"); }
+.talk-box .talk-picture[data-character="trish"] { background-image: url("images/talk-trish.png"); }
+.talk-box .talk-picture[data-character="kyla"]  { background-image: url("images/talk-kyla.png"); }
+.talk-box .talk-picture[data-character="bea"]   { background-image: url("images/talk-bea.png"); }
+.talk-box .talk-picture[data-character="jun"]   { background-image: url("images/talk-jun.png"); }
+.talk-box .talk-picture[data-character="ramos"] { background-image: url("images/talk-ramos.png"); }
+.talk-box .talk-picture[data-character="reyes"] { background-image: url("images/talk-reyes.png"); }
+.talk-box .talk-picture[data-character="guard"] { background-image: url("images/talk-guard.png"); }
+/* Remi looks worried or scared on some lines. */
+[data-remi-look="worried"] .talk-box .talk-picture[data-character="remi"] { background-image: url("images/talk-remi-worried.png"); }
+[data-remi-look="scared"] .talk-box .talk-picture[data-character="remi"] { background-image: url("images/talk-remi-scared.png"); }
+/* Mika looks worried until the scale has its last picture on the left side. */
+.game-screen:not(:has(> .scale [data-character="remi"])) .talk-box .talk-picture[data-character="mika"] { background-image: url("images/talk-mika-worried.png"); }
+
+/* While someone talks, the small name signs and arrows in the room are hidden. */
+.game-screen:has(.talk-box:not([hidden])) :is(.door-name, .person-name, .edge) { visibility: hidden; }
+
+/* The buttons for people, things and doors are strips of notebook paper with a pink edge. */
+.action-button, .action-button:hover {
+  padding-left: 22px;
+  background: linear-gradient(90deg, #e2527a 9px, #f2a0a8 9px 12px, #0000 12px), #fffdf4;
+  box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 3px #3a182644;
+}
+.action-button:hover { background: linear-gradient(90deg, #e2527a 9px, #f2a0a8 9px 12px, #0000 12px), #ffe9a0; }
+
+/* The notebook panel still uses the small pictures. */
+.notebook-idea { padding-bottom: 0; }
+.notebook-idea .talk-picture[data-character] { align-self: end; background-color: transparent; border: 0; }
+
+/* Wide screens: the person is taller, and the choices float above the page, between the two people. */
 @media (min-aspect-ratio: 1/1) {
   .game-screen {
-    --face: min(49vh, 24vw, 400px);
     --room-width: clamp(320px, (100vh - 264px) * 16 / 9, 100vw);
-    --face-left: max(0px, (100vw - var(--room-width)) / 2 - var(--face));
+    --stage: min(62vh, 520px);
+    --line: 34px;
+    --margin: 54px;
   }
-  .below-room { max-width: none; }
-  .talk-box { grid-template: "words buttons" minmax(0, 1fr) / minmax(0, 1fr) auto; padding: 14px 40px 14px calc(var(--face-left) + var(--face) + 14px); border-inline: 0; }
-  .talk-box .talk-picture { position: absolute; bottom: 0; left: var(--face-left); }
-  .talk-box .talk-buttons { padding-bottom: 3px; }
+  .below-room { max-width: max(var(--room-width), min(720px, 100vw)); }
+  .talk-box { inset: 0 12px 10px; padding: 27px 24px 12px calc(var(--margin) + 16px); }
+  .talk-box::before { background-position: 15px 0, calc(var(--margin) - 3px) 0, 0 25px, 0 0; }
+  .talk-box .talk-words { padding-right: 120px; }
+  .talk-box .talk-name { bottom: calc(100% - 16px); padding: 6px 20px 9px 44px; font-size: 27px; }
+  .talk-box .talk-buttons { position: static; padding: 0; max-width: none; }
+  .talk-box .talk-next { position: absolute; right: 16px; bottom: 16px; }
+  .talk-box .talk-choices { position: absolute; right: calc(var(--stage) * 0.6); left: calc(var(--stage) * 0.6); bottom: calc(100% + 22px); gap: 15px; width: auto; max-width: 460px; margin: 0 auto; }
+  .talk-choice, .talk-choice:hover { padding: 10px 20px 14px; box-shadow: 0 0 0 3px var(--ink), inset 0 -5px 0 #f0d25e, 5px 5px 0 3px #3a182655; }
 }
-/* Phones turned sideways: a smaller picture, so there is room for the words. */
+/* The smallest phones: the lines are closer together, so the longest words still fit. */
+@media (max-width: 350px) {
+  .game-screen { --line: 23px; }
+}
+/* Phones turned sideways: smaller words, so the page fits. */
 @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
-  .game-screen { --face: 104px; --face-left: 8px; }
-  .talk-box { padding-right: 16px; }
+  .game-screen { --stage: 210px; --line: 28px; }
+  .talk-box .talk-words { font-size: 24px; }
 }
 
 
 /* ---------- Laptops: a strip on the left, and a big room beside it ---------- */
 
-/* The strip has the goal, the scale and the buttons. While someone talks, the dialogue box
-   covers the bottom of the room. It only covers legs, and the room never moves.
+/* The strip has the goal, the scale and the buttons. While someone talks, the page
+   covers the bottom of the room, and the room never moves.
    Phones, narrow windows and short windows keep the other layout. */
 @media (min-aspect-ratio: 3/2) and (min-height: 560px) {
   .game-screen {
     --room-width: min(100vw - 216px, 100vh * 16 / 9);
-    --face: clamp(210px, 39vh, 400px);
-    --face-left: 0px;
+    --room-height: calc(var(--room-width) * 9 / 16);
+    --stage: calc(var(--room-height) * 0.76);
+    --line: clamp(31px, var(--room-height) * 0.052, 48px);
+    --margin: clamp(54px, var(--room-height) * 0.09, 78px);
     grid-template: "goal room" auto "scale room" auto "below room" minmax(0, 1fr) / minmax(0, 1fr) var(--room-width);
     align-content: stretch;
     background: #ffdcb4 repeating-conic-gradient(#ffd2a4 0 25%, transparent 0 50%) 0 0 / 48px 48px;
   }
   .room { align-self: center; width: 100%; box-shadow: 0 0 0 3px var(--ink); }
 
-  .goal { justify-self: center; align-self: start; width: calc(100% - 24px); max-width: 360px; margin-top: 12px; padding: 9px 12px 12px; color: var(--ink); font-size: 26px; text-align: left; background: var(--paper); border: 3px solid var(--ink); }
+  /* The goal is a sticky note, held by a piece of pink tape. */
+  .goal { position: relative; justify-self: center; align-self: start; width: calc(100% - 28px); max-width: 360px; margin-top: 22px; padding: 20px 12px 14px; color: var(--ink); font-size: 26px; text-align: left; background: #fff2a0; border: 0; box-shadow: 0 0 0 3px var(--ink), inset 0 -6px 0 #f0d25e, 4px 4px 0 3px #3a182644; }
+  .goal::before { content: ""; position: absolute; top: -11px; left: calc(50% - 38px); width: 76px; height: 22px; background: #e2527ad9 radial-gradient(#f28aa4 0 1.5px, #0000 2px) 0 0 / 11px 11px; box-shadow: 0 0 0 2px #7b234688; }
   .goal:empty { display: none; }
 
-  .game-screen > .scale { justify-self: center; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: calc(100% - 24px); max-width: 360px; height: 118px; margin-top: 12px; padding: 8px 4px 0; font-size: 17px; background: #4b2340; border: 3px solid var(--ink); }
+  /* The scale is a page from the same notebook. */
+  .game-screen > .scale { justify-self: center; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: calc(100% - 24px); max-width: 360px; height: 124px; margin-top: 16px; padding: 12px 4px 0; color: var(--ink); font-size: 17px; background: linear-gradient(#f2a0a8 0 0) 0 7px / 100% 2px no-repeat, repeating-linear-gradient(#fffdf4 0 19px, #d8e6f4 19px 21px); border: 3px solid var(--ink); box-shadow: 4px 4px 0 #3a182644; }
   .game-screen > .scale .scale-pan { height: 36px; }
   /* Five tokens overlap a little, so they can be bigger. One token has more space. */
   .game-screen > .scale .scale-token { --size: 23px; flex: none; }
   .game-screen > .scale .scale-token + .scale-token { margin-left: -7px; }
   .game-screen > .scale .scale-token:only-child { --size: 32px; }
 
-  .below-room { grid-area: 1 / 1 / -1 / -1; align-self: end; height: 172px; }
-  .below-room:has(.talk-box[hidden]) { grid-area: below; align-self: stretch; height: auto; }
+  .below-room { max-width: none; }
+  .below-room:has(.talk-box:not([hidden])) { grid-area: room; align-self: center; height: var(--room-height); pointer-events: none; }
+  .talk-box { inset: auto 20px 18px; height: clamp(174px, var(--room-height) * 0.27, 250px); padding-top: calc(var(--line) * 0.8); pointer-events: auto; }
+  .talk-box::before { background-position: calc((var(--margin) - 21px) / 2) 0, calc(var(--margin) - 3px) 0, 0 calc(var(--line) * 0.72), 0 0; }
+  .talk-box .talk-words, .talk-box .talk-choice { font-size: clamp(27px, var(--room-height) * 0.043, 40px); }
+  .talk-box .talk-picture[data-character] { right: 1%; }
+  .talk-box:not(.is-card)::after { left: 1%; }
+  .talk-box .talk-name { font-size: clamp(27px, var(--room-height) * 0.042, 38px); }
+  .talk-box .talk-choices { right: 31%; left: 31%; bottom: calc(100% + var(--room-height) * 0.24); max-width: none; }
   .actions { padding: 15px 12px; }
-  .action-buttons { flex-direction: column; align-items: center; gap: 8px; }
-  .action-button { width: 100%; max-width: 360px; padding: 6px 8px 8px; font-size: 25px; }
+  .action-buttons { flex-direction: column; align-items: center; gap: 12px; }
+  .action-button { width: calc(100% - 4px); max-width: 360px; padding: 7px 8px 9px 20px; font-size: 25px; text-align: left; }
   .controls { color: var(--ink); font-size: 21px; }
 
   /* Minigames cover the room, and leave the strip. */
