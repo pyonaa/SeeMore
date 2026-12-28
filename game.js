@@ -39,7 +39,8 @@ const PAUSE_AFTER_NEW_WORDS = 500;
 // What is on the evidence scale at each stage.
 // "outside" is the "?" token, and "log" is the computer's access log.
 const SCALE_STAGES = {
-  1: { left: ["paolo", "jun", "trish", "kyla", "bea"], right: [], tilt: "far-left" },
+  0: { left: [], right: [], tilt: "level" },
+  1: { left: ["bea", "kyla", "trish", "paolo", "jun"], right: [], tilt: "far-left" },
   2: { left: ["outside"], right: [], tilt: "left" },
   3: { left: ["outside"], right: [], tilt: "level", leftIsFaded: true },
   4: { left: ["outside"], right: ["log", "iris", "villanueva", "ocampo", "lim"], tilt: "right", leftIsFaded: true },
@@ -542,6 +543,9 @@ function nextBeat() {
     nextBeat();
   } else if (beat.choice) {
     showChoice(beat.choice);
+  } else if (beat.scale === 0) {
+    setScale(0);
+    nextBeat();
   } else if (beat.scale) {
     openPanel();
     showScale(beat.scale);
@@ -592,6 +596,10 @@ function showLine(beat) {
   find("talk-next").hidden = false;
   pauseButtons();
   find("talk-next").focus({ preventScroll: true });
+
+  if (beat.weigh) {
+    addToScale(beat.weigh);
+  }
 }
 
 // Shows the choices under the last line, in place of "Next".
@@ -834,6 +842,15 @@ function setScale(stage) {
   if (SCALE_STAGES[stage].leftIsFaded) {
     find("scale-left").firstChild.classList.add("is-faded");
   }
+}
+
+// One person's word lands on the left side of the small scale.
+function addToScale(person) {
+  const token = makeToken(person);
+  token.classList.add("is-landing");
+  find("scale-left").append(token);
+  // The more people say it, the lower that side goes.
+  find("scale").dataset.tilt = find("scale-left").children.length < 3 ? "left" : "far-left";
 }
 
 // Shows one stage, from 1 to 5, in the panel. The small scale changes at the same moment.

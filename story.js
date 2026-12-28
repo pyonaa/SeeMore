@@ -415,10 +415,12 @@ const STORY = {
 //   cards:  text cards, shown one at a time
 //   say:    one line of dialogue. "look" changes Remi's picture from this line on.
 //           It can be "worried", "scared" or "normal".
+//           "weigh" is the person who lands on the left side of the small scale with this line.
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
 //   slip:   shows the permission slip
-//   scale:  moves the evidence scale to a stage, from 1 to 5. Every stage opens in the panel.
+//   scale:  moves the evidence scale to a stage. Stages 1 to 5 open in the panel.
+//           Stage 0 only shows the small scale, with nobody on it yet.
 //   minigame: starts a minigame by its name. "part" says which part of it.
 //   notebook: someone's idea, then choices for the notebook. The choices show in this order.
 //             "ifWrong" shows after a wrong choice, and "note" is saved after the right one.
@@ -432,17 +434,14 @@ const STOPS = [
     part: 1,
     people: { mika: 40, trish: 72, bea: 81, kyla: 90 },
     beats: [
-      {
-        cards: [
-          "Wednesday, 1:00 PM. You were away at a quiz bee all morning.",
-          "You won a small trophy, shaped like a balance scale."
-        ]
-      },
+      { cards: ["Wednesday, 1:00 PM. You were away at a quiz bee all morning."] },
+      { scale: 0 },
+      { cards: ["You won a small trophy, shaped like a balance scale."] },
       { who: "trish", say: "You're back! Did you hear? Someone found a printed copy of the exam answers!" },
-      { who: "bea", say: "I heard Mika was in the faculty room this morning." },
-      { who: "kyla", say: "So it has to be Mika. Everyone says so." },
+      { who: "bea", say: "I heard Mika was in the faculty room this morning.", weigh: "bea" },
+      { who: "kyla", say: "So it has to be Mika. Everyone says so.", weigh: "kyla" },
       { choice: ["Mika? Really?", "Are you sure?"] },
-      { who: "trish", say: "Everyone can't be wrong!" },
+      { who: "trish", say: "Everyone can't be wrong!", weigh: "trish" },
       { cards: ["The bell rings. They go inside. Mika stays behind."] }
     ]
   },
@@ -474,9 +473,9 @@ const STOPS = [
     startWith: "paolo",
     onEnter: [{ hum: [3, 1, 4, 2] }],
     beats: [
-      { who: "paolo", say: "Yeah, I heard. Mika was in the faculty room. Alone. For eleven minutes." },
+      { who: "paolo", say: "Yeah, I heard. Mika was in the faculty room. Alone. For eleven minutes.", weigh: "paolo" },
       { choice: ["Did you see it yourself?", "How do you know?"] },
-      { who: "paolo", say: "Jun sent me a picture of a post. I didn't see it myself." },
+      { who: "paolo", say: "Jun sent me a picture of a post. I didn't see it myself.", weigh: "jun" },
       { who: "trish", say: "I have it too! And Bea! And Kyla! Everyone does!" },
       { scale: 1 },
       { who: "remi", look: "worried", say: "Five people. That looks really bad for Mika." }

@@ -323,6 +323,8 @@
     .scale-play .scale-token { --size: 88px; width: 88px; height: 88px; }
     @media (prefers-reduced-motion: no-preference) {
       .scale-piece { transition: margin 0.25s ease-in; }
+      .scale-side { transition: transform 0.3s 0.3s ease-out; }
+      .scale-token.is-landing { animation: token-landing 0.45s ease-in both; }
       .scale-play .is-faded { animation: token-fade 1s ease-out; }
       .scale-play .is-faded .token-mark { animation: mark-fade 1s ease-out; }
       .is-bouncing .scale-piece { animation: scale-bounce 0.7s ease-in-out; }
@@ -331,6 +333,7 @@
       .scale-play .is-turning .token-mark { animation: none; }
       .scale-play .scale-token[data-character="remi"] { animation: token-turn-back 0.3s ease-out; }
     }
+    @keyframes token-landing { from { opacity: 0; transform: translateY(-46px); } }
     @keyframes token-fade { 0% { background-color: #ece2fa; } }
     @keyframes token-turn { 100% { transform: scaleX(0); } }
     @keyframes token-turn-back { 0% { transform: scaleX(0); } }
