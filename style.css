@@ -2599,6 +2599,25 @@ body::after {
 /* While someone talks, the small name signs and arrows in the room are hidden. */
 .game-screen:has(.talk-box:not([hidden])) :is(.door-name, .person-name, .edge) { visibility: hidden; }
 
+/* While the player talks to someone, the room gets darker, so the two big people are easier to see.
+   Cards without a person do not change the room. */
+.room::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #1c0d24;
+  opacity: 0;
+  pointer-events: none;
+}
+.game-screen:has(.talk-box:not([hidden], .is-card)) .room::after { opacity: 0.55; }
+/* While the story waits for the floating notes, the room is lighter, so they are easy to read. */
+.game-screen:has(.talk-box:not([hidden], .is-card) .talk-next[hidden]):has(.note):not(:has(.talk-choice)) .room::after { opacity: 0.15; }
+/* It gets darker slowly, but not for players who asked for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .room::after { transition: opacity 0.25s; }
+}
+
 /* The buttons for people, things and doors are strips of notebook paper with a pink edge. */
 .action-button, .action-button:hover {
   padding-left: 22px;
