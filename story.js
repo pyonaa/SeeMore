@@ -47,7 +47,7 @@ const STORY = {
     arrowLeft: "←",
     arrowRight: "→",
     notYet: "Let's not go there yet.",
-    busy: "They're busy right now.",
+    busy: "Let's keep going.",
     goal: "Goal:",
     controls: "Click or tap to walk. You can also use the arrow keys.",
     scaleLeft: "Mika did it",
@@ -235,7 +235,7 @@ const STORY = {
               right: "answers"
             }
           ],
-          wrong: "That doesn't make a story yet.",
+          wrong: "That's a story, but not the one people are telling.",
           right: "It makes a good story. But is it true?",
 
           // After the story is built. "answer" is the number of the picture with no proof.
@@ -376,7 +376,7 @@ const STORY = {
     // "smudged" is for a name that is hard to read.
     rows: [
       { timeIn: "6:58 AM", timeOut: "7:10 AM", name: "(smudged)", smudged: true, reason: "Waiting for a friend" },
-      { timeIn: "7:00 AM", timeOut: "7:11 AM", name: "Mika", reason: "Returning the lab key" }
+      { timeIn: "7:00 AM", timeOut: "7:11 AM", name: "Mika", reason: "Returning a key" }
     ]
   },
 
@@ -440,7 +440,8 @@ const STOPS = [
       { who: "mika", say: "Remi waits for me every morning. Just not today." },
       { who: "remi", say: "I was late." },
       { choice: ["What exactly are they saying?", "Who's saying it?"] },
-      { who: "mika", say: "That I was alone in the faculty room this morning. I was only returning a key." },
+      { who: "mika", say: "People in my class. They say I was alone in the faculty room this morning." },
+      { who: "mika", say: "I was only returning a key, but nobody was there to take it." },
       { who: "remi", say: "Five people in Mika's class are saying it. Let's start with Paolo. I'm coming with you." }
     ]
   },
@@ -454,7 +455,7 @@ const STOPS = [
     beats: [
       { who: "paolo", say: "Yeah, I heard. Mika was in the faculty room. Alone. For eleven minutes." },
       { choice: ["Did you see it yourself?", "How do you know?"] },
-      { who: "paolo", say: "Me? No. Jun sent me a picture of a post." },
+      { who: "paolo", say: "Jun sent me a picture of a post. I didn't see it myself." },
       { who: "trish", say: "I have it too! And Bea! And Kyla! Everyone does!" },
       { scale: 1 },
       { who: "remi", say: "Five people. That looks really bad for Mika." }
@@ -468,6 +469,7 @@ const STOPS = [
     startWith: "kyla",
     beats: [
       { who: "kyla", say: "You want to know where it came from? Good luck. It's a screenshot of a screenshot of a screenshot." },
+      { who: "trish", say: "It's been sent around so much! Nobody remembers who had it first!" },
       { who: "bea", say: "The classroom camera was on at lunch. Ask Ms. Reyes." }
     ]
   },
@@ -527,7 +529,7 @@ const STOPS = [
       { scale: 2 },
       { scale: 3 },
       { choice: ["Who wrote it?", "How did they know it was the lab key?"] },
-      { who: "kyla", say: "It just said \"Anonymous\"." },
+      { who: "kyla", say: "No idea. It just said \"Anonymous\"." },
       { who: "remi", say: "Does it matter who wrote it? Let's find out how the answers got out." },
       { who: "bea", say: "They were in a school folder. Ask Mr. Ramos in the computer room." }
     ]
@@ -598,7 +600,6 @@ const STOPS = [
       { who: "remi", say: "I must have heard you hum it before." },
       { who: "mika", say: "I made it up this morning." },
       { who: "remi", say: "..." },
-      { minigame: "rhythm", part: 2 },
       {
         notebook: {
           who: "remi",
@@ -613,14 +614,16 @@ const STOPS = [
       },
 
       { clues: true },
-      { choice: ["Remi. You wrote it.", "You weren't late this morning."] },
+      { choice: ["Remi. You wrote it.", "You weren't late. You wrote the post."] },
       { who: "remi", look: "scared", say: "...Yeah. I wrote it." },
       { who: "mika", say: "You said you were late." },
-      { who: "remi", say: "I wasn't. I was right here. I heard you humming. Then the bell rang, and I ran." },
+      { who: "remi", say: "I wasn't. I was right here. I heard you humming." },
+      { who: "remi", say: "Then the bell rang, and I ran. I looked back and saw you come out with the envelope." },
       { who: "remi", say: "At noon, people were already blaming you. I wanted to make them stop." },
       { who: "remi", say: "I didn't sign it. I thought they'd say, \"Of course you'd defend Mika. You're best friends.\"" },
       { who: "remi", say: "But nobody read the whole thing. They only shared the part that looked bad." },
       { who: "remi", say: "I saw it happening. I could've said, \"That's mine. Read the rest.\" I deleted it instead." },
+      { who: "mika", say: "You watched me ask who wrote it." },
       { who: "remi", say: "I wanted to help. I was just too scared to put my name on it." },
       { scale: 5 },
       { choice: ["It's not too late to tell them.", "They need to hear the rest of it."] },
@@ -638,6 +641,7 @@ const STOPS = [
       { who: "mika", say: "Remi... I'm not ready to say it's okay. But thank you for telling them." },
       { who: "remi", look: "normal", say: "I understand." },
 
+      { cards: ["Before you go, try it on something new."] },
       { questions: true },
       { final: true }
     ]
