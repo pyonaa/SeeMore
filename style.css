@@ -2209,7 +2209,10 @@ body::after {
     url("images/talk-mika.png") url("images/talk-remi.png") url("images/talk-paolo.png") url("images/talk-trish.png")
     url("images/talk-kyla.png") url("images/talk-bea.png") url("images/talk-jun.png") url("images/talk-ramos.png")
     url("images/talk-reyes.png") url("images/talk-guard.png") url("images/talk-player.png")
-    url("images/talk-mika-worried.png") url("images/talk-remi-worried.png") url("images/talk-remi-scared.png");
+    url("images/talk-mika-worried.png") url("images/talk-remi-worried.png") url("images/talk-remi-scared.png")
+    url("images/camera-1.png") url("images/camera-2.png") url("images/camera-3.png") url("images/camera-4.png")
+    url("images/camera-5.png") url("images/camera-6.png") url("images/camera-7.png") url("images/camera-8.png")
+    url("images/cctv-screen.png") url("images/cctv-frame.png") url("images/cctv-button.png");
 }
 
 
@@ -2303,10 +2306,12 @@ body::after {
 }
 .panel-help { text-wrap: balance; }
 
-/* Security room, for the camera. */
+/* The blue CCTV screen. */
 .panel:has(.footage) {
-  color: #fff3dc;
-  background: #2f5661 repeating-conic-gradient(#2b4f5a 0 25%, transparent 0 50%) 0 0 / 48px 48px;
+  padding: 0;
+  color: #a9d6ff;
+  background: #011032;
+  container-type: size;
 }
 /* Pink dots, for the phone. */
 .panel:has(.phone-play) {
@@ -2343,44 +2348,301 @@ body::after {
 
 /* ---------- Camera footage ---------- */
 
-/* A monitor like the ones in the security room. */
+/* The CCTV screen has three shapes. This first one is for phones: everything is in one column.
+   Its boxes and buttons use small pieces of the big blue screen. */
+.footage {
+  display: grid;
+  grid-template:
+    "title title time" auto
+    "camera camera camera" auto
+    "view view view" auto
+    "earlier count later" auto
+    "objective objective objective" auto
+    "path path path" auto / auto minmax(0, 1fr) auto;
+  flex: none;
+  align-content: center;
+  gap: 6px;
+  min-height: 100%;
+  padding: 8px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+}
+/* "CCTV SYSTEM" is a picture. Screen readers still read the real heading. */
+.footage .panel-heading {
+  grid-area: title;
+  align-self: center;
+  justify-self: start;
+  width: min(220px, 100%);
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: transparent;
+  background: url("images/cctv-title.png") 0 50% / contain no-repeat;
+  border: 0;
+  box-shadow: none;
+  font-size: 1px;
+}
+.footage-time {
+  grid-area: time;
+  align-self: center;
+  justify-self: end;
+  padding: 2px 10px 4px;
+  color: #cfe8ff;
+  white-space: nowrap;
+  border: 2px solid #3d8bf5;
+  border-radius: 6px;
+}
 .footage-camera {
-  color: #d9fff0;
-  background: #3b3550;
-  border: 3px solid var(--ink);
-  box-shadow: inset 0 3px 0 #6b6288, inset 0 -3px 0 #2a2540;
+  grid-area: camera;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  padding: 0;
+  color: #cfe8ff;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-transform: uppercase;
 }
 /* A red light in front of the camera's name. */
-.footage-camera .footage-row:first-child span:first-child::before {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin: 0 7px 0 3px;
-  background: #ff5a5a;
-  border-radius: 50%;
-}
-.footage-button, .footage-button:hover {
-  color: var(--ink);
-  background: var(--button);
-  border: 2px solid var(--ink);
-  box-shadow: inset -3px -3px 0 var(--button-dark), inset 3px 3px 0 var(--button-light);
-}
-.footage-button:hover { background: #ffd566; }
-.footage-camera .footage-button:focus-visible { outline-color: #fff; outline-offset: 1px; }
-.footage-picture { background: repeating-linear-gradient(90deg, #0000 0 24.6%, #7d7d7d 24.6% 25%), linear-gradient(#777 0 13.7%, #4d4d4d 13.7% 14.6%, #969696 14.6%); }
-/* Thin screen lines over the picture. Presses go through them. */
-.footage-picture::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  background: repeating-linear-gradient(#0000 0 3px, #00000014 3px 5px);
-  box-shadow: inset 0 0 0 2px #1c1a28;
-  pointer-events: none;
-}
-.footage-desk { background: linear-gradient(#b5b5b5 28%, #6a6a6a 28%); }
+.footage-camera::before { content: ""; width: 12px; height: 12px; background: #e8486a; border-radius: 50%; }
+.footage-small { display: none; }
 
+/* The picture is as big as fits. "--u" is one step: the picture is 320 steps wide and 117 high. */
+.footage-view { grid-area: view; width: 100%; aspect-ratio: 1344 / 493; min-height: 0; }
+.footage-picture {
+  --u: min(100cqw / 320, 100cqh / 117.38);
+  width: calc(var(--u) * 320);
+  height: calc(var(--u) * 117.38);
+  background: #13284f center / 100% 100% no-repeat;
+  outline: 2px solid #3d8bf5;
+}
+.footage-picture::before { content: none; }
+:is(.footage-picture, .footage-small)[data-picture="1"] { background-image: url("images/camera-1.png"); }
+:is(.footage-picture, .footage-small)[data-picture="2"] { background-image: url("images/camera-2.png"); }
+:is(.footage-picture, .footage-small)[data-picture="3"] { background-image: url("images/camera-3.png"); }
+:is(.footage-picture, .footage-small)[data-picture="4"] { background-image: url("images/camera-4.png"); }
+:is(.footage-picture, .footage-small)[data-picture="5"] { background-image: url("images/camera-5.png"); }
+:is(.footage-picture, .footage-small)[data-picture="6"] { background-image: url("images/camera-6.png"); }
+:is(.footage-picture, .footage-small)[data-picture="7"] { background-image: url("images/camera-7.png"); }
+:is(.footage-picture, .footage-small)[data-picture="8"] { background-image: url("images/camera-8.png"); }
+
+/* See-through buttons on top of the people. The numbers come from story.js. */
+.footage-person, .footage-person:hover, .footage-person:active {
+  top: calc(var(--u) * var(--y));
+  left: calc(var(--u) * var(--x));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  transform: none;
+}
+.footage-person:hover { box-shadow: inset 0 0 0 2px #8fd0ff; }
+.footage-person:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+/* The name is a small dark sign at the person's feet. */
+.footage-name {
+  bottom: 2px;
+  padding: 1px 5px 3px;
+  color: #d9eeff;
+  background: #071a47e6;
+  font-size: max(13px, var(--u) * 6.6);
+}
+/* Jun sits in front of Bea, so Bea's name goes on the left side. */
+.footage-person[data-character="bea"] .footage-name { top: 30%; bottom: auto; left: 2px; transform: translateX(-100%); }
+/* When Trish stands behind Bea's desk, the name goes higher, so the names do not cover each other. */
+.footage-person[data-character="trish"][data-next-to="bea"] .footage-name { top: 0; bottom: auto; transform: translate(-100%, -20%); }
+
+/* The "!" above someone who gets the screenshot now. It never goes higher than the picture. */
+.gets-screenshot .footage-mark {
+  top: max(-1.45em, var(--u) * var(--y) * -1 + 3px);
+  bottom: auto;
+  min-width: 0;
+  padding: 0 7px 2px;
+  color: #071a47;
+  background: #e6f4ff;
+  border: 2px solid #071a47;
+  font-size: max(16px, var(--u) * 8);
+}
+
+.footage-button, .footage-button:hover {
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 14px 3px;
+  color: #cfe8ff;
+  background: none;
+  border: 14px solid;
+  border-image: url("images/cctv-button.png") 28 fill / 14px;
+  box-shadow: none;
+  font-size: 20px;
+  line-height: 0.8;
+}
+.footage-button.is-earlier { grid-area: earlier; }
+.footage-button.is-later { grid-area: later; }
+.footage-button::before, .footage-button.is-later::after { color: #8fd0ff; }
+.footage-button.is-earlier::before { content: "◀" / ""; margin-right: 8px; font-size: 0.8em; }
+.footage-button.is-later::after { content: "▶" / ""; margin-left: 8px; font-size: 0.8em; }
+.footage-button:hover { color: #fff; }
+.footage-count { grid-area: count; align-self: center; text-align: center; white-space: nowrap; font-size: 20px; }
+
+/* The two boxes. */
+.footage-objective, .footage-path {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: 12px solid;
+  border-image: url("images/cctv-frame.png") 30 fill / 15px;
+  text-align: left;
+}
+.footage-objective { grid-area: objective; }
+.footage-path { grid-area: path; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 4px 8px; }
+.footage-objective::before, .footage-path::before {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 18px;
+  margin-bottom: 5px;
+  background: url("images/cctv-objective.png") 0 0 / contain no-repeat;
+}
+.footage-path::before { margin-bottom: 0; background-image: url("images/cctv-evidence.png"); }
+.footage-question { min-height: 0; margin: 0 0 3px; color: #fff; font-size: 21px; text-align: left; }
+.footage-question:empty { display: none; }
+.footage .panel-help { min-height: 0; margin: 0; font-size: 18px; text-align: left; }
+.footage .panel-help.is-used { display: none; }
+.footage .panel-last-row { min-height: 0; padding: 0; }
+.footage .panel-message { min-height: 2.1em; font-size: 18px; }
+.panel-help:not(.is-used) + .panel-last-row .panel-message:empty { display: none; }
+.footage .panel-continue { flex: none; }
+
+/* What the player found so far: round pictures with names and arrows. */
+.footage-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 56px;
+  margin: 0;
+  background: #13284f;
+  outline: 1px solid #2f66b8;
+}
+.footage-step { display: grid; justify-items: center; font-size: 14px; line-height: 1; }
+.footage-step .scale-token { --size: 32px; }
+
+/* Very small phones: everything is a little closer together. */
+@container (max-width: 599px) and (max-height: 450px) {
+  .footage { gap: 4px; padding-block: 4px; }
+  .footage-button, .footage-button:hover { min-width: 94px; padding-inline: 8px; }
+  .footage-objective, .footage-path { border-width: 9px; }
+  .footage-objective::before, .footage-path::before { height: 14px; margin-bottom: 3px; }
+  .footage-line { gap: 1px; min-height: 45px; }
+  .footage-step { font-size: 13px; }
+  .footage-step .scale-token { --size: 27px; }
+}
+
+/* A phone held sideways: the picture on the left, and the boxes on the right. */
+@container (min-width: 600px) and (max-height: 520px) {
+  .footage {
+    grid-template:
+      "camera camera camera title time" auto
+      "view view view objective objective" auto
+      "view view view path path" 1fr
+      "earlier count later path path" auto / auto minmax(0, 1.5fr) auto minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding-block: 5px;
+  }
+  .footage .panel-heading { width: 100%; }
+  .footage-objective, .footage-path { border-width: 9px; }
+  .footage-path { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .footage-line { gap: 5px; min-height: 48px; }
+}
+
+/* Laptops and big tablets: the whole blue screen. "--c" is one step: the screen is 1671 steps wide and 941 high. */
+@container (min-width: 950px) and (min-height: 540px) {
+  .footage {
+    --c: min(100cqw / 1671, 100cqh / 941);
+    position: relative;
+    display: block;
+    width: calc(var(--c) * 1671);
+    height: calc(var(--c) * 941);
+    min-height: 0;
+    margin: max(0px, 50cqh - var(--c) * 470.5) auto 0;
+    padding: 0;
+    background: url("images/cctv-screen.png") 0 0 / 100% 100% no-repeat;
+  }
+  .footage > * { position: absolute; }
+  .footage .panel-heading {
+    top: calc(var(--c) * 33);
+    left: calc(var(--c) * 720);
+    width: auto;
+    height: auto;
+    color: #a9d6ff;
+    background: none;
+    font-size: calc(var(--c) * 38);
+  }
+  .footage-time {
+    top: calc(var(--c) * 26);
+    left: calc(var(--c) * 1418);
+    width: calc(var(--c) * 212);
+    padding: 0;
+    border: 0;
+    font-size: calc(var(--c) * 42);
+    line-height: calc(var(--c) * 52);
+    text-align: center;
+  }
+  .footage-camera { top: calc(var(--c) * 122); left: calc(var(--c) * 352); font-size: calc(var(--c) * 34); line-height: 1; }
+  .footage-camera::before { content: none; }
+
+  .footage-view { top: calc(var(--c) * 169); left: calc(var(--c) * 301); width: calc(var(--c) * 1241); }
+  .footage-picture { outline: 0; }
+
+  /* The camera that is on. */
+  .footage-small {
+    top: calc(var(--c) * 209);
+    left: calc(var(--c) * 41);
+    display: block;
+    width: calc(var(--c) * 188);
+    height: calc(var(--c) * 80);
+    background: center / cover no-repeat;
+    outline: max(2px, var(--c) * 5) solid #3fd8ff;
+    outline-offset: calc(var(--c) * -3);
+  }
+
+  .footage-button, .footage-button:hover {
+    top: calc(var(--c) * 859);
+    left: calc(var(--c) * 177);
+    width: calc(var(--c) * 286);
+    min-width: 0;
+    height: calc(var(--c) * 66);
+    min-height: 0;
+    padding: 0 0 calc(var(--c) * 5) calc(var(--c) * 40);
+    border: 0;
+    border-image: none;
+    clip-path: polygon(7% 0, 93% 0, 100% 28%, 100% 72%, 93% 100%, 7% 100%, 0 72%, 0 28%);
+    font-size: calc(var(--c) * 40);
+  }
+  .footage-button.is-later { left: calc(var(--c) * 1207); padding: 0 calc(var(--c) * 40) calc(var(--c) * 5) 0; }
+  .footage-button.is-earlier::before, .footage-button.is-later::after { content: none; }
+  .footage-button:hover { background: #4aa3ff40; }
+  .footage-button:active { background: #4aa3ff70; }
+  .footage-camera ~ .footage-button:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+  .footage-count { top: calc(var(--c) * 868); left: calc(var(--c) * 660); width: calc(var(--c) * 350); font-size: calc(var(--c) * 42); }
+
+  .footage-objective, .footage-path { top: calc(var(--c) * 724); height: calc(var(--c) * 106); border: 0; border-image: none; }
+  .footage-objective::before, .footage-path::before { content: none; }
+  .footage-objective { left: calc(var(--c) * 310); width: calc(var(--c) * 535); }
+  .footage-question { margin: 0 0 calc(var(--c) * 4); font-size: calc(var(--c) * 36); line-height: 1; }
+  .footage .panel-help, .footage .panel-message { font-size: calc(var(--c) * 30); line-height: 1.03; }
+  .footage .panel-message { min-height: 0; }
+  .footage .panel-continue { min-height: 0; padding: 5px 14px 8px; font-size: calc(var(--c) * 34); }
+
+  .footage-path { left: calc(var(--c) * 912); width: calc(var(--c) * 680); gap: calc(var(--c) * 14); }
+  .footage-line { gap: calc(var(--c) * 6); min-height: 0; height: calc(var(--c) * 104); }
+  .footage-step { font-size: max(13px, var(--c) * 25); }
+  .footage-step .scale-token { --size: calc(var(--c) * 66); }
+  .footage-arrow { font-size: calc(var(--c) * 28); }
+}
 
 /* ---------- Kyla's phone, and Remi's second post ---------- */
 
@@ -2496,12 +2758,6 @@ body::after {
   .phone-rest { padding: 1px 4px 3px; }
 }
 
-
-/* When Jun sleeps in the camera footage, the closed eyes sit on top of Jun's open ones. */
-.is-asleep .footage-face::before,
-.is-asleep .footage-face::after { top: 46%; width: 12.5%; height: 8.5%; }
-.is-asleep .footage-face::before { left: 33%; }
-.is-asleep .footage-face::after { left: 55%; }
 
 
 /* ---------- Dialogue: a big person and a notebook page ---------- */

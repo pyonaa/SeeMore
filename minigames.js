@@ -308,41 +308,40 @@ MINIGAMES.footage = function (box, whenDone) {
   const question = makeText("p", "footage-question", "");
   question.setAttribute("aria-live", "polite");
 
-  // The camera screen: the time on top, the picture, then the buttons.
-  const time = makeText("span", "", "");
-  const count = makeText("span", "", "");
+  // The camera screen: its name and the time, the picture, then the buttons.
+  const time = makeText("span", "footage-time", "");
+  const count = makeText("span", "footage-count", "");
   count.setAttribute("aria-live", "polite");
-  const topRow = makeText("div", "footage-row", "");
-  topRow.append(makeText("span", "", words.camera), time);
 
   const picture = makeText("div", "footage-picture", "");
   const view = makeText("div", "footage-view", "");
   view.append(picture);
 
-  const earlier = makeText("button", "footage-button", words.earlier);
-  const later = makeText("button", "footage-button", words.later);
-  const bottomRow = makeText("div", "footage-row", "");
-  bottomRow.append(earlier, count, later);
+  const earlier = makeText("button", "footage-button is-earlier", words.earlier);
+  const later = makeText("button", "footage-button is-later", words.later);
 
-  const camera = makeText("div", "footage-camera", "");
-  camera.append(topRow, view, bottomRow);
+  // The small picture in the list of cameras. It is only for looks.
+  const small = makeText("div", "footage-small", "");
 
-  // Puts something in the picture. style.css and index.html use --x and --y to place it.
+  // The question, the help line, the message and Continue share one box.
+  const objective = makeText("div", "footage-objective", "");
+  objective.append(question, parts.help, parts.message.parentElement);
+
+  // Puts a person's button on top of that person in the picture. style.css uses these numbers.
   function moveTo(element, spot) {
     element.style.setProperty("--x", spot.x);
     element.style.setProperty("--y", spot.y);
+    element.style.setProperty("--w", spot.w);
+    element.style.setProperty("--h", spot.h);
   }
 
-  // The desks never move. The people do, so keep a list of them.
+  // The people are drawn in the picture. These are see-through buttons on top of them.
   const people = {};
-  Object.keys(words.desks).forEach(function (id) {
+  Object.keys(words.spots).forEach(function (id) {
     const person = makeText("button", "footage-person", "");
     person.type = "button";
     person.dataset.character = id;
     person.append(
-      makeText("span", "footage-face", ""),
-      makeText("span", "footage-pencil", ""),
-      makeText("span", "footage-phone", ""),
       makeText("span", "footage-mark", words.mark),
       makeText("span", "footage-name", names[id])
     );
@@ -350,10 +349,7 @@ MINIGAMES.footage = function (box, whenDone) {
       tapPerson(id);
     });
     people[id] = person;
-
-    const desk = makeText("div", "footage-desk", "");
-    moveTo(desk, words.desks[id]);
-    picture.append(person, desk);
+    picture.append(person);
   });
 
   // The number of the picture where this person gets the screenshot.
@@ -367,27 +363,24 @@ MINIGAMES.footage = function (box, whenDone) {
     const still = pictures[shown];
     time.textContent = still.time;
     count.textContent = words.count.replace("{number}", shown + 1);
+    // style.css shows the picture with this number.
+    picture.dataset.picture = shown + 1;
+    small.dataset.picture = shown + 1;
 
     Object.keys(people).forEach(function (id) {
       const person = people[id];
-      const isVisitor = still.visitor === id;
-      const isAsleep = still.asleep === id;
+      const moved = still.moved ? still.moved[id] : undefined;
       const hasIt = shown >= whenGets(id);
       const getsIt = still.gets === id;
 
-      moveTo(person, isVisitor ? still : words.desks[id]);
-      person.classList.toggle("is-visitor", isVisitor);
-      person.classList.toggle("is-asleep", isAsleep);
-      person.classList.toggle("has-screenshot", hasIt);
+      moveTo(person, moved || words.spots[id]);
+      person.dataset.nextTo = moved && moved.nextTo ? moved.nextTo : "";
       person.classList.toggle("gets-screenshot", getsIt);
 
       // Tells screen readers the same things that the picture shows.
       const label = [names[id], getsIt ? words.labels.gets : hasIt ? words.labels.has : words.labels.none];
-      if (isVisitor) {
-        label.push(words.labels.nextTo.replace("{name}", names[still.nextTo]));
-      }
-      if (isAsleep) {
-        label.push(words.labels.asleep);
+      if (moved) {
+        label.push(moved.nextTo ? words.labels.nextTo.replace("{name}", names[moved.nextTo]) : words.labels.walking);
       }
       person.setAttribute("aria-label", label.join(", "));
     });
@@ -405,7 +398,7 @@ MINIGAMES.footage = function (box, whenDone) {
     }
   }
 
-  // On a small screen, the path takes the place of the help line after the first press.
+  // After the first press, the messages take the place of the help line.
   function hideHelp() {
     parts.help.classList.add("is-used");
   }
@@ -477,13 +470,32 @@ MINIGAMES.footage = function (box, whenDone) {
       pathLines.push([about, giver]);
     }
 
+    showPath();
+  }
+
+  // Shows each line of the path in its own box: a round picture and a name for each person.
+  function showPath() {
     path.replaceChildren();
     pathLines.forEach(function (line) {
-      const lineNames = line.map(function (id) {
-        return names[id];
+      const row = makeText("p", "footage-line", "");
+      line.forEach(function (id, position) {
+        if (position > 0) {
+          row.append(makeText("span", "footage-arrow", words.arrow));
+        }
+        const person = makeText("span", "footage-step", "");
+        const token = makeToken(id);
+        // The name is right below, so screen readers can skip the picture.
+        token.setAttribute("aria-hidden", "true");
+        person.append(token, makeText("span", "", names[id]));
+        row.append(person);
       });
-      path.append(makeText("p", "", lineNames.join(words.arrow)));
+      path.append(row);
     });
+
+    // There are always two boxes. They wait empty until the player finds something.
+    while (path.children.length < 2) {
+      path.append(makeText("p", "footage-line", ""));
+    }
   }
 
   function pressKey(event) {
@@ -513,10 +525,14 @@ MINIGAMES.footage = function (box, whenDone) {
   });
 
   parts.play.classList.add("footage");
-  parts.play.append(path, question, camera);
+  parts.play.append(
+    parts.heading, makeText("span", "footage-camera", words.camera), time,
+    objective, small, view, earlier, count, later, path
+  );
   document.addEventListener("keydown", pressKey);
   showPicture();
   showQuestion();
+  showPath();
 };
 
 

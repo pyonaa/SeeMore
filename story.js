@@ -110,32 +110,60 @@ const STORY = {
         has: "has the picture",
         gets: "just got the picture",
         nextTo: "next to {name}",
-        asleep: "asleep"
+        walking: "walking"
       },
 
-      // Where each desk is. The camera picture is 320 wide and 190 high.
-      // "x" is the middle of the desk, counted from the left. "y" is counted from the top.
-      desks: {
-        trish: { x: 48, y: 40 },
-        kyla: { x: 160, y: 34 },
-        bea: { x: 272, y: 40 },
-        jun: { x: 84, y: 116 },
-        paolo: { x: 238, y: 116 }
+      // Where each person is in the camera pictures. A picture is 320 wide and 117 high.
+      // "x" and "y" are the top left corner of the person, and "w" and "h" are the size.
+      spots: {
+        paolo: { x: 242, y: 14, w: 40, h: 77 },
+        bea: { x: 64, y: 24, w: 36, h: 80 },
+        trish: { x: 140, y: 46, w: 43, h: 64 },
+        kyla: { x: 196, y: 28, w: 42, h: 89 },
+        jun: { x: 62, y: 69, w: 66, h: 48 }
       },
 
       // The eight pictures, from the earliest to the latest.
       // "gets" is who gets the screenshot in that picture.
-      // "visitor" is who left their desk, "nextTo" is who they stand next to, and x and y say where.
-      // "asleep" is someone who sleeps while the visitor puts a pencil on their head.
+      // "moved" is who is not in their usual spot, or who shows their phone to someone.
+      // "nextTo" is who they are with. Someone with no "nextTo" is walking.
       pictures: [
         { time: "12:12 PM" },
         { time: "12:16 PM", gets: "kyla" },
-        { time: "12:20 PM", gets: "trish", visitor: "kyla", nextTo: "trish", x: 86, y: 40 },
-        { time: "12:22 PM", gets: "bea", visitor: "kyla", nextTo: "bea", x: 232, y: 40 },
-        { time: "12:26 PM", visitor: "paolo", nextTo: "jun", x: 122, y: 116, asleep: "jun" },
-        { time: "12:31 PM", gets: "jun", visitor: "trish", nextTo: "jun", x: 122, y: 116 },
-        { time: "12:33 PM", visitor: "trish", nextTo: "bea", x: 232, y: 40 },
-        { time: "12:40 PM", gets: "paolo", visitor: "jun", nextTo: "paolo", x: 198, y: 116 }
+        { time: "12:20 PM", gets: "trish", moved: { kyla: { x: 184, y: 32, w: 52, h: 85, nextTo: "trish" } } },
+        { time: "12:22 PM", gets: "bea", moved: { kyla: { x: 100, y: 14, w: 38, h: 94, nextTo: "bea" } } },
+        {
+          time: "12:31 PM",
+          gets: "jun",
+          moved: {
+            kyla: { x: 100, y: 14, w: 36, h: 94, nextTo: "bea" },
+            trish: { x: 136, y: 47, w: 42, h: 62, nextTo: "jun" }
+          }
+        },
+        {
+          time: "12:33 PM",
+          moved: {
+            kyla: { x: 107, y: 14, w: 31, h: 94, nextTo: "bea" },
+            trish: { x: 84, y: 8, w: 23, h: 60, nextTo: "bea" }
+          }
+        },
+        {
+          time: "12:37 PM",
+          moved: {
+            kyla: { x: 107, y: 14, w: 31, h: 94, nextTo: "bea" },
+            trish: { x: 84, y: 8, w: 23, h: 60, nextTo: "bea" },
+            jun: { x: 187, y: 0, w: 34, h: 83 }
+          }
+        },
+        {
+          time: "12:40 PM",
+          gets: "paolo",
+          moved: {
+            kyla: { x: 107, y: 14, w: 31, h: 94, nextTo: "bea" },
+            trish: { x: 84, y: 8, w: 23, h: 60, nextTo: "bea" },
+            jun: { x: 210, y: 4, w: 36, h: 83, nextTo: "paolo" }
+          }
+        }
       ],
 
       // "about" is who got the screenshot, and "answer" is who gave it to them.
