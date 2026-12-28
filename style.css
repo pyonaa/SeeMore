@@ -2194,3 +2194,377 @@ body:has(#screen-spread:not([hidden])) {
 @media (max-width: 760px) {
   #screen-connect:has(#connect-reread[hidden]) #connect-next { grid-column: 1 / -1; }
 }
+
+
+/* ==================== The walking game ====================
+   index.html has a simple starter look. The rules below put the real art on top of it. */
+
+/* Loads the pictures early, so rooms and people do not pop in late. Nothing shows here. */
+body::after {
+  content: url("images/phone.png")
+    url("images/hallway-1.png") url("images/hallway-2.png") url("images/hallway-3.png")
+    url("images/classroom-room.png") url("images/computer.png") url("images/faculty.png") url("images/security.png")
+    url("images/player-walk.png") url("images/remi-walk.png") url("images/mika-stand.png")
+    url("images/mika.png") url("images/remi.png") url("images/narrator-revealed.png");
+}
+
+
+/* ---------- Places ---------- */
+
+.room[data-place] { background: #d98274 center / 100% 100% no-repeat; }
+.room[data-place="hallway"][data-part="1"] { background-image: url("images/hallway-1.png"); }
+.room[data-place="hallway"][data-part="2"] { background-image: url("images/hallway-2.png"); }
+.room[data-place="hallway"][data-part="3"] { background-image: url("images/hallway-3.png"); }
+.room[data-place="classroom"] { background-image: url("images/classroom-room.png"); }
+.room[data-place="computer"]  { background-image: url("images/computer.png"); }
+.room[data-place="faculty"]   { background-image: url("images/faculty.png"); }
+.room[data-place="security"]  { background-image: url("images/security.png"); }
+
+/* The doors and the logbook table are already in the pictures.
+   These see-through boxes stay on top of them, so players can still tap them. */
+.door,
+.scenery[data-thing="logbook"] { background: none; border-color: transparent; }
+
+/* Small name signs for doors and people. */
+.door-name, .person-name { box-shadow: 0 0 0 2px var(--ink); }
+
+/* The small arrows to the next part of the hallway. */
+.edge { box-shadow: inset 0 -4px 0 var(--button-dark), inset 0 4px 0 var(--button-light); }
+.edge:hover { background: #ffd566; }
+
+
+/* ---------- People ---------- */
+
+.person { bottom: 3%; width: 15%; height: 48.9%; }
+.person-picture { width: 100%; background: center / 100% 100% no-repeat; border: 0; }
+.person .person-picture::after { display: none; }
+
+[data-character="mika"]  .person-picture { background-image: url("images/mika-stand.png"); }
+[data-character="paolo"] .person-picture { background-image: url("images/paolo-stand.png"); }
+[data-character="jun"]   .person-picture { background-image: url("images/jun-stand.png"); }
+[data-character="trish"] .person-picture { background-image: url("images/trish-stand.png"); }
+[data-character="kyla"]  .person-picture { background-image: url("images/kyla-stand.png"); }
+[data-character="bea"]   .person-picture { background-image: url("images/bea-stand.png"); }
+[data-character="ramos"] .person-picture { background-image: url("images/ramos-stand.png"); }
+[data-character="reyes"] .person-picture { background-image: url("images/reyes-stand.png"); }
+[data-character="guard"] .person-picture { background-image: url("images/guard-stand.png"); }
+
+/* The player and Remi each have five pictures side by side: one standing, then four walking.
+   The box shows one at a time. 0% is the first picture, 25% is the second, and so on. */
+[data-character="player"] .person-picture,
+[data-character="remi"] .person-picture { background-position: 0 0; background-size: 500% 100%; }
+[data-character="player"] .person-picture { background-image: url("images/player-walk.png"); }
+[data-character="remi"] .person-picture   { background-image: url("images/remi-walk.png"); }
+
+/* With "reduce motion" on, this is skipped, so they stay on the first picture. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-walking .person-picture { animation: walk 0.6s steps(4) infinite; }
+}
+@keyframes walk { from { background-position: 25% 0; } to { background-position: 125% 0; } }
+
+
+/* ---------- Dialogue pictures ---------- */
+
+.talk-picture[data-character] { background: var(--soft) center / 100% 100% no-repeat; }
+.talk-picture::after { display: none; }
+.talk-picture[data-character="mika"]  { background-image: url("images/mika.png"); }
+.talk-picture[data-character="remi"]  { background-image: url("images/remi.png"); }
+.talk-picture[data-character="paolo"] { background-image: url("images/paolo.png"); }
+.talk-picture[data-character="jun"]   { background-image: url("images/jun.png"); }
+.talk-picture[data-character="trish"] { background-image: url("images/trish.png"); }
+.talk-picture[data-character="kyla"]  { background-image: url("images/kyla.png"); }
+.talk-picture[data-character="bea"]   { background-image: url("images/bea.png"); }
+.talk-picture[data-character="ramos"] { background-image: url("images/ramos.png"); }
+.talk-picture[data-character="reyes"] { background-image: url("images/reyes.png"); }
+.talk-picture[data-character="guard"] { background-image: url("images/guard.png"); }
+/* Remi's picture from the confession on. */
+[data-remi-look="scared"] .talk-picture[data-character="remi"] { background-image: url("images/narrator-revealed.png"); }
+
+
+/* ---------- The panel: every minigame has its own background ---------- */
+
+/* A checkered wall, like the sunset in the hallway. */
+.panel {
+  background: #ffdcb4 repeating-conic-gradient(#ffd2a4 0 25%, transparent 0 50%) 0 0 / 48px 48px;
+}
+.panel-heading {
+  align-self: center;
+  padding: 1px 14px 4px;
+  color: #fff3c4;
+  font: 700 23px/1.05 var(--title-font);
+  text-wrap: balance;
+  background: #7b3446;
+  box-shadow: inset 0 -3px 0 #5a2134, var(--outline);
+}
+.panel-help { text-wrap: balance; }
+
+/* Security room, for the camera. */
+.panel:has(.footage) {
+  color: #fff3dc;
+  background: #2f5661 repeating-conic-gradient(#2b4f5a 0 25%, transparent 0 50%) 0 0 / 48px 48px;
+}
+/* Pink dots, for the phone. */
+.panel:has(.phone-play) {
+  background: #ffc4cf radial-gradient(#ffb0c0 0 8px, transparent 8.5px) 0 0 / 42px 42px;
+}
+/* A wooden desk, for papers. */
+.panel:has(.slip-play), .panel:has(.logbook-play) {
+  background: #c9824e repeating-linear-gradient(#a8623f 0 3px, transparent 3px 57px, #d99560 57px 60px);
+}
+/* Printed dots, for Jun's comic. */
+.panel:has(.story) {
+  background: #ffe07a radial-gradient(#ffcf4d 0 5px, transparent 5.5px) 0 0 / 24px 24px;
+}
+/* A blue desk mat, for the notebook. */
+.panel:has(.notebook) {
+  background: #a9cdea linear-gradient(90deg, #9cc3e3 50%, transparent 50%) 0 0 / 48px 100%;
+}
+/* A cork board, for the clues. */
+.panel:has(.clues) {
+  background:
+    radial-gradient(#b87646 0 2px, transparent 2.5px) 0 0 / 23px 19px,
+    #d69a63 radial-gradient(#e6b27d 0 2px, transparent 2.5px) 9px 7px / 31px 27px;
+}
+/* Evening colors, for the scale. */
+.panel:has(.scale-play) {
+  color: #fff3dc;
+  background: #5b3a78 repeating-conic-gradient(from 45deg, #64428296 0 25%, transparent 0 50%) 0 0 / 60px 60px;
+}
+
+
+/* A white outline is easier to see on the two dark backgrounds. */
+.panel:has(.footage, .scale-play) button:focus-visible { outline-color: #fff; }
+
+
+/* ---------- Camera footage ---------- */
+
+/* A monitor like the ones in the security room. */
+.footage-camera {
+  color: #d9fff0;
+  background: #3b3550;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 3px 0 #6b6288, inset 0 -3px 0 #2a2540;
+}
+/* A red light in front of the camera's name. */
+.footage-camera .footage-row:first-child span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 7px 0 3px;
+  background: #ff5a5a;
+  border-radius: 50%;
+}
+.footage-button, .footage-button:hover {
+  color: var(--ink);
+  background: var(--button);
+  border: 2px solid var(--ink);
+  box-shadow: inset -3px -3px 0 var(--button-dark), inset 3px 3px 0 var(--button-light);
+}
+.footage-button:hover { background: #ffd566; }
+.footage-camera .footage-button:focus-visible { outline-color: #fff; outline-offset: 1px; }
+.footage-picture { background: repeating-linear-gradient(90deg, #0000 0 24.6%, #7d7d7d 24.6% 25%), linear-gradient(#777 0 13.7%, #4d4d4d 13.7% 14.6%, #969696 14.6%); }
+/* Thin screen lines over the picture. Presses go through them. */
+.footage-picture::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 3px, #00000014 3px 5px);
+  box-shadow: inset 0 0 0 2px #1c1a28;
+  pointer-events: none;
+}
+.footage-desk { background: linear-gradient(#b5b5b5 28%, #6a6a6a 28%); }
+
+
+/* ---------- Kyla's phone, and Remi's second post ---------- */
+
+.phone { background: var(--chat-screen) content-box; }
+.phone-post { padding: 7px 10px 9px; background: #fff; border: 2px solid var(--ink); border-top: 7px solid #9a6ad6; }
+.phone-notification, .phone-notification:hover { border-left: 7px solid #9a6ad6; }
+.phone-notification:hover { background: #fff6d9; }
+.phone-rest { padding: 3px 7px 5px; background: #fff1a8; }
+
+
+/* ---------- The permission slip ---------- */
+
+.slip { position: relative; padding-top: 34px; background: #fff6d9; border: 3px solid var(--ink); box-shadow: 6px 6px 0 #7a4433; }
+/* A strip in the school color at the top. */
+.slip::before { content: ""; position: absolute; inset: 0 0 auto; height: 16px; background: #5f9d8c; border-bottom: 3px solid var(--ink); }
+.slip-title { font-family: var(--title-font); font-weight: 700; }
+/* Dotted lines under the words, like a form. */
+.slip p { padding-bottom: 5px; border-bottom: 2px dotted #b98f62; }
+
+
+/* ---------- The comic ---------- */
+
+/* Jun's pictures take the place of the simple drawings. */
+.story-place { background: 50% 60% / cover no-repeat; }
+.story-place svg { display: none; }
+/* On a narrow picture, this keeps the door in sight. */
+.is-rumor .story-place { background-image: url("images/comic-faculty.png"); background-position: 85% 60%; }
+.is-rumor .story-space:nth-child(3) .story-place { background-image: url("images/comic-library.png"); background-position: 50% 60%; }
+.is-truth .story-space:nth-child(1) .story-place { background-image: url("images/comic-office.png"); }
+.is-truth .story-space:nth-child(2) .story-place { background-image: url("images/comic-homes.png"); }
+.is-truth .story-space:nth-child(3) .story-place { background-image: url("images/comic-shop.png"); }
+.is-truth .story-space:nth-child(4) .story-place { background-image: url("images/comic-library.png"); }
+
+.story-picture { background: var(--paper); }
+.story-space.is-empty { border-color: #8a5a1e; background: #fff3; }
+/* Where a piece can go. Pink shows better than yellow on this background. */
+.is-ready .story-picture { box-shadow: 0 0 0 4px #e2527a; }
+.is-ready .story-picture.is-over { box-shadow: 0 0 0 6px #e2527a; }
+.story-piece, .story-piece:hover { background: var(--paper); }
+.story-piece:hover { background: #fff; }
+.story-piece[aria-pressed="true"] { background: #ffb3c4; }
+
+
+/* ---------- Notebook and the two last questions ---------- */
+
+/* What Remi says, in a box like the dialogue. */
+.notebook-idea { align-self: center; width: min(640px, 100%); padding: 7px 10px; background: var(--paper); border: 3px solid var(--ink); }
+/* The saved note is a page from the notebook: blue lines, and a red line on the left. */
+.notebook-note {
+  padding: 16px 16px 16px 40px;
+  background: linear-gradient(90deg, #0000 26px, #f08a8a 26px 29px, #0000 29px), repeating-linear-gradient(#fffdf4 0 26px, #bcd8ee 26px 28px);
+  box-shadow: 6px 6px 0 #6f97b8;
+}
+
+
+/* ---------- Who wrote the post? ---------- */
+
+/* Every clue looks the same on purpose, so nothing gives away the answer. */
+.clue, .clue:hover, .clue:active { background: var(--paper); }
+.clue:hover { background: #fff; }
+.clue[aria-pressed="true"] { background: #ffe27a; }
+.clue:disabled, .clue:disabled:hover { color: #6d5a64; background: #ecd9bd; }
+.clue-answer { background: var(--paper); box-shadow: inset 0 7px 0 #7db4f5; padding-top: 13px; }
+
+
+/* ---------- The evidence scale ---------- */
+
+/* The golden plates, and a post in the middle. */
+.scale { position: relative; }
+.scale-pan { border-bottom-color: var(--button); box-shadow: 0 3px 0 var(--button-dark); }
+.scale::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 6px;
+  left: calc(50% - 2px);
+  width: 4px;
+  background: var(--button-dark);
+}
+/* In the panel, the tokens stand on a golden shelf. */
+.scale-play {
+  background:
+    linear-gradient(var(--button-light) 3px, var(--button) 3px 9px, var(--button-dark) 9px 12px, var(--ink) 12px)
+    50% calc(50% + 54px) / min(640px, 100%) 15px no-repeat;
+}
+.scale-piece[aria-pressed="true"]::after { background: #ffe27a; }
+
+
+/* ---------- The final screen ---------- */
+
+.scale.final-scale {
+  background: #5b3a78 repeating-conic-gradient(from 45deg, #64428296 0 25%, transparent 0 50%) 0 0 / 60px 60px;
+  box-shadow: inset 0 0 0 3px var(--button);
+}
+
+
+/* ---------- Wide screens ---------- */
+
+@media (min-aspect-ratio: 1/1) {
+  .panel-heading { padding: 3px 24px 7px; font-size: 30px; }
+  .phone-post { padding: 10px 14px 13px; }
+  .slip { padding-top: 40px; }
+  /* All eight pieces fit in one row, so the pictures get more space. */
+  .is-truth .story-tray { flex-wrap: nowrap; gap: 9px; width: 100%; }
+  .is-truth .story-piece { flex: 1 1 0; min-width: 0; max-width: 120px; font-size: 18px; }
+  .notebook-idea { gap: 18px; padding: 12px 16px; }
+}
+
+/* The smallest phones: less space around the words, so everything still fits. */
+@media (max-width: 350px) {
+  .panel-heading { padding: 0 8px 3px; font-size: 19px; }
+  .phone-post { padding: 2px 5px 3px; border-top-width: 4px; }
+  .phone-rest { padding: 1px 4px 3px; }
+}
+
+
+/* When Jun sleeps in the camera footage, the closed eyes sit on top of Jun's open ones. */
+.is-asleep .footage-face::before,
+.is-asleep .footage-face::after { top: 46%; width: 12.5%; height: 8.5%; }
+.is-asleep .footage-face::before { left: 33%; }
+.is-asleep .footage-face::after { left: 55%; }
+
+
+/* ---------- Big dialogue pictures ---------- */
+
+/* The person who talks stands on the bottom edge of the dialogue box, with nothing behind them.
+   --face is the size of the picture. */
+.game-screen { --face: clamp(84px, 100vh - 56.25vw - 324px, 200px); }
+.below-room { z-index: 2; }
+.talk-box { grid-template: "words words" minmax(0, 1fr) "picture buttons" auto / auto minmax(0, 1fr); padding-bottom: 0; overflow: visible; }
+.talk-picture[data-character] { background-color: transparent; border: 0; }
+.talk-box .talk-picture { align-self: end; width: var(--face); height: var(--face); }
+.notebook-idea { padding-bottom: 0; }
+.notebook-idea .talk-picture { align-self: end; }
+.talk-box .talk-buttons { align-self: center; padding-bottom: 10px; }
+
+/* Wide screens: the picture is on the left, beside the words, and its top reaches over the room.
+   It only covers legs in the room, never faces. */
+@media (min-aspect-ratio: 1/1) {
+  .game-screen {
+    --face: min(49vh, 24vw, 400px);
+    --room-width: clamp(320px, (100vh - 264px) * 16 / 9, 100vw);
+    --face-left: max(0px, (100vw - var(--room-width)) / 2 - var(--face));
+  }
+  .below-room { max-width: none; }
+  .talk-box { grid-template: "words buttons" minmax(0, 1fr) / minmax(0, 1fr) auto; padding: 14px 40px 14px calc(var(--face-left) + var(--face) + 14px); border-inline: 0; }
+  .talk-box .talk-picture { position: absolute; bottom: 0; left: var(--face-left); }
+  .talk-box .talk-buttons { padding-bottom: 3px; }
+}
+/* Phones turned sideways: a smaller picture, so there is room for the words. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .game-screen { --face: 104px; --face-left: 8px; }
+  .talk-box { padding-right: 16px; }
+}
+
+
+/* ---------- Laptops: a strip on the left, and a big room beside it ---------- */
+
+/* The strip has the goal, the scale and the buttons. While someone talks, the dialogue box
+   covers the bottom of the room. It only covers legs, and the room never moves.
+   Phones, narrow windows and short windows keep the other layout. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .game-screen {
+    --room-width: min(100vw - 216px, 100vh * 16 / 9);
+    --face: clamp(210px, 39vh, 400px);
+    --face-left: 0px;
+    grid-template: "goal room" auto "scale room" auto "below room" minmax(0, 1fr) / minmax(0, 1fr) var(--room-width);
+    align-content: stretch;
+    background: #ffdcb4 repeating-conic-gradient(#ffd2a4 0 25%, transparent 0 50%) 0 0 / 48px 48px;
+  }
+  .room { align-self: center; width: 100%; box-shadow: 0 0 0 3px var(--ink); }
+
+  .goal { justify-self: center; align-self: start; width: calc(100% - 24px); max-width: 360px; margin-top: 12px; padding: 9px 12px 12px; color: var(--ink); font-size: 26px; text-align: left; background: var(--paper); border: 3px solid var(--ink); }
+  .goal:empty { display: none; }
+
+  .game-screen > .scale { justify-self: center; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: calc(100% - 24px); max-width: 360px; height: 118px; margin-top: 12px; padding: 8px 4px 0; font-size: 17px; background: #4b2340; border: 3px solid var(--ink); }
+  .game-screen > .scale .scale-pan { height: 36px; }
+  /* Five tokens overlap a little, so they can be bigger. One token has more space. */
+  .game-screen > .scale .scale-token { --size: 23px; flex: none; }
+  .game-screen > .scale .scale-token + .scale-token { margin-left: -7px; }
+  .game-screen > .scale .scale-token:only-child { --size: 32px; }
+
+  .below-room { grid-area: 1 / 1 / -1 / -1; align-self: end; height: 172px; }
+  .below-room:has(.talk-box[hidden]) { grid-area: below; align-self: stretch; height: auto; }
+  .actions { padding: 15px 12px; }
+  .action-buttons { flex-direction: column; align-items: center; gap: 8px; }
+  .action-button { width: 100%; max-width: 360px; padding: 6px 8px 8px; font-size: 25px; }
+  .controls { color: var(--ink); font-size: 21px; }
+
+  /* Minigames cover the room, and leave the strip. */
+  .panel { grid-area: room; border-width: 0 0 0 3px; }
+}
