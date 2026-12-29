@@ -3176,12 +3176,12 @@ body::after {
 }
 
 
-/* ---------- Kyla's own phone ---------- */
+/* ---------- The purple phone ---------- */
 
-/* Only the phone with the "Notifications" button is Kyla's. Remi's second post keeps the old frame.
+/* Kyla's phone and Remi's second post use the same purple phone.
    The frame is stretched around the screen, but its corners, the notch and the small icons keep their shape.
    "--dot" is the size of one dot of the pictures. Small screens use a smaller one, so the words get more space. */
-.phone:has(> .phone-list-button) {
+.phone-play > .phone {
   --dot: 2px;
   --icons: 46px;
   position: relative;
@@ -3195,7 +3195,7 @@ body::after {
   border-image: none;
 }
 /* The screen, with the notch at the top and the row of icons at the bottom. It ends under the frame. */
-.phone:has(> .phone-list-button)::before {
+.phone-play > .phone::before {
   content: "";
   position: absolute;
   z-index: -2;
@@ -3211,7 +3211,7 @@ body::after {
   image-rendering: pixelated;
 }
 /* The purple frame. */
-.phone:has(> .phone-list-button)::after {
+.phone-play > .phone::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -3240,52 +3240,52 @@ body::after {
 .phone > .phone-list-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #4b2a86; }
 
 /* The post and the notifications are white cards with a soft purple shadow. */
-.phone-list-button ~ .phone-post, .phone-list .phone-notification, .phone-list .phone-notification:hover {
+.phone > .phone-post, .phone-list .phone-notification, .phone-list .phone-notification:hover {
   border: 2px solid #cfcfe6;
   border-radius: 10px;
   box-shadow: 0 4px 0 #cfcfe6;
 }
-.phone-list-button ~ .phone-post { padding: 10px 12px 13px; }
+.phone > .phone-post { padding: 10px 12px 13px; }
 .phone-list .phone-notification + .phone-notification { margin-top: 8px; }
 .phone-list { padding-bottom: 5px; }
 
 /* Short screens: no icons at the bottom, so there is more space for the words. */
 @media (max-height: 700px) {
-  .phone:has(> .phone-list-button) { --icons: 0px; }
-  .phone:has(> .phone-list-button)::before { background-size: min(var(--dot) * 94, 100% - var(--dot) * 94) auto, calc(var(--dot) * 31) auto, 0 0, 0 0, 0 0, auto; }
+  .phone-play > .phone { --icons: 0px; }
+  .phone-play > .phone::before { background-size: min(var(--dot) * 94, 100% - var(--dot) * 94) auto, calc(var(--dot) * 31) auto, 0 0, 0 0, 0 0, auto; }
 }
 @media (max-height: 700px) and (max-width: 420px) {
-  .phone:has(> .phone-list-button) { --dot: 1.5px; gap: 7px; }
+  .phone-play > .phone { --dot: 1.5px; gap: 7px; }
 }
 /* The shortest screens: a thin frame, and less space around the words. */
 @media (max-height: 590px) {
-  .phone:has(> .phone-list-button) { --dot: 1px; gap: 6px; width: min(460px, 100%); padding: 25px 19px 14px; }
-  .phone-list-button ~ .phone-post { padding: 4px 8px 6px; }
+  .phone-play > .phone { --dot: 1px; gap: 6px; width: min(460px, 100%); padding: 25px 19px 14px; }
+  .phone > .phone-post { padding: 4px 8px 6px; }
 }
 
 /* Tall screens: a slimmer phone, closer to the shape of a real one. */
 @media (min-height: 700px) {
-  .phone:has(> .phone-list-button) { --dot: 1.7px; width: min(320px, 100%); font-size: 22px; }
-  .phone:has(> .phone-list-button)::before { background-size: min(var(--dot) * 94, 100% - var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
+  .phone-play > .phone { --dot: 1.7px; width: min(320px, 100%); font-size: 22px; }
+  .phone-play > .phone::before { background-size: min(var(--dot) * 94, 100% - var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
 }
 
 /* Laptops: the phone has its real shape and is as high as the screen, and the words are beside it. */
 @media (min-aspect-ratio: 3/2) and (min-height: 560px) {
-  .panel:has(.phone-list-button) {
+  .panel:has(.phone-play) {
     --phone-height: min(100vh - 32px, 760px);
     display: grid;
     grid-template: ". phone" 1fr "heading phone" auto "help phone" auto "row phone" auto ". phone" 1fr / minmax(0, 1fr) auto;
     gap: 20px 44px;
     padding: 0 max(40px, 50% - 470px);
   }
-  .panel:has(.phone-list-button) .panel-heading { grid-area: heading; justify-self: center; }
-  .panel:has(.phone-list-button) .panel-help { grid-area: help; }
-  .panel:has(.phone-list-button) .panel-play { grid-area: phone; align-self: center; }
-  .panel:has(.phone-list-button) .panel-last-row { grid-area: row; flex-direction: column; gap: 14px; min-height: 124px; text-align: center; }
-  .panel:has(.phone-list-button) .panel-message { flex: none; }
+  .panel:has(.phone-play) .panel-heading { grid-area: heading; justify-self: center; }
+  .panel:has(.phone-play) .panel-help { grid-area: help; }
+  .panel:has(.phone-play) .panel-play { grid-area: phone; align-self: center; }
+  .panel:has(.phone-play) .panel-last-row { grid-area: row; flex-direction: column; gap: 14px; min-height: 124px; text-align: center; }
+  .panel:has(.phone-play) .panel-message { flex: none; }
 
   /* The picture of the phone is 200 wide and 397 high. */
-  .phone:has(> .phone-list-button) {
+  .phone-play > .phone {
     --dot: calc(var(--phone-height) / 397);
     --icons: calc(var(--dot) * 24);
     gap: 8px;
@@ -3295,8 +3295,15 @@ body::after {
     padding: calc(var(--dot) * 28) calc(var(--dot) * 13 + 11px) calc(var(--dot) * 13 + var(--icons) + 6px);
     font-size: clamp(20px, var(--dot) * 13, 25px);
   }
-  .phone:has(> .phone-list-button)::before { background-size: calc(var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
+  .phone-play > .phone::before { background-size: calc(var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
   .phone > .phone-list-button, .phone > .phone-list-button:hover { font-size: 1em; }
+
+  /* Remi's second post has no words beside it, so the phone is in the middle and Continue is on its right. */
+  .panel:has(.phone-play):not(:has(.phone-list-button)) {
+    grid-template: "heading phone row" 1fr / minmax(0, 1fr) auto minmax(0, 1fr);
+    padding: 0 40px;
+  }
+  .panel:has(.phone-play):not(:has(.phone-list-button)) .panel-last-row { align-self: center; justify-self: start; }
 }
 
 
