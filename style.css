@@ -3642,3 +3642,12 @@ body::after {
 
 /* Trish has spiral eyes on the lines where story.js says mood: "shocked". */
 .talk-box .talk-picture[data-character="trish"][data-mood="shocked"] { background-image: url("images/talk-trish-shocked.png"); }
+
+
+/* ---------- The Sound button ---------- */
+
+/* On laptops it is in the top right corner, so it does not cover the words on the left.
+   With the CCTV pictures and Kyla's phone it stays in the bottom left corner, because the top right one is full. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .panel:not(:has(.footage-time, .phone-list-button)) ~ .sound-button { top: 8px; right: 8px; bottom: auto; left: auto; }
+}
