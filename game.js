@@ -488,7 +488,9 @@ function talkTo(id) {
   if (currentStop().startWith === id) {
     playBeats(currentStop().beats, finishStop);
   } else {
-    playBeats([{ who: "remi", say: STORY.shared.busy }], null);
+    // Not the person in the goal. They may still have something to say.
+    const chat = (currentStop().chats || {})[id];
+    playBeats([chat ? { who: id, say: chat } : { who: "remi", say: STORY.shared.busy }], null);
   }
 }
 

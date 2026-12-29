@@ -438,6 +438,8 @@ const STORY = {
 // "people" says who is there, and where they stand. 0 is the left edge, and 100 is the right edge.
 // "startWith" is the person the player must talk to, or the thing to look at.
 // Without it, the part starts by itself.
+// "chats" is what other people say if the player talks to them during this part.
+// It does not change the story. Someone with no line here makes Remi say "Let's keep going."
 // "onEnter" happens once, when the player first walks in.
 // "beats" are the things that happen, from top to bottom:
 //   cards:  text cards, shown one at a time
@@ -499,6 +501,12 @@ const STOPS = [
     goal: "Talk to Paolo in the classroom.",
     people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
     startWith: "paolo",
+    chats: {
+      mika: "I'll wait here. Please hurry. 4:00 is really soon.",
+      trish: "Are you here about Mika? This is the biggest thing that's EVER happened!",
+      kyla: "One sec. I'm replying to someone.",
+      bea: "If this is about Mika, please start with Paolo. One at a time."
+    },
     onEnter: [{ hum: [3, 1, 4, 2] }],
     beats: [
       { who: "paolo", say: "Yeah, I heard. Mika was in the faculty room. Alone. For eleven minutes.", weigh: "paolo" },
@@ -515,6 +523,11 @@ const STOPS = [
     goal: "Ask Kyla about the picture.",
     people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
     startWith: "kyla",
+    chats: {
+      paolo: "Sorry, that's all I know. I just got the picture from Jun.",
+      trish: "My phone hasn't stopped buzzing since lunch!",
+      bea: "I was reading at lunch. Then everyone started talking at once."
+    },
     beats: [
       { who: "kyla", look: "normal", say: "You want to know where it came from? Good luck. It's a screenshot of a screenshot of a screenshot." },
       { who: "trish", say: "It's been sent around so much! Nobody remembers who had it first!" },
@@ -527,6 +540,12 @@ const STOPS = [
     goal: "Find Ms. Reyes in the faculty room.",
     people: { reyes: 55 },
     startWith: "reyes",
+    chats: {
+      paolo: "There's a camera in here? I hope it didn't see me eating in class.",
+      trish: "Wait, we're on CAMERA? How was my hair?!",
+      kyla: "Good luck. I can't even find my own messages from lunch.",
+      bea: "Ms. Reyes is in the faculty room. Be polite, and tell her why you need it."
+    },
     beats: [
       { who: "reyes", say: "The classroom camera? Why do you need to see it?" },
       { choice: ["To find out how this spread.", "To help Mika."] },
@@ -540,6 +559,9 @@ const STOPS = [
     goal: "Show the slip to the guard in the security room.",
     people: { guard: 55 },
     startWith: "guard",
+    chats: {
+      reyes: "Don't lose that slip. And remember, lunch break only."
+    },
     beats: [
       { who: "guard", say: "Sorry, students can't watch the footage." },
       { choice: ["Ms. Reyes signed a slip.", "We have permission. Here."] },
@@ -547,7 +569,10 @@ const STOPS = [
       { who: "guard", say: "I only started at noon, so I can't tell you much." },
       { who: "guard", say: "We only have cameras in the classrooms, and this old one just saves a picture every few minutes." },
       { who: "remi", say: "Only the classrooms? Okay. Good." },
-      { minigame: "footage" }
+      { minigame: "footage" },
+      { who: "guard", say: "Hmph. All that fuss, and it came from one phone." },
+      { who: "guard", say: "Go talk to that student. And no running in the hallway." },
+      { who: "guard", say: "...Good luck." }
     ]
   },
   {
@@ -556,6 +581,12 @@ const STOPS = [
     goal: "Go back to Kyla in the classroom.",
     people: { paolo: 24, trish: 36, kyla: 65, bea: 76 },
     startWith: "kyla",
+    chats: {
+      guard: "Still here? That student isn't going to come to you.",
+      paolo: "Did the camera help? I never asked where Jun got it.",
+      trish: "You saw the footage?! What was I DOING?",
+      bea: "I only looked at what Kyla showed me. I should have asked more."
+    },
     beats: [
       { who: "kyla", say: "Okay, so it started with me. But the post is gone. This screenshot is all I have." },
       { minigame: "phone" },
@@ -588,6 +619,13 @@ const STOPS = [
     goal: "Talk to Mr. Ramos in the computer room.",
     people: { ramos: 45, jun: 78 },
     startWith: "ramos",
+    chats: {
+      paolo: "It was just one post. And I was so sure.",
+      trish: "I feel terrible! I sent it to EVERYONE!",
+      kyla: "From now on, I'm tapping \"See more\" on everything.",
+      bea: "Check the school folder. Records don't guess.",
+      jun: "Huh? Oh. I'm awake. You should talk to Mr. Ramos first."
+    },
     beats: [
       { who: "ramos", say: "The exam folder? I've been asking about it all day. People sent me these records." },
       { who: "jun", say: "I'm drawing it as a comic for the school paper. I started with what everyone's saying." },
@@ -620,6 +658,10 @@ const STOPS = [
     goal: "Find Mika outside the faculty room.",
     people: { mika: 76 },
     startWith: "mika",
+    chats: {
+      ramos: "Tell Mika the good news. I'll keep these records safe.",
+      jun: "Now I have to redraw the whole comic. It's a better story, though."
+    },
     beats: [
       { who: "mika", say: "So the folder was open all night? Then nobody needed to steal anything!" },
       { who: "mika", say: "But I still don't know who wrote that post. They knew it was the lab key." },
@@ -636,6 +678,9 @@ const STOPS = [
     goal: "Look at the logbook.",
     people: { mika: 76 },
     startWith: "logbook",
+    chats: {
+      mika: "You look first. I'm too nervous."
+    },
     beats: [
       { logbook: true },
       { who: "mika", say: "Someone was out here the whole time? Oh no. I was humming in there." },
