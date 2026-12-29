@@ -445,6 +445,7 @@ const STORY = {
 //   cards:  text cards, shown one at a time
 //   say:    one line of dialogue. "look" changes Remi's picture from this line on.
 //           It can be "worried", "scared" or "normal".
+//           "mood" changes the picture for that one line only, like "shocked" for Trish, and works in "chats" too.
 //           "weigh" is the person who lands on the left side of the small scale with this line.
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
@@ -512,7 +513,7 @@ const STOPS = [
       { who: "paolo", say: "Yeah, I heard. Mika was in the faculty room. Alone. For eleven minutes.", weigh: "paolo" },
       { choice: ["Did you see it yourself?", "How do you know?"] },
       { who: "paolo", say: "Jun sent me a picture of a post. I didn't see it myself.", weigh: "jun" },
-      { who: "trish", say: "I have it too! And Bea! And Kyla! Everyone does!" },
+      { who: "trish", mood: "shocked", say: "I have it too! And Bea! And Kyla! Everyone does!" },
       { scale: 1 },
       { who: "remi", look: "worried", say: "Five people. That looks really bad for Mika." }
     ]
@@ -525,12 +526,12 @@ const STOPS = [
     startWith: "kyla",
     chats: {
       paolo: "Sorry, that's all I know. I just got the picture from Jun.",
-      trish: "My phone hasn't stopped buzzing since lunch!",
+      trish: { mood: "shocked", say: "My phone hasn't stopped buzzing since lunch!" },
       bea: "I was reading at lunch. Then everyone started talking at once."
     },
     beats: [
       { who: "kyla", look: "normal", say: "You want to know where it came from? Good luck. It's a screenshot of a screenshot of a screenshot." },
-      { who: "trish", say: "It's been sent around so much! Nobody remembers who had it first!" },
+      { who: "trish", mood: "shocked", say: "It's been sent around so much! Nobody remembers who had it first!" },
       { who: "bea", say: "The classroom camera was on at lunch. Ask Ms. Reyes." }
     ]
   },
@@ -542,7 +543,7 @@ const STOPS = [
     startWith: "reyes",
     chats: {
       paolo: "There's a camera in here? I hope it didn't see me eating in class.",
-      trish: "Wait, we're on CAMERA? How was my hair?!",
+      trish: { mood: "shocked", say: "Wait, we're on CAMERA? How was my hair?!" },
       kyla: "Good luck. I can't even find my own messages from lunch.",
       bea: "Ms. Reyes is in the faculty room. Be polite, and tell her why you need it."
     },
@@ -584,14 +585,14 @@ const STOPS = [
     chats: {
       guard: "Still here? That student isn't going to come to you.",
       paolo: "Did the camera help? I never asked where Jun got it.",
-      trish: "You saw the footage?! What was I DOING?",
+      trish: { mood: "shocked", say: "You saw the footage?! What was I DOING?" },
       bea: "I only looked at what Kyla showed me. I should have asked more."
     },
     beats: [
       { who: "kyla", say: "Okay, so it started with me. But the post is gone. This screenshot is all I have." },
       { minigame: "phone" },
       { who: "kyla", say: "I never tapped \"See more\". I just took a screenshot." },
-      { who: "trish", say: "I sent it to everyone. I didn't read the rest either." },
+      { who: "trish", mood: "shocked", say: "I sent it to everyone. I didn't read the rest either." },
       { who: "bea", say: "So nobody in here actually saw anything." },
       {
         notebook: {
@@ -621,7 +622,7 @@ const STOPS = [
     startWith: "ramos",
     chats: {
       paolo: "It was just one post. And I was so sure.",
-      trish: "I feel terrible! I sent it to EVERYONE!",
+      trish: { mood: "shocked", say: "I feel terrible! I sent it to EVERYONE!" },
       kyla: "From now on, I'm tapping \"See more\" on everything.",
       bea: "Check the school folder. Records don't guess.",
       jun: "Huh? Oh. I'm awake. You should talk to Mr. Ramos first."

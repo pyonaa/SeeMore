@@ -490,7 +490,9 @@ function talkTo(id) {
   } else {
     // Not the person in the goal. They may still have something to say.
     const chat = (currentStop().chats || {})[id];
-    playBeats([chat ? { who: id, say: chat } : { who: "remi", say: STORY.shared.busy }], null);
+    // A chat is only words, or words with a "mood".
+    const line = typeof chat === "string" ? { say: chat } : chat;
+    playBeats([line ? { who: id, say: line.say, mood: line.mood } : { who: "remi", say: STORY.shared.busy }], null);
   }
 }
 
@@ -591,6 +593,8 @@ function showLine(beat) {
   }
   find("talk").classList.toggle("is-card", !beat.who);
   find("talk-picture").dataset.character = beat.who || "";
+  // A mood is only for this one line. style.css picks the picture.
+  find("talk-picture").dataset.mood = beat.mood || "";
   find("talk-name").textContent = STORY.characters[beat.who] || "";
   find("talk-line").textContent = beat.say;
 

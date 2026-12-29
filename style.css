@@ -2212,7 +2212,7 @@ body::after {
     url("images/talk-mika.png") url("images/talk-remi.png") url("images/talk-paolo.png") url("images/talk-trish.png")
     url("images/talk-kyla.png") url("images/talk-bea.png") url("images/talk-jun.png") url("images/talk-ramos.png")
     url("images/talk-reyes.png") url("images/talk-guard.png") url("images/talk-player.png")
-    url("images/talk-mika-worried.png") url("images/talk-remi-worried.png") url("images/talk-remi-scared.png")
+    url("images/talk-mika-worried.png") url("images/talk-remi-worried.png") url("images/talk-remi-scared.png") url("images/talk-trish-shocked.png")
     url("images/camera-1.png") url("images/camera-2.png") url("images/camera-3.png") url("images/camera-4.png")
     url("images/camera-5.png") url("images/camera-6.png") url("images/camera-7.png") url("images/camera-8.png")
     url("images/cctv-screen.png") url("images/cctv-frame.png") url("images/cctv-button.png");
@@ -3631,3 +3631,7 @@ body::after {
 @media (min-aspect-ratio: 3/2) and (min-height: 560px) {
   .game-screen { --stage: calc(var(--room-height) * 0.63); }
 }
+
+
+/* Trish has spiral eyes on the lines where story.js says mood: "shocked". */
+.talk-box .talk-picture[data-character="trish"][data-mood="shocked"] { background-image: url("images/talk-trish-shocked.png"); }
