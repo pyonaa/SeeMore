@@ -3107,3 +3107,67 @@ body::after {
 @media (max-width: 360px) {
   .footage-picture[data-picture="5"] .footage-person[data-character="jun"] .footage-name { left: 0; transform: none; }
 }
+
+
+/* ---------- No name signs, and a clearer dialogue page ---------- */
+
+/* The names above people are hidden. The buttons and the ribbon already say who is who. */
+.person-name { display: none; }
+
+/* The page has a gold border and no lines behind the words, so it is easier to see and read. */
+.talk-box { inset: 0 14px 14px; padding-top: 28px; }
+.talk-box::before {
+  background:
+    /* Hides the first hole, because the ribbon would cover half of it. */
+    linear-gradient(#fffdf4 0 0) 0 0 / calc(var(--margin) - 3px) 30px no-repeat,
+    radial-gradient(circle at 50% 50%, #8a5a6a 0 4px, var(--ink) 4.5px 6px, #0000 6.5px) calc((var(--margin) - 21px) / 2) 0 / 18px 36px no-repeat space,
+    linear-gradient(#f2a0a8 0 0) calc(var(--margin) - 3px) 0 / 3px 100% no-repeat,
+    #fffdf4;
+  box-shadow: 0 0 0 4px var(--ink), 0 0 0 9px #ffc23d, 0 0 0 13px var(--ink);
+}
+.talk-box .talk-words { font-size: 27px; line-height: 30px; }
+
+/* The ribbon is on the left now, so its small cut is on the right end. */
+.talk-box .talk-name {
+  right: auto;
+  left: 14px;
+  padding: 5px 36px 8px 16px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%);
+}
+
+/* The pointer goes from the page up to the person who talks. It has the same border as the page.
+   Cards that nobody says do not have one. */
+.talk-box:not(.is-card) .talk-words::before {
+  content: "";
+  position: absolute;
+  right: calc(var(--stage) * 0.3 - 40px);
+  bottom: calc(100% - 6px);
+  width: 120px;
+  height: 66px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 66'%3E%3Cg fill='none' stroke-miterlimit='9'%3E%3Cpath d='M-20 60H32L70 26L76 60H140' stroke='%233a1826' stroke-width='26'/%3E%3Cpath d='M-20 60H32L70 26L76 60H140' stroke='%23ffc23d' stroke-width='18'/%3E%3Cpath d='M-20 60H32L70 26L76 60H140' stroke='%233a1826' stroke-width='8'/%3E%3C/g%3E%3Cpath d='M-20 60H32L70 26L76 60H140V80H-20z' fill='%23fffdf4'/%3E%3C/svg%3E") no-repeat;
+  pointer-events: none;
+}
+
+/* Small phones: smaller words, so the longest line still fits. */
+@media (max-width: 375px) {
+  .talk-box .talk-words { font-size: 24px; line-height: 26px; }
+}
+@media (max-width: 350px) {
+  .talk-box { padding-top: 23px; }
+  .talk-box .talk-words { font-size: 20px; line-height: 20px; }
+}
+/* Wide screens. */
+@media (min-aspect-ratio: 1/1) {
+  .talk-box .talk-words { font-size: 29px; line-height: 31px; }
+  .talk-box .talk-name { padding: 6px 44px 9px 20px; }
+}
+/* Phones turned sideways. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .talk-box .talk-words { font-size: 25px; line-height: 27px; }
+}
+/* Laptops: the page is a little higher, and the words are bigger. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .talk-box { inset: auto 24px 22px; height: clamp(184px, var(--room-height) * 0.3, 300px); padding-top: calc(var(--room-height) * 0.052); }
+  .talk-box .talk-words { padding-right: 130px; font-size: clamp(31px, var(--room-height) * 0.057, 54px); line-height: 1.12; }
+  .talk-box .talk-name { font-size: clamp(29px, var(--room-height) * 0.05, 46px); }
+}
