@@ -50,6 +50,54 @@ const SCALE_STAGES = {
 // How high each note sounds. A bigger number is a higher sound.
 const NOTE_SOUNDS = { 1: 262, 2: 294, 3: 330, 4: 392 };
 
+// The background music. "casual" is for everyday scenes, and "tense" is for looking for answers.
+// "step" is how long one note place lasts, in seconds. The lines of a song play at the same time.
+// "-" is a quiet place, and "|" only makes the notes easier to read.
+// "loudness" and "fade" are for one note. "fade" is how many seconds it takes to go away.
+const SONGS = {
+  casual: {
+    step: 0.34,
+    lines: [
+      {
+        shape: "sine", loudness: 0.4, fade: 1.6,
+        notes: "A5 - - - F5 - - - | E5 - - - - - D5 - | F5 - - - C5 - - - | B4 - - - - - - - | A4 - - - C5 - E5 - | D5 - - - - - B4 - | C5 - - - A4 - - - | E5 - - - - - - -"
+      },
+      {
+        shape: "triangle", loudness: 0.2, fade: 0.8,
+        notes: "D4 A4 C5 F4 A4 C5 F4 A4 | G3 D4 F4 B4 D4 F4 B4 D4 | D4 A4 C5 F4 A4 C5 F4 A4 | G3 D4 F4 B4 D4 F4 B4 D4 | F3 C4 E4 A4 C4 E4 A4 C4 | G3 D4 F4 B4 D4 F4 B4 D4 | A3 E4 G4 C5 E4 G4 C5 E4 | A3 E4 G4 D5 E4 G4 C#5 E4"
+      },
+      {
+        shape: "sine", loudness: 0.4, fade: 2.2,
+        notes: "D3 - - - - - - - | G2 - - - - - - - | D3 - - - - - - - | G2 - - - - - - - | F2 - - - - - - - | G2 - - - - - - - | A2 - - - - - - - | A2 - - - - - - -"
+      }
+    ]
+  },
+  tense: {
+    step: 0.21,
+    lines: [
+      {
+        shape: "sine", loudness: 0.4, fade: 1.1,
+        notes: "E5 - G5 - F#5 - | B4 - - - - - | C5 - E5 - D#5 - | B4 - - - - - | A4 - C5 - B4 - | G4 - - - E4 - | F#4 - A4 - G4 - | F#4 - - - B4 - | E5 - G5 - F#5 - | B5 - - - - - | A5 - G5 - E5 - | F#5 - - - - - | C5 - E5 - D#5 - | F#5 - - - D#5 - | E5 - - - - - | - - B4 - D#5 -"
+      },
+      {
+        shape: "sine", loudness: 0.42, fade: 0.9,
+        notes: "E3 - - - - - | G3 - - - - - | A2 - - - - - | E3 - - - - - | A2 - - - - - | E3 - - - - - | B2 - - - - - | B2 - - - - - | E3 - - - - - | G3 - - - - - | A2 - - - - - | B2 - - - - - | A2 - - - - - | B2 - - - - - | E3 - - - - - | B2 - - - - -"
+      },
+      {
+        shape: "triangle", loudness: 0.11, fade: 0.35,
+        notes: "- - B3 - B3 - | - - B3 - B3 - | - - C4 - C4 - | - - B3 - B3 - | - - C4 - C4 - | - - B3 - B3 - | - - A3 - A3 - | - - D#4 - D#4 - | - - B3 - B3 - | - - B3 - B3 - | - - C4 - C4 - | - - D#4 - D#4 - | - - C4 - C4 - | - - D#4 - D#4 - | - - G3 - G3 - | - - A3 - A3 -"
+      }
+    ]
+  }
+};
+
+// How loud a whole song is, and how loud it is while Remi hums.
+const MUSIC_LOUDNESS = 0.16;
+const SOFT_MUSIC_LOUDNESS = 0.06;
+
+// The time between two footsteps, in seconds. The walking pictures use the same time.
+const TIME_BETWEEN_STEPS = 0.3;
+
 // The player's progress. "stop" is the position in the STOPS list. The first one is 0.
 // "part" is the part of the hallway, and it is empty (null) in the other rooms.
 // "notes" are the notes saved in the notebook.
@@ -234,6 +282,9 @@ function drawWalker(person, isWalking) {
 
 let lastTime = 0;
 
+// The time until the next footstep, in seconds.
+let nextStepIn = 0;
+
 // This runs many times each second, just before the screen is drawn again.
 // It measures the time that passed, so walking is the same speed on every device.
 function everyFrame(time) {
@@ -244,6 +295,13 @@ function everyFrame(time) {
   const playerWasAt = player.x;
   movePlayer(distance);
   const playerIsWalking = player.x !== playerWasAt;
+
+  // Only the player's steps make a sound. The first one comes soon after they start to walk.
+  nextStepIn = playerIsWalking ? nextStepIn - seconds : TIME_BETWEEN_STEPS / 3;
+  if (nextStepIn <= 0) {
+    nextStepIn = nextStepIn + TIME_BETWEEN_STEPS;
+    playFootstep();
+  }
 
   const remiWasAt = remi.x;
   moveRemi(distance, playerIsWalking);
@@ -464,6 +522,7 @@ function openDoor(id) {
     return;
   }
 
+  playDoor();
   const cameFrom = progress.place;
   find("controls").hidden = true;
   if (id === "hallway") {
@@ -553,6 +612,10 @@ function nextBeat() {
   } else if (beat.scale) {
     openPanel();
     showScale(beat.scale);
+  } else if (beat.music) {
+    storyMusic = beat.music;
+    changeMusic();
+    nextBeat();
   } else if (beat.slip) {
     openPanel();
     showSlip();
@@ -763,17 +826,191 @@ function showPost() {
 }
 
 
-// ---------- Notes ----------
+// ---------- Sound ----------
 
 // The browser's own sound tool. It stays empty (null) if the browser does not have one.
 let sound = null;
 
+// Every sound goes through "allSound", so one button can turn it all on or off.
+// Each song also has its own volume in "songVolumes", so it can get softer by itself.
+let allSound = null;
+const songVolumes = {};
+let isSoundOn = true;
+
+// The song that fits the story now: "casual", "tense", or "off" for no music.
+let storyMusic = "casual";
+// How many times Remi is humming right now.
+let hums = 0;
+
 // Browsers only allow sound after a press, so use this when a button is pressed.
 function turnOnSound() {
-  if (!sound && window.AudioContext) {
-    sound = new AudioContext();
+  if (sound || !window.AudioContext) {
+    return;
   }
+  sound = new AudioContext();
+  allSound = sound.createGain();
+  allSound.gain.value = isSoundOn ? 1 : 0;
+  allSound.connect(sound.destination);
+
+  // Both songs keep playing from now on, but the player only hears one of them.
+  Object.keys(SONGS).forEach(function (name) {
+    const volume = sound.createGain();
+    volume.gain.value = 0;
+    volume.connect(allSound);
+    songVolumes[name] = volume;
+
+    makeSong(SONGS[name], function (recording, length) {
+      const player = sound.createBufferSource();
+      player.buffer = recording;
+      player.loop = true;
+      player.loopStart = length;
+      player.loopEnd = length * 2;
+      player.connect(volume);
+      player.start();
+      changeMusic();
+    });
+  });
 }
+
+// Slowly makes each song as loud as it should be now. This also fades from one song to the other.
+function changeMusic() {
+  Object.keys(songVolumes).forEach(function (name) {
+    const isNow = name === storyMusic;
+    const loudness = !isNow ? 0 : hums > 0 ? SOFT_MUSIC_LOUDNESS : MUSIC_LOUDNESS;
+    songVolumes[name].gain.setTargetAtTime(loudness, sound.currentTime, 0.4);
+  });
+}
+
+function showSoundButton() {
+  find("sound-button").textContent = isSoundOn ? STORY.shared.soundOn : STORY.shared.soundOff;
+}
+
+// This works at any time, even right after new words appear.
+find("sound-button").addEventListener("click", function () {
+  isSoundOn = !isSoundOn;
+  showSoundButton();
+  if (sound) {
+    allSound.gain.setTargetAtTime(isSoundOn ? 1 : 0, sound.currentTime, 0.02);
+  }
+});
+// Without this, a click would take the keyboard away from "Next".
+find("sound-button").addEventListener("pointerdown", function (event) {
+  event.preventDefault();
+});
+find("sound-button").addEventListener("mousedown", function (event) {
+  event.preventDefault();
+});
+
+// Stop all sound while the player looks at another tab or app.
+document.addEventListener("visibilitychange", function () {
+  if (sound && document.hidden) {
+    sound.suspend();
+  } else if (sound) {
+    sound.resume();
+  }
+});
+
+// Turns a note name, such as "A4" or "C#5", into how high it sounds.
+function noteHeight(name) {
+  const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const steps = names.indexOf(name.slice(0, -1)) - 9 + (Number(name.slice(-1)) - 4) * 12;
+  return 440 * Math.pow(2, steps / 12);
+}
+
+// Makes the whole song once, before it is needed. The browser then repeats it with no gap.
+function makeSong(song, whenReady) {
+  const quality = 22050;
+  const steps = song.lines[0].notes.split(/[\s|]+/).length;
+  const length = steps * song.step;
+
+  // The song is made two times in a row. Only the second one repeats,
+  // because the last notes of the first one are still fading when it starts.
+  const maker = new OfflineAudioContext(1, Math.round(length * 2 * quality), quality);
+  song.lines.forEach(function (line) {
+    line.notes.split(/[\s|]+/).forEach(function (name, position) {
+      if (name === "-") {
+        return;
+      }
+      [0, length].forEach(function (songStart) {
+        const start = songStart + position * song.step;
+        const note = maker.createOscillator();
+        const volume = maker.createGain();
+        note.type = line.shape;
+        note.frequency.value = noteHeight(name);
+        volume.gain.setValueAtTime(0.0001, start);
+        volume.gain.exponentialRampToValueAtTime(line.loudness, start + 0.012);
+        volume.gain.exponentialRampToValueAtTime(0.0001, start + line.fade);
+        note.connect(volume).connect(maker.destination);
+        note.start(start);
+        note.stop(start + line.fade);
+      });
+    });
+  });
+  maker.startRendering().then(function (recording) {
+    whenReady(recording, length);
+  });
+}
+
+// A short burst of noise, like a rustle. "height" is how bright it sounds.
+function playRustle(height, loudness, length, wait) {
+  const start = sound.currentTime + wait;
+  const samples = sound.createBuffer(1, Math.ceil(sound.sampleRate * length), sound.sampleRate);
+  const numbers = samples.getChannelData(0);
+  for (let i = 0; i < numbers.length; i = i + 1) {
+    numbers[i] = Math.random() * 2 - 1;
+  }
+  const rustle = sound.createBufferSource();
+  const filter = sound.createBiquadFilter();
+  const volume = sound.createGain();
+  rustle.buffer = samples;
+  filter.type = "bandpass";
+  filter.frequency.value = height;
+  volume.gain.setValueAtTime(loudness, start);
+  volume.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  rustle.connect(filter).connect(volume).connect(allSound);
+  rustle.start(start);
+}
+
+// A low knock that drops in height.
+function playKnock(height, loudness, length, wait) {
+  const start = sound.currentTime + wait;
+  const knock = sound.createOscillator();
+  const volume = sound.createGain();
+  knock.type = "triangle";
+  knock.frequency.setValueAtTime(height, start);
+  knock.frequency.exponentialRampToValueAtTime(height / 2, start + length);
+  volume.gain.setValueAtTime(loudness, start);
+  volume.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  knock.connect(volume).connect(allSound);
+  knock.start(start);
+  knock.stop(start + length);
+}
+
+// Left and right feet sound a little different.
+let isLeftFoot = false;
+function playFootstep() {
+  if (!sound) {
+    return;
+  }
+  isLeftFoot = !isLeftFoot;
+  playKnock(isLeftFoot ? 460 : 400, 0.06, 0.06, 0);
+  playRustle(isLeftFoot ? 1100 : 900, 0.2, 0.05, 0);
+}
+
+// The handle clicks two times, and then the door shuts softly.
+function playDoor() {
+  if (!sound) {
+    return;
+  }
+  playRustle(2600, 0.3, 0.025, 0);
+  playRustle(1900, 0.3, 0.03, 0.09);
+  playKnock(170, 0.14, 0.16, 0.3);
+  playKnock(480, 0.12, 0.1, 0.3);
+  playRustle(700, 0.35, 0.12, 0.3);
+}
+
+
+// ---------- Notes ----------
 
 // Plays one note that fades away. A bigger "loudness" is louder.
 function playNote(number, loudness) {
@@ -786,7 +1023,7 @@ function playNote(number, loudness) {
   note.frequency.value = NOTE_SOUNDS[number];
   volume.gain.setValueAtTime(loudness, sound.currentTime);
   volume.gain.exponentialRampToValueAtTime(0.001, sound.currentTime + 0.4);
-  note.connect(volume).connect(sound.destination);
+  note.connect(volume).connect(allSound);
   note.start();
   note.stop(sound.currentTime + 0.45);
 }
@@ -794,6 +1031,10 @@ function playNote(number, loudness) {
 // Notes float above Remi, one at a time. The player can keep walking.
 // "whenGone" is what to do after the last one is gone. It can be left out.
 function showNotes(numbers, whenGone) {
+  // The music gets softer until the last note is gone.
+  hums = hums + 1;
+  changeMusic();
+
   numbers.forEach(function (number, position) {
     setTimeout(function () {
       const note = makeText("span", "note", "");
@@ -805,8 +1046,12 @@ function showNotes(numbers, whenGone) {
       // The note is gone after 1.8 seconds.
       setTimeout(function () {
         note.remove();
-        if (whenGone && position === numbers.length - 1) {
-          whenGone();
+        if (position === numbers.length - 1) {
+          hums = hums - 1;
+          changeMusic();
+          if (whenGone) {
+            whenGone();
+          }
         }
       }, 1800);
     }, 500 + position * 700);
@@ -958,6 +1203,7 @@ find("title-line").textContent = STORY.titleLine;
 find("title-start").textContent = STORY.startButton;
 find("talk-next").textContent = STORY.shared.next;
 find("controls").textContent = STORY.shared.controls;
+showSoundButton();
 find("scale-left-label").textContent = STORY.shared.scaleLeft;
 find("scale-right-label").textContent = STORY.shared.scaleRight;
 find("final-scale-left-label").textContent = STORY.final.scaleLeft;

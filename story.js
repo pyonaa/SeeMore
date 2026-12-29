@@ -56,7 +56,10 @@ const STORY = {
     unknownMark: "?",
     notebook: "What goes in your notebook?",
     saved: "Saved to your notebook.",
-    continue: "Continue"
+    continue: "Continue",
+    // The button for the music and all other sounds.
+    soundOn: "Sound: on",
+    soundOff: "Sound: off"
   },
 
   // The paper that Ms. Reyes gives the player.
@@ -452,6 +455,7 @@ const STORY = {
 //   choice: two buttons. Both lead to the next beat.
 //   hum:    notes that float above Remi. In "beats", the next beat waits until they are gone.
 //   slip:   shows the permission slip
+//   music:  changes the music to "casual" or "tense", or stops it with "off". It starts as "casual".
 //   scale:  moves the evidence scale to a stage. Stages 1 to 5 open in the panel.
 //           Stage 0 only shows the small scale, with nobody on it yet.
 //   minigame: starts a minigame by its name. "part" says which part of it.
@@ -572,6 +576,7 @@ const STOPS = [
       { who: "guard", say: "I only started at noon, so I can't tell you much." },
       { who: "guard", say: "We only have cameras in the classrooms, and this old one just saves a picture every few minutes." },
       { who: "remi", say: "Only the classrooms? Okay. Good." },
+      { music: "tense" },
       { minigame: "footage" },
       { who: "guard", say: "Hmph. All that fuss, and it came from one phone." },
       { who: "guard", say: "Go talk to that student. And no running in the hallway." },
@@ -593,6 +598,7 @@ const STOPS = [
     beats: [
       { who: "kyla", say: "Okay, so it started with me. But the post is gone. This screenshot is all I have." },
       { minigame: "phone" },
+      { music: "casual" },
       { who: "kyla", say: "I never tapped \"See more\". I just took a screenshot." },
       { who: "trish", mood: "shocked", say: "I sent it to everyone. I didn't read the rest either." },
       { who: "bea", say: "So nobody in here actually saw anything." },
@@ -667,6 +673,7 @@ const STOPS = [
     },
     beats: [
       { who: "mika", say: "So the folder was open all night? Then nobody needed to steal anything!" },
+      { music: "tense" },
       { who: "mika", say: "But I still don't know who wrote that post. They knew it was the lab key." },
       { who: "remi", say: "You're cleared! Isn't that enough?" },
       { who: "mika", say: "The logbook is right there. Maybe they signed it." },
@@ -689,6 +696,8 @@ const STOPS = [
       { who: "mika", say: "Someone was out here the whole time? Oh no. I was humming in there." },
       { who: "mika", say: "I get nervous when I wait, so I made up a tune. I haven't hummed it for anyone." },
       { choice: ["Can I hear it?", "How does it go?"] },
+      // No music from here until the hearing is over, so the player can hear the tune.
+      { music: "off" },
       { minigame: "rhythm", part: 1 },
       { who: "mika", say: "That's the first half. The ending is my favorite part. It goes..." },
       { hum: [3, 1, 4, 2] },
@@ -726,6 +735,7 @@ const STOPS = [
       { who: "remi", say: "I know. This time, I'm putting my name on it." },
 
       // After the hearing.
+      { music: "casual" },
       {
         cards: [
           "4:00 PM. Remi tells the truth at the hearing. The accusation is dropped.",

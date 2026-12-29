@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>See more...</title>
+  <link rel="icon" href="images/icon.png">
   <!-- A simple starter look, with plain shapes where there is no art yet.
        style.css loads after this, so it can change anything here. -->
   <style>
@@ -33,6 +34,8 @@
       -webkit-user-select: none;
       user-select: none;
     }
+    /* The Sound button is small, in the bottom left corner. */
+    .sound-button { position: absolute; z-index: 4; left: 6px; bottom: 5px; padding: 3px 8px 5px; color: #3a1826; font: inherit; font-size: 15px; line-height: 1; background: #fff9ec; border: 2px solid #3a1826; cursor: pointer; }
     .goal { grid-area: goal; align-self: center; padding: 0 12px; color: #fff9ec; font-size: 23px; line-height: 1.05; text-align: center; }
     .room { grid-area: room; position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; cursor: pointer; touch-action: manipulation; }
 
@@ -496,6 +499,8 @@
       <!-- Covers the room and the dialogue during minigames and notebook choices.
            minigames.js and game.js fill it in -->
       <div id="panel" class="panel" tabindex="-1" hidden></div>
+
+      <button id="sound-button" class="sound-button" type="button"></button>
 
       <!-- The evidence scale -->
       <div id="scale" class="scale" hidden>
