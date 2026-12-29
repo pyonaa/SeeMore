@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/title-logo-still.png" alt="See more..." width="560">
+  <img src="images/readme-logo.png" alt="See more..." width="640">
 </p>
 
 A short pixel mystery game about where rumors start.
@@ -9,7 +9,7 @@ The exam answers leaked, and everyone says Mika took them. Walk around the schoo
 **[Play it in your browser](https://pyonaa.github.io/SeeMore/)** | **[Watch the demo](https://youtu.be/jgwQWCxwpNc)**
 
 <p align="center">
-  <img src="images/title-scene-still.png" alt="Students sitting in a classroom at sunset, drawn in pixel art" width="720">
+  <img src="images/readme-cover.png" alt="The See more... title over students in a classroom at sunset, drawn in pixel art" width="720">
 </p>
 
 ## Why I made it
