@@ -106,10 +106,13 @@ MINIGAMES.rhythm = function (box, whenDone, part) {
   let startTime = 0;
   let isSlower = false;
   let isPlaying = false;
+  // True after the player hits every note once. Then Continue stays, even if they play again.
+  let hasWon = false;
+
+  // Only half of the notes are for the player. Mika plays the others.
+  const total = RHYTHMS[part].length * tune.notes.length;
 
   function showScore() {
-    // Only half of the notes are for the player. Mika plays the others.
-    const total = RHYTHMS[part].length * tune.notes.length;
     score.textContent = words.score.replace("{hits}", hits).replace("{total}", total);
   }
 
@@ -181,7 +184,7 @@ MINIGAMES.rhythm = function (box, whenDone, part) {
         playNote(note.number, 0.12);
         lightUp(note.number);
       } else if (beatsLeft < -BEATS_TO_HIT) {
-        // The player missed this one. That is fine, and the tune goes on.
+        // The player missed this one. The tune goes on, and they can play it again after.
         finishNote(note);
       } else if (beatsLeft < BEATS_TO_REACH_ARROW) {
         note.element.hidden = false;
@@ -198,7 +201,14 @@ MINIGAMES.rhythm = function (box, whenDone, part) {
     } else {
       isPlaying = false;
       turn.textContent = "";
-      parts.solve(tune.done);
+      hasWon = hasWon || hits === total;
+      if (hasWon) {
+        parts.solve(tune.done);
+      } else {
+        // Some notes were missed, so the player plays the tune again.
+        parts.message.textContent = words.missed.replace("{total}", total);
+        playButton.focus({ preventScroll: true });
+      }
     }
   }
 

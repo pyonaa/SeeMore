@@ -382,6 +382,8 @@ const STORY = {
       slowerOn: "Slower: on",
       // The game puts the numbers where {hits} and {total} are.
       score: "Hits: {hits} of {total}",
+      // Shows when the player missed some notes. They need all of them to continue.
+      missed: "Hit all {total} to continue!",
 
       // "notes" is the tune for one round: 1 is left, 2 is down, 3 is up, and 4 is right.
       // "done" shows after the last note.
