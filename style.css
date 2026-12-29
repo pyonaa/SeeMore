@@ -2203,6 +2203,8 @@ body:has(#screen-spread:not([hidden])) {
 body::after {
   content: url("images/phone.png") url("images/phone-kyla.png") url("images/phone-kyla-notch.png")
     url("images/phone-kyla-status.png") url("images/phone-kyla-icons.png")
+    url("images/rhythm-mika.png") url("images/rhythm-cat.png") url("images/rhythm-floor.png") url("images/rhythm-star.png")
+    url("images/rhythm-note-pink.png") url("images/rhythm-note-yellow.png") url("images/rhythm-cherry.png") url("images/rhythm-heart.png")
     url("images/hallway-1.png") url("images/hallway-2.png") url("images/hallway-3.png")
     url("images/classroom-room.png") url("images/computer.png") url("images/faculty.png") url("images/security.png")
     url("images/player-walk.png") url("images/remi-walk.png") url("images/mika-stand.png")
@@ -3295,4 +3297,157 @@ body::after {
   }
   .phone:has(> .phone-list-button)::before { background-size: calc(var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
   .phone > .phone-list-button, .phone > .phone-list-button:hover { font-size: 1em; }
+}
+
+
+/* ---------- Mika's tune: a stage with Mika and a cat ---------- */
+
+/* The wall is peach squares. The floor is pink squares, as high as the last row. */
+.panel:has(.rhythm) {
+  --floor: 84px;
+  background:
+    url("images/rhythm-floor.png") 50% 100% / auto var(--floor) repeat-x,
+    linear-gradient(#a8485f 0 0) 0 calc(100% - var(--floor)) / 100% 3px no-repeat,
+    #ffe0c2 repeating-conic-gradient(#fed3b4 0 25%, #0000 0 50%) 0 0 / 56px 56px;
+}
+.panel:has(.rhythm) .panel-heading {
+  align-self: center;
+  color: #fff6ec;
+  background: #b8486a;
+  border-radius: 12px;
+  box-shadow: inset 0 3px 0 #d4708c, inset 0 -4px 0 #983655, 0 0 0 3px var(--ink), 0 6px 0 3px #f2809a88;
+}
+.panel:has(.rhythm) .panel-heading::before,
+.panel:has(.rhythm) .panel-heading::after { content: ""; display: inline-block; width: 1em; height: 1em; margin: 0 0.45em; vertical-align: -0.14em; background: url("images/rhythm-star.png") center / contain no-repeat; }
+
+/* The lanes have round corners. */
+.rhythm-lane, .rhythm-lane:hover, .rhythm-lane:active { border-radius: 9px; }
+.rhythm-target, .rhythm-number { border-radius: 7px; }
+.rhythm-lane:nth-child(1) { --lane: #fcc3d3; }
+.rhythm-lane:nth-child(2) { --lane: #bddaff; }
+.rhythm-lane:nth-child(3) { --lane: #fde7a9; }
+.rhythm-lane:nth-child(4) { --lane: #c9f0cd; }
+.rhythm-lane, .rhythm-lane:hover, .rhythm-lane:active { background: repeating-linear-gradient(#0000 0 36px, #fff9 36px 39px), var(--lane); box-shadow: var(--outline), 0 9px 0 #f2809a66; }
+
+/* The score is a white sign with a note, and the last word is a small tilted sign with a heart. */
+.rhythm-score { padding: 7px 16px 10px; background: #fff3f1; border-radius: 9px; box-shadow: var(--outline), 0 8px 0 #f2809a66; }
+.rhythm-score::before { content: ""; display: inline-block; width: 25px; height: 25px; margin: -4px 10px -4px 0; vertical-align: middle; background: url("images/rhythm-note-pink.png") center / contain no-repeat; }
+.panel:has(.rhythm) .panel-message:not(:empty) { flex: none; margin-right: auto; padding: 6px 14px 9px; background: #fff3f1; border-radius: 9px; box-shadow: var(--outline); transform: rotate(-3deg); }
+.panel:has(.rhythm) .panel-message:not(:empty)::after { content: ""; display: inline-block; width: 24px; height: 21px; margin: -2px 0 -2px 9px; vertical-align: middle; background: url("images/rhythm-heart.png") center / contain no-repeat; }
+.rhythm-button:first-child::before { content: "▶" / ""; margin-right: 10px; font-size: 0.8em; }
+
+/* Mika is ::before and the cat is ::after. */
+.rhythm { position: relative; --mika: 78px; }
+.rhythm::before, .rhythm::after { content: ""; position: absolute; pointer-events: none; background: center bottom / contain no-repeat; transform-origin: 50% 100%; }
+.rhythm::before { width: var(--mika); aspect-ratio: 236 / 236; background-image: url("images/rhythm-mika.png"); }
+.rhythm::after { background-image: url("images/rhythm-cat.png"); }
+
+/* Four notes wait at Mika's mouth, one for each lane. Nobody can see them until their lane is played. */
+:is(.rhythm-lanes, .rhythm-buttons)::before, :is(.rhythm-lanes, .rhythm-buttons)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: var(--mouth-y);
+  left: var(--mouth-x);
+  width: calc(var(--mika) * 0.27);
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: url("images/rhythm-note-pink.png") center / contain no-repeat;
+}
+.rhythm-lanes::after, .rhythm-buttons::before { --pop-x: 85%; --pop-y: -165%; background-image: url("images/rhythm-note-yellow.png"); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* When a lane is played, Mika leans that way: left, down, up or right. Then Mika swings back.
+     The lean moves only the top, so the hands stay on the edge. */
+  .rhythm::before, .rhythm::after { transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  .rhythm:has(.rhythm-lane.is-on)::before, .rhythm:has(.rhythm-lane.is-on)::after { transition: transform 0.09s ease-out; }
+  .rhythm:has(.rhythm-lane:nth-child(1).is-on)::before { transform: skewX(13deg) scaleY(0.97); }
+  .rhythm:has(.rhythm-lane:nth-child(2).is-on)::before { transform: scale(1.06, 0.87); }
+  .rhythm:has(.rhythm-lane:nth-child(3).is-on)::before { transform: scale(0.96, 1.1); }
+  .rhythm:has(.rhythm-lane:nth-child(4).is-on)::before { transform: skewX(-13deg) scaleY(0.97); }
+  .rhythm:has(.rhythm-lane.is-on)::after { transform: scale(1.03, 0.93); }
+
+  /* The note jumps out when the lane lights up, and floats away after that. */
+  :is(.rhythm-lanes, .rhythm-buttons)::before, :is(.rhythm-lanes, .rhythm-buttons)::after { transform: translate(var(--fly-x), var(--fly-y)) rotate(var(--fly-turn)); transition: transform 0.9s cubic-bezier(0.15, 0.7, 0.4, 1), opacity 0.9s ease-in; }
+  .rhythm-lanes::before  { --pop-x: -175%; --pop-y: -20%; --fly-x: -330%; --fly-y: -230%; --fly-turn: -22deg; }
+  .rhythm-lanes::after   { --pop-x: -85%; --pop-y: -165%; --fly-x: -150%; --fly-y: -380%; --fly-turn: -8deg; }
+  .rhythm-buttons::before { --pop-x: 85%; --pop-y: -165%; --fly-x: 150%; --fly-y: -380%; --fly-turn: 10deg; }
+  .rhythm-buttons::after  { --pop-x: 175%; --pop-y: -20%; --fly-x: 330%; --fly-y: -230%; --fly-turn: 22deg; }
+  .rhythm:has(.rhythm-lane:nth-child(1).is-on) .rhythm-lanes::before,
+  .rhythm:has(.rhythm-lane:nth-child(2).is-on) .rhythm-lanes::after,
+  .rhythm:has(.rhythm-lane:nth-child(3).is-on) .rhythm-buttons::before,
+  .rhythm:has(.rhythm-lane:nth-child(4).is-on) .rhythm-buttons::after { opacity: 1; transform: translate(var(--pop-x), var(--pop-y)) scale(0.75); transition: transform 0.09s ease-out; }
+}
+
+/* Phones: Mika looks over the top of the lanes, and there is no cat. */
+@media not all and (min-aspect-ratio: 3/2) {
+  .rhythm {
+    --mika: 104px;
+    --mouth-x: calc(50% - var(--mika) * 0.135);
+    --mouth-y: calc(var(--mika) * 0.5);
+    grid-template: "turn score" calc(var(--mika) * 0.97) "lanes lanes" minmax(0, 340px) "buttons buttons" auto / 1fr 1fr;
+    row-gap: 5px;
+    font-size: 21px;
+  }
+  .rhythm::before { top: 0; left: calc(50% - var(--mika) / 2); z-index: 1; }
+  .rhythm::after { display: none; }
+  .rhythm-turn, .rhythm-score { align-self: end; margin-bottom: 14px; }
+  .rhythm-turn:not(:empty) { justify-self: start; padding: 4px 9px 7px; background: #fff3f1; border-radius: 9px; box-shadow: var(--outline); }
+  .rhythm-score { justify-self: end; padding: 4px 9px 7px; box-shadow: var(--outline); }
+  .rhythm-score::before { width: 18px; height: 18px; margin-right: 6px; }
+  .panel:has(.rhythm) { padding-top: 14px; }
+}
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  .rhythm { font-size: 18px; }
+  .rhythm-score::before { display: none; }
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .rhythm { --mika: 72px; } }
+@media (max-height: 590px) and (max-aspect-ratio: 1/1) { .rhythm { --mika: 60px; } .rhythm-number { bottom: 3px; left: 3px; width: 22px; padding: 0 0 2px; font-size: 16px; border-width: 2px; } }
+/* The notes stay lower here, so they do not cover the help line. */
+@media (max-aspect-ratio: 3/2) and (prefers-reduced-motion: no-preference) {
+  .rhythm-lanes::before { --fly-x: -330%; --fly-y: -150%; }
+  .rhythm-lanes::after { --pop-y: -140%; --fly-x: -230%; --fly-y: -200%; }
+  .rhythm-buttons::before { --pop-y: -140%; --fly-x: 230%; --fly-y: -200%; }
+  .rhythm-buttons::after { --fly-x: 330%; --fly-y: -150%; }
+}
+/* Sideways phones: Mika is beside the lanes. */
+@media (min-aspect-ratio: 3/2) and (max-height: 559px) {
+  .rhythm { --mika: 104px; --mouth-x: 38px; --mouth-y: 52px; max-width: 800px; padding-left: 122px; }
+  .rhythm::before { left: 0; bottom: 0; }
+  .rhythm::after { display: none; }
+  .rhythm-score { justify-self: end; padding: 3px 10px 5px; }
+}
+
+/* Laptops: Mika and the cat are on the left, and the score is on the right. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .panel:has(.rhythm) {
+    --floor: 92px;
+    padding: 14px 24px 12px;
+    background:
+      url("images/rhythm-note-pink.png") 3% 57% / 46px no-repeat,
+      url("images/rhythm-note-yellow.png") 18% 64% / 48px no-repeat,
+      url("images/rhythm-note-yellow.png") 83% 63% / 50px no-repeat,
+      url("images/rhythm-note-pink.png") 88% 45% / 48px no-repeat,
+      url("images/rhythm-cherry.png") 97% 53% / 76px no-repeat,
+      url("images/rhythm-heart.png") 94% 73% / 56px no-repeat,
+      url("images/rhythm-floor.png") 50% 100% / auto var(--floor) repeat-x,
+      linear-gradient(#a8485f 0 0) 0 calc(100% - var(--floor)) / 100% 4px no-repeat,
+      #ffe0c2 repeating-conic-gradient(#fed3b4 0 25%, #0000 0 50%) 0 0 / 56px 56px;
+  }
+  .rhythm {
+    --mika: min(230px, 28vh, 17vw);
+    --left: clamp(170px, 21%, 250px);
+    grid-template: "turn buttons score" auto "turn lanes score" minmax(0, 1fr) / var(--left) minmax(0, 1fr) var(--left);
+    gap: 16px 22px;
+    max-width: 1180px;
+    height: 100%;
+    padding-bottom: 6px;
+  }
+  .rhythm::before { top: 0; left: calc((var(--left) - var(--mika)) / 2); }
+  .rhythm::after { bottom: 0; left: calc((var(--left) - var(--mika) * 0.86) / 2); width: calc(var(--mika) * 0.86); aspect-ratio: 242 / 163; }
+  .rhythm-turn { align-self: start; justify-self: center; margin-top: calc(var(--mika) + 14px); }
+  .rhythm-turn:not(:empty) { padding: 5px 14px 8px; background: #fff3f1; border-radius: 9px; box-shadow: var(--outline); }
+  .rhythm-score { align-self: start; justify-self: center; margin-top: 34px; text-align: center; white-space: nowrap; }
+  .rhythm { --mouth-x: calc(var(--left) / 2 - var(--mika) * 0.12); --mouth-y: calc(var(--mika) * 0.5); }
 }
