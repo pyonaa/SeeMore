@@ -2203,7 +2203,7 @@ body:has(#screen-spread:not([hidden])) {
 body::after {
   content: url("images/phone.png") url("images/phone-kyla.png") url("images/phone-kyla-notch.png")
     url("images/phone-kyla-status.png") url("images/phone-kyla-icons.png")
-    url("images/rhythm-mika.png") url("images/rhythm-cat.png") url("images/rhythm-floor.png") url("images/rhythm-star.png")
+    url("images/scale-brass.png") url("images/rhythm-mika.png") url("images/rhythm-cat.png") url("images/rhythm-floor.png") url("images/rhythm-star.png")
     url("images/rhythm-note-pink.png") url("images/rhythm-note-yellow.png") url("images/rhythm-cherry.png") url("images/rhythm-heart.png")
     url("images/hallway-1.png") url("images/hallway-2.png") url("images/hallway-3.png")
     url("images/classroom-room.png") url("images/computer.png") url("images/faculty.png") url("images/security.png")
@@ -3450,4 +3450,178 @@ body::after {
   .rhythm-turn:not(:empty) { padding: 5px 14px 8px; background: #fff3f1; border-radius: 9px; box-shadow: var(--outline); }
   .rhythm-score { align-self: start; justify-self: center; margin-top: 34px; text-align: center; white-space: nowrap; }
   .rhythm { --mouth-x: calc(var(--left) / 2 - var(--mika) * 0.12); --mouth-y: calc(var(--mika) * 0.5); }
+}
+
+
+/* ---------- The brass scale ---------- */
+
+/* scale-brass.png has 15 pictures in a row. Number 0 is level. The left side is low from -1 to -7,
+   and the right side is low from 1 to 7. "--tilt" is the number of the picture that shows now.
+   Changing it goes through all the pictures in between, so the scale moves. */
+@property --tilt { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.scale { --tilt: 0; --dot: 2px; }
+.scale[data-tilt="left"] { --tilt: -3; }
+.scale[data-tilt="far-left"] { --tilt: -5; }
+.scale[data-tilt="right"] { --tilt: 5; }
+.scale[data-tilt] .scale-side:nth-child(n) { transform: none; }
+.scale::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: var(--brass-top, 0px);
+  left: calc(50% - var(--dot) * 36);
+  width: calc(var(--dot) * 72);
+  height: calc(var(--dot) * 34);
+  transform: none;
+  background: url("images/scale-brass.png") calc((var(--tilt) + 7) * var(--dot) * -72) 0 / calc(var(--dot) * 1080) 100% no-repeat;
+  image-rendering: pixelated;
+}
+/* The tokens stand on the plates, and go up and down with them. A plate is 27 dots wide. */
+.scale .scale-pan {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--brass-top, 0px) + var(--dot) * (24 - var(--tilt)) - var(--token));
+  left: calc(50% - var(--dot) * 36);
+  width: calc(var(--dot) * 27);
+  height: var(--token);
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+.scale .scale-side:last-child .scale-pan { top: calc(var(--brass-top, 0px) + var(--dot) * (24 + var(--tilt)) - var(--token)); left: calc(50% + var(--dot) * 9); }
+.game-screen > .scale .scale-token, .final-scale .scale-token { --size: var(--token); flex: none; }
+.game-screen > .scale .scale-token + .scale-token, .final-scale .scale-token + .scale-token { margin-left: calc((var(--dot) * 28 - var(--token) * 5) / 4); }
+.game-screen > .scale .scale-token:only-child, .final-scale .scale-token:only-child { --size: calc(var(--token) * 1.25); margin-top: calc(var(--token) * -0.25); }
+
+/* The faded "?" has a plain back, so the chains do not hide it. */
+.game-screen > .scale .scale-token.is-faded[data-character] { background: #4b2340; }
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .game-screen > .scale .scale-token.is-faded[data-character] { background: #fffdf4; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* It swings past the end a little, then settles. */
+  .scale { transition: --tilt 1.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    .scale { transition: --tilt 1.7s linear(0, 0.35 8%, 0.95 20%, 1.2 28%, 1.12 36%, 0.9 47%, 0.92 54%, 1.08 66%, 1.05 74%, 1 84%, 1); }
+  }
+}
+
+/* Upright phones: the scale is in the middle, and the words are on both sides. */
+.game-screen > .scale { --token: 20px; --brass-top: 9px; grid-template-columns: 1fr calc(var(--dot) * 72) 1fr; align-items: center; }
+.game-screen > .scale .scale-side:last-child { grid-column: 3; }
+/* Laptops: the words are under the plates. The scale is as wide as the strip. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .game-screen > .scale {
+    --dot: clamp(2.2px, (100vw - var(--room-width) - 44px) / 72, 4px);
+    --token: calc(var(--dot) * 9.5);
+    --brass-top: 15px;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    height: auto;
+    padding: calc(var(--dot) * 34 + 20px) 4px 8px;
+  }
+  .game-screen > .scale .scale-side:last-child { grid-column: 2; }
+}
+
+/* The final screen: a big scale with the words under it. */
+.scale.final-scale {
+  --dot: min(6px, (100vw - 90px) / 72, 0.8vh);
+  --token: calc(var(--dot) * 8.5);
+  --brass-top: 14px;
+  height: auto;
+  padding: calc(var(--dot) * 34 + 24px) 12px 14px;
+}
+
+/* Short laptop windows: a smaller scale, so the buttons below it still fit. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) and (max-height: 700px) {
+  .game-screen > .scale { --dot: 2px; --brass-top: 10px; margin-top: 12px; padding: calc(var(--dot) * 34 + 9px) 4px 5px; font-size: 16px; }
+  .scale.final-scale { --dot: 0.58vh; --brass-top: 9px; padding: calc(var(--dot) * 34 + 14px) 12px 8px; }
+}
+/* The smallest phones. */
+@media (max-width: 350px) {
+  .game-screen > .scale { --dot: 1.75px; --token: 17px; --brass-top: 14px; font-size: 16px; }
+}
+
+
+/* ---------- The big brass scale, for the faces that players tap ---------- */
+
+/* It is the same picture as the small scale, and it tilts at the same moment.
+   The faces stand on a plate: three below and two on top. */
+.scale-play {
+  --tilt: 0;
+  --dot: min(16px, (100vw - 260px) / 76, (100vh - 185px) / 35);
+  --token: max(44px, var(--dot) * 6.4);
+  --brass-left: calc(50% - var(--dot) * 36);
+  position: relative;
+  box-sizing: border-box;
+  flex-flow: wrap-reverse;
+  align-content: flex-start;
+  gap: 0;
+  width: 100%;
+  max-height: calc(var(--dot) * 36);
+  margin-block: auto;
+  padding: 0 calc(50% + var(--dot) * 9) calc(var(--dot) * 10) var(--brass-left);
+  overflow: hidden;
+  background: none;
+}
+.scale-play::after { content: none; }
+.panel:has(.scale-play) { padding-inline: max(14px, 50% - 620px); }
+/* The five records go on the right plate. */
+.scale-play:has([data-character="log"]) { padding-inline: calc(50% + var(--dot) * 9) var(--brass-left); }
+.game-screen:has(> .scale[data-tilt="left"]) .scale-play { --tilt: -3; }
+.game-screen:has(> .scale[data-tilt="far-left"]) .scale-play { --tilt: -5; }
+.game-screen:has(> .scale[data-tilt="right"]) .scale-play { --tilt: 5; }
+.scale-play::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--brass-left);
+  width: calc(var(--dot) * 72);
+  height: calc(var(--dot) * 34);
+  background: url("images/scale-brass.png") calc((var(--tilt) + 7) * var(--dot) * -72) 0 / calc(var(--dot) * 1080) 100% no-repeat;
+  image-rendering: pixelated;
+}
+/* "--down" is how far this plate has moved. */
+.scale-play > * { --down: calc(var(--dot) * var(--tilt) * -1); position: relative; top: var(--down); z-index: 1; flex: none; }
+.scale-play:has([data-character="log"]) > * { --down: calc(var(--dot) * var(--tilt)); }
+.scale-play > .scale-piece, .scale-play > .scale-piece:hover { width: var(--token); height: var(--token); margin: 0 calc((var(--dot) * 24 - var(--token) * 3) / 6); }
+.scale-play > .scale-token { --size: calc(var(--token) * 1.7); width: var(--size); height: var(--size); margin: 0; }
+.scale-play > .scale-token.is-faded[data-character] { background: #5b3a78; }
+
+/* Where each face is, counted from the middle of the pile. */
+.scale-play > .scale-piece { --x: 0; --y: 0; }
+.scale-play > .scale-piece:nth-child(1) { --x: -1; --y: 0.5; }
+.scale-play > .scale-piece:nth-child(2) { --y: 0.5; }
+.scale-play > .scale-piece:nth-child(3) { --x: 1; --y: 0.5; }
+.scale-play > .scale-piece:nth-child(4) { --x: -0.5; --y: -0.5; }
+.scale-play > .scale-piece:nth-child(5) { --x: 0.5; --y: -0.5; }
+.is-together > .scale-piece { translate: calc(var(--x) * var(--dot) * -8) calc(var(--y) * var(--token) * -1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scale-play { transition: --tilt 1.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    .scale-play { transition: --tilt 1.7s linear(0, 0.35 8%, 0.95 20%, 1.2 28%, 1.12 36%, 0.9 47%, 0.92 54%, 1.08 66%, 1.05 74%, 1 84%, 1); }
+  }
+  .scale-play > .scale-piece { transition: translate 0.25s ease-in; }
+  .scale-play.is-bouncing > .scale-piece { animation: pile-bounce 0.7s ease-in-out; }
+}
+/* The records come together, but they jump apart again. */
+@keyframes pile-bounce {
+  40% { translate: calc(var(--x) * var(--dot) * -5.5) calc(var(--y) * var(--token) * -0.6); }
+  75% { translate: calc(var(--x) * var(--dot) * 1.2) calc(var(--y) * var(--token) * 0.15); }
+}
+
+/* Upright phones: the scale is bigger than the screen, so only the side with the faces shows. */
+@media not all and (min-aspect-ratio: 1/1) {
+  .scale-play {
+    --dot: clamp(7.2px, 2.15vw, 14px);
+    --brass-left: calc(50% - var(--dot) * 13.5);
+    padding-inline: calc(50% - var(--dot) * 13.5);
+  }
+  .scale-play:has([data-character="log"]) { --brass-left: calc(50% - var(--dot) * 58.5); padding-inline: calc(50% - var(--dot) * 13.5); }
+}
+/* Wide windows without the strip on the left. */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2), (min-aspect-ratio: 1/1) and (max-height: 559px) {
+  .scale-play { --dot: min(11px, (100vw - 40px) / 76, (100vh - 185px) / 34); }
 }
