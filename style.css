@@ -2201,7 +2201,8 @@ body:has(#screen-spread:not([hidden])) {
 
 /* Loads the pictures early, so rooms and people do not pop in late. Nothing shows here. */
 body::after {
-  content: url("images/phone.png")
+  content: url("images/phone.png") url("images/phone-kyla.png") url("images/phone-kyla-notch.png")
+    url("images/phone-kyla-status.png") url("images/phone-kyla-icons.png")
     url("images/hallway-1.png") url("images/hallway-2.png") url("images/hallway-3.png")
     url("images/classroom-room.png") url("images/computer.png") url("images/faculty.png") url("images/security.png")
     url("images/player-walk.png") url("images/remi-walk.png") url("images/mika-stand.png")
@@ -3170,4 +3171,128 @@ body::after {
   .talk-box { inset: auto 24px 22px; height: clamp(184px, var(--room-height) * 0.3, 300px); padding-top: calc(var(--room-height) * 0.052); }
   .talk-box .talk-words { padding-right: 130px; font-size: clamp(31px, var(--room-height) * 0.057, 54px); line-height: 1.12; }
   .talk-box .talk-name { font-size: clamp(29px, var(--room-height) * 0.05, 46px); }
+}
+
+
+/* ---------- Kyla's own phone ---------- */
+
+/* Only the phone with the "Notifications" button is Kyla's. Remi's second post keeps the old frame.
+   The frame is stretched around the screen, but its corners, the notch and the small icons keep their shape.
+   "--dot" is the size of one dot of the pictures. Small screens use a smaller one, so the words get more space. */
+.phone:has(> .phone-list-button) {
+  --dot: 2px;
+  --icons: 46px;
+  position: relative;
+  isolation: isolate;
+  gap: 10px;
+  width: min(400px, 100%);
+  max-height: 640px;
+  padding: calc(var(--dot) * 28) calc(var(--dot) * 13 + 11px) calc(var(--dot) * 13 + var(--icons) + 6px);
+  background: none;
+  border: 0;
+  border-image: none;
+}
+/* The screen, with the notch at the top and the row of icons at the bottom. It ends under the frame. */
+.phone:has(> .phone-list-button)::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: calc(var(--dot) * 7);
+  border-radius: calc(var(--dot) * 17);
+  background:
+    url("images/phone-kyla-notch.png") 50% calc(var(--dot) * 4) / min(var(--dot) * 94, 100% - var(--dot) * 94) auto no-repeat,
+    url("images/phone-kyla-status.png") calc(100% - var(--dot) * 13) calc(var(--dot) * 9) / calc(var(--dot) * 31) auto no-repeat,
+    url("images/phone-kyla-icons.png") 50% calc(100% - var(--dot) * 4 - (var(--icons) - 22px) / 2) / 270px 22px no-repeat,
+    linear-gradient(#c5c6df 0 0) 0 calc(100% - var(--dot) * 4 - var(--icons)) / 100% 2px no-repeat,
+    linear-gradient(#e8eaf5 0 0) 0 100% / 100% calc(var(--icons) + var(--dot) * 4) no-repeat,
+    #f3f4f9;
+  image-rendering: pixelated;
+}
+/* The purple frame. */
+.phone:has(> .phone-list-button)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: calc(var(--dot) * 26) solid transparent;
+  border-image: url("images/phone-kyla.png") 26 stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* The button looks like part of the phone, with the three lines of a menu. */
+.phone > .phone-list-button, .phone > .phone-list-button:hover {
+  margin: 0;
+  padding: 6px 12px 8px 48px;
+  color: #fff;
+  text-align: left;
+  background:
+    linear-gradient(#fff 0 0) 14px calc(50% - 8px) / 22px 3px no-repeat,
+    linear-gradient(#fff 0 0) 14px 50% / 22px 3px no-repeat,
+    linear-gradient(#fff 0 0) 14px calc(50% + 8px) / 15px 3px no-repeat,
+    #7440c4;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #4b2a86;
+}
+.phone > .phone-list-button:hover { background-color: #8450d6; }
+.phone > .phone-list-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #4b2a86; }
+
+/* The post and the notifications are white cards with a soft purple shadow. */
+.phone-list-button ~ .phone-post, .phone-list .phone-notification, .phone-list .phone-notification:hover {
+  border: 2px solid #cfcfe6;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #cfcfe6;
+}
+.phone-list-button ~ .phone-post { padding: 10px 12px 13px; }
+.phone-list .phone-notification + .phone-notification { margin-top: 8px; }
+.phone-list { padding-bottom: 5px; }
+
+/* Short screens: no icons at the bottom, so there is more space for the words. */
+@media (max-height: 700px) {
+  .phone:has(> .phone-list-button) { --icons: 0px; }
+  .phone:has(> .phone-list-button)::before { background-size: min(var(--dot) * 94, 100% - var(--dot) * 94) auto, calc(var(--dot) * 31) auto, 0 0, 0 0, 0 0, auto; }
+}
+@media (max-height: 700px) and (max-width: 420px) {
+  .phone:has(> .phone-list-button) { --dot: 1.5px; gap: 7px; }
+}
+/* The shortest screens: a thin frame, and less space around the words. */
+@media (max-height: 590px) {
+  .phone:has(> .phone-list-button) { --dot: 1px; gap: 6px; width: min(460px, 100%); padding: 25px 19px 14px; }
+  .phone-list-button ~ .phone-post { padding: 4px 8px 6px; }
+}
+
+/* Tall screens: a slimmer phone, closer to the shape of a real one. */
+@media (min-height: 700px) {
+  .phone:has(> .phone-list-button) { --dot: 1.7px; width: min(320px, 100%); font-size: 22px; }
+  .phone:has(> .phone-list-button)::before { background-size: min(var(--dot) * 94, 100% - var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
+}
+
+/* Laptops: the phone has its real shape and is as high as the screen, and the words are beside it. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .panel:has(.phone-list-button) {
+    --phone-height: min(100vh - 32px, 760px);
+    display: grid;
+    grid-template: ". phone" 1fr "heading phone" auto "help phone" auto "row phone" auto ". phone" 1fr / minmax(0, 1fr) auto;
+    gap: 20px 44px;
+    padding: 0 max(40px, 50% - 470px);
+  }
+  .panel:has(.phone-list-button) .panel-heading { grid-area: heading; justify-self: center; }
+  .panel:has(.phone-list-button) .panel-help { grid-area: help; }
+  .panel:has(.phone-list-button) .panel-play { grid-area: phone; align-self: center; }
+  .panel:has(.phone-list-button) .panel-last-row { grid-area: row; flex-direction: column; gap: 14px; min-height: 124px; text-align: center; }
+  .panel:has(.phone-list-button) .panel-message { flex: none; }
+
+  /* The picture of the phone is 200 wide and 397 high. */
+  .phone:has(> .phone-list-button) {
+    --dot: calc(var(--phone-height) / 397);
+    --icons: calc(var(--dot) * 24);
+    gap: 8px;
+    width: calc(var(--dot) * 200);
+    height: var(--phone-height);
+    max-height: none;
+    padding: calc(var(--dot) * 28) calc(var(--dot) * 13 + 11px) calc(var(--dot) * 13 + var(--icons) + 6px);
+    font-size: clamp(20px, var(--dot) * 13, 25px);
+  }
+  .phone:has(> .phone-list-button)::before { background-size: calc(var(--dot) * 94) auto, calc(var(--dot) * 31) auto, calc(var(--dot) * 135) auto, 100% 2px, 100% calc(var(--icons) + var(--dot) * 4), auto; }
+  .phone > .phone-list-button, .phone > .phone-list-button:hover { font-size: 1em; }
 }
