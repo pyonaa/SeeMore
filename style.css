@@ -3625,3 +3625,9 @@ body::after {
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2), (min-aspect-ratio: 1/1) and (max-height: 559px) {
   .scale-play { --dot: min(11px, (100vw - 40px) / 76, (100vh - 185px) / 34); }
 }
+
+
+/* Laptops: the two big people are a little smaller, so there is space above their heads. */
+@media (min-aspect-ratio: 3/2) and (min-height: 560px) {
+  .game-screen { --stage: calc(var(--room-height) * 0.63); }
+}
